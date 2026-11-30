@@ -1,0 +1,110 @@
+# Tasks: add-spec-trace-core
+
+Work orders for the executor session. Each card is self-contained: goal, files, scenario IDs,
+done-check. Work top to bottom; one commit per card (trailer `Model: claude-opus-5-5`, no
+`Co-Authored-By`). Push only to `agent/add-spec-trace-core`. Stop and write a handoff block (end of
+this file) when a card cannot be finished or a spec question comes up — do not edit
+`specs/spec-trace/spec.md` yourself; ask the human.
+
+Sources to read first: `AGENTS.md`, `openspec/project.md`, `specs/spec-trace/spec.md` (this change),
+`proposal.md` (decisions 1–5), `docs/design/FINAL.md` §3.2–3.5. Reference only, do not copy:
+`../harness-concept/teams/team-b/template/tools/spec_trace.py` (Z prototype).
+
+Test naming: one test function (or parametrized test) per scenario, named
+`test_S_TRACE_<NNx>_<short_name>`; table rows become `pytest.mark.parametrize` cases with
+`ids=` taken from the table. 1b will match tests to scenarios by this name.
+
+## 0. Setup
+
+- [ ] **0.1 Dependency.** Run `uv add tomli-w`. Check that its latest release is ≤ 12 months old and
+  its license MIT-compatible; add the date and license to the log row in
+  `docs/decisions/0001-dependencies.md`.
+  Done: `uv sync --locked && just check` green.
+
+## 1. Red tests (one commit, before any implementation)
+
+- [ ] **1.1 Fixture helper.** `tests/conftest.py`: fixture `repo(tmp_path)` that builds a minimal repo
+  (`openspec/specs/`, `openspec/changes/`) and helpers `write_spec(area, text)`,
+  `write_delta(change_id, area, text)`, `write_lock(entries | raw_text)`, `run(*argv) -> (code, out)`
+  that calls `harness.cli.main([... , "--root", str(root)])` and captures stdout+stderr.
+  Keep fixture spec texts in the test files, invented, small (requirement `R-DEMO-01`).
+- [ ] **1.2 Tests for all 24 scenarios** in `tests/test_spec.py` (01a–01f, 02a–02b),
+  `tests/test_lock.py` (03a–03b), `tests/test_trace_check.py` (04a–08a),
+  `tests/test_trace_accept.py` (09a–09c). Property tests (02a, 02b) with hypothesis: generate
+  scenario text from printable non-whitespace tokens joined by random whitespace.
+  Accept tests (09a–09c): inject TTY state and input via parameters of the accept function
+  (e.g. `accept(root, change_id, *, stdin_isatty, env, input_fn)`), do not rely on a real terminal.
+- [ ] **1.3 Dependency-rule test** `tests/test_dependency_rule.py`: parse `paths.py`, `lock.py`,
+  `spec.py`, `trace.py` with `ast`; every import must be in `sys.stdlib_module_names`, a
+  `harness.*` module, or `tomli_w` (only in `lock.py`). This guards the security-core rule of ADR 0001.
+  Done for section 1: `uv run pytest` collects all tests and they fail (not error on collection
+  where avoidable — create empty modules if imports would break collection). Commit
+  `test: red tests for spec-trace core (S-TRACE-01a…09c)`.
+
+## 2. Implementation (make the tests green, card by card)
+
+- [ ] **2.1 `src/harness/paths.py`** — `CHANGE_ID_RE`, `validate_change_id()`,
+  `safe_file(root, rel) -> Path` (rejects symlinks in every component below root, rejects
+  non-regular files and paths resolving outside root), `spec_files(root)`, `active_changes(root)`
+  (folders under `openspec/changes/` except `archive`, each validated).
+  Scenarios: S-TRACE-07a, S-TRACE-07b. Stdlib only.
+  Done: `uv run pytest -k "07a or 07b"` green.
+- [ ] **2.2 `src/harness/spec.py`** — line-based parser. Data classes `Requirement`, `Scenario`
+  (id, title, requirement_id, section, verify, file, line, block text), `ParseError(file, line, msg)`.
+  Canonical regexes: requirement `^### Requirement: (R-[A-Z][A-Z0-9]*-\d{2}) \S.*$`, scenario
+  `^#### Scenario: \[(S-[A-Z][A-Z0-9]*-\d{2}[a-z])\] \S.*$`, suspicious heading
+  `^#{1,6}\s*(scenario|requirement)\b` (case-insensitive) → error if not canonical. Delta sections
+  `## (ADDED|MODIFIED|REMOVED|RENAMED) Requirements`. VERIFY:
+  `^- \*\*VERIFY\*\*: (test/(example|property|approval|contract)|analysis|inspection|demo)$`;
+  any other line matching `^\s*[-*]?\s*\*\*VERIFY\*\*` is "invalid VERIFY" (table rows start
+  with `|` and are never headings or VERIFY lines — this change's own delta relies on that). `> OPEN:` lines collected per file.
+  `text_hash(requirement_text, scenario_block)` per proposal decision 2.
+  Scenarios: S-TRACE-01a–01f, 02a, 02b. Stdlib only.
+  Done: `uv run pytest tests/test_spec.py` green.
+- [ ] **2.3 `src/harness/lock.py`** — `read_lock(path) -> dict[str, Entry]` (tomllib, strict
+  validation, raises `LockError` with reason), `write_lock(path, entries)` (tomli-w, header comment,
+  `version = 1`, sorted IDs, deterministic bytes; write to temp file in the same directory, then
+  `os.replace`). Scenarios: S-TRACE-03a, 03b.
+  Done: `uv run pytest tests/test_lock.py` green.
+- [ ] **2.4 `src/harness/trace.py` — check.** `check(root, mode) -> Result(errors, warnings, summary)`
+  implementing branch/main/strict per spec R-TRACE-04–06 and proposal decision 1 (lock entry with
+  `change_id` of an active change is compared to that change's delta; otherwise to `openspec/specs/`).
+  Output formatting per R-TRACE-08 (green: one line `spec_trace[<mode>]: ok (…)`; red: ≤ 40 lines).
+  Scenarios: S-TRACE-04a–04e, 05a, 06a, 06b, 08a.
+  Done: `uv run pytest tests/test_trace_check.py` green.
+- [ ] **2.5 `src/harness/trace.py` — accept.** Interim unsigned accept per R-TRACE-09: refuse
+  (exit 2) if stdin is not a TTY or `CI` is set in env; validate change ID; parse the change delta;
+  refuse on OPEN / parse errors / nothing to accept; print each ADDED/MODIFIED scenario ID + title +
+  short hash; one prompt `Accept N scenarios of change <id>? Type "yes": `; only exact `yes` writes.
+  Scenarios: S-TRACE-09a–09c.
+  Done: `uv run pytest tests/test_trace_accept.py` green.
+- [ ] **2.6 CLI wiring** in `src/harness/cli.py`: subcommand `trace` with `check
+  [--main | --strict] [--root DIR]` (mutually exclusive group) and `accept <change-id> [--root DIR]`;
+  `--root` defaults to cwd; missing `openspec/` → exit 2. Keep `harness --version` working.
+  Done: `uv run pytest` fully green.
+
+## 3. Wire the gate into this repo
+
+- [ ] **3.1** Add `uv run harness trace check` to the `check` recipe in `justfile` (after `test`) and a
+  step `just trace` (or equivalent) in `.github/workflows/ci.yml`. This repo's own
+  `openspec/specs/` is still empty and the 24 delta scenarios of this change are drafts (allowed in
+  branch mode), so the gate must pass. Also run it once by hand with `--strict` and confirm it
+  fails only with the 24 "draft in active change" errors — that proves this delta parses cleanly.
+  Done: `just check` green, output ends with `spec_trace[branch]: ok …`.
+- [ ] **3.2 Budget.** `wc -l src/harness/{paths,spec,lock,trace}.py` plus the CLI diff ≤ 450 lines
+  (proposal). If over, simplify before asking for review; report the number in the handoff.
+- [ ] **3.3 Review request.** Push the branch, open no PR yourself unless the human asked; write the
+  handoff block below with: test count, line count, open questions, anything that deviates from
+  the spec. The human then runs `harness trace accept add-spec-trace-core` (it is a human action) and
+  merges by hand.
+
+## Handoff
+
+<!-- harness:handoff -->
+<!-- Executor fills this in at the end or when stopping:
+status: done | blocked
+last card: <n.n>
+tests: <passed>/<total>   lines: <n> (budget 450)
+deviations from spec: none | <list>
+open questions: none | <list>
+-->

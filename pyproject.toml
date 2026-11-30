@@ -1,0 +1,37 @@
+[project]
+name = "harness"
+version = "0.1.0"
+description = "Gates that keep AI coding agents inside a spec-driven workflow."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Christian Ditscher" }]
+requires-python = ">=3.12"
+dependencies = []
+
+[project.scripts]
+harness = "harness.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.13.5,<0.14"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "hypothesis>=6",
+    "pytest>=8",
+    "ruff>=0.14",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["-ra", "--strict-markers"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+# Design documents are kept verbatim; do not format code blocks inside them.
+extend-exclude = ["docs/design"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]

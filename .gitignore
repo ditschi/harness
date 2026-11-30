@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+dist/
+*.egg-info/
+
+# Tooling caches
+.pytest_cache/
+.ruff_cache/
+.hypothesis/
+.coverage
+
+# Test reports and build output (reports are never committed, FINAL §3.4)
+build/
+
+# Local secrets / private data
+.env
+data/
+
+# Claude Code local overrides
+.claude/settings.local.json
