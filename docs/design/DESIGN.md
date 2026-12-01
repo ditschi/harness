@@ -1,0 +1,179 @@
+# harness — design
+
+Status: target design after the KISS review of 2026-12-01 (record: [kiss-review.md](kiss-review.md)).
+Replaces FINAL v6, which is kept in [archive/](archive/) as background and as a source of reasons.
+Where this file and the archive disagree, this file wins.
+
+## 1. Goal
+
+Spec-driven work with AI coding agents for one solo developer. The human plans and accepts specs,
+agents implement unattended (often overnight), and the human can trust that:
+
+- (a) accepted spec text was not changed silently,
+- (b) every accepted scenario has a passing proof,
+- (c) agents cannot weaken that by editing tests, specs or gates without it showing up,
+- (d) the result is reviewable in the morning.
+
+Software first; firmware and homelab projects later, when a real one exists.
+
+## 2. Simplicity rule
+
+Recommend the technically most sensible solution with the least total cost of ownership over its
+lifetime: own code, dependencies, concepts the human must remember, manual steps, and the cost of
+adding it later. Fewest lines is not the goal; an established library that saves real code is
+simpler than hand-written code (ADR 0001; the security core stays stdlib). Extra complexity must
+name a concrete, likely failure or cost it prevents. Long-term maintainability is a valid reason.
+For one-way decisions prefer the reversible option. Recommendations already weigh the arguments for
+keeping something; they are the most probably correct decision, not the most minimal one.
+
+Rule for growing the harness: **a feature is added when a real failure has happened or is
+clearly likely, not because it might be useful.** Deferred features are listed in §9.
+
+## 3. Threat model
+
+The agent is an **eager intern**: it takes shortcuts to get to green (edits the test, loosens an
+assert, skips a test, rewords a spec, rewrites the lock, claims "done" without running, touches CI),
+but it does not deliberately deceive, forge or hide. Defences are chosen accordingly:
+
+- What the human sees in a PR diff needs no machine enforcement, only a **summary line** so it is
+  not lost in a long diff.
+- What a diff does not show — **absences and non-executions** (missing test, skipped test, test
+  that never ran, test that asserts nothing, silent hash drift) — needs a machine check.
+- Forgery, replay, malicious `conftest.py`, secret theft and sandbox escape are out of scope.
+  The trust anchor is GitHub (§4), not signatures. Retrofitting signatures later is additive and
+  cheap; revisit if the agent model changes.
+
+## 4. Trust anchor: only the human merges to `main`
+
+| | Human (`ditschi`) | Agent (`ditschi-agent`, machine account) |
+|---|---|---|
+| Repo role | admin | collaborator, **write** |
+| Read via `gh`, CI logs, issues | yes | yes |
+| Push `agent/*`, open PRs | yes | yes (CI is done by morning) |
+| Approve a PR | yes, also `gh pr review --approve` | not its own PRs (GitHub forbids self-approval) |
+| Merge to `main` | after approval + green `check` | **no** — approval missing |
+| Tags | yes | no |
+
+**Ruleset `main`** (public repos): PR required, 1 approval, approval of the most recent push,
+required status check `check`, no force push, no deletion; bypass only for the admin role in
+"pull request" mode (so the human can merge own plan PRs). **Ruleset tags**: creation, update and
+deletion blocked; bypass admin only.
+
+**Agent identity** (all Claude sessions are agents; the human works in a normal terminal):
+`~/.claude/settings.json` sets `env` — `GH_TOKEN` = the machine account's token (classic, scope
+`repo`; fine-grained tokens cannot reach another user's repos), `GIT_SSH_COMMAND` with the machine
+account's key and `IdentitiesOnly=yes`, `SSH_AUTH_SOCK` empty — plus `permissions.deny` for
+`Bash(gh auth:*)`, `Bash(secret-tool:*)` and reading `~/.config/gh/**`. This holds against the eager
+intern, not against deliberate circumvention; a separate OS user or container is deferred.
+
+**Secrets:** GitHub push protection (on for this repo) scans every push, including `agent/*`
+branches, which are public the moment they are pushed. It only knows provider token patterns and
+does not exist for private user repos, so **gitleaks** runs too: as a `pre-commit` hook (catches
+secrets before they are committed, also generic ones, also in private repos) and as a CI step
+running the same hook config (catches commits made with `--no-verify`).
+
+**Private repos** (GitHub Free has no rulesets there): soft protection only — the AGENTS.md rule
+"never merge or push to `main`" plus the deny rules. Documented as weaker; GitHub Pro if a private
+repo becomes important.
+
+**Known residual risk:** workflows run from the PR head, so an agent can edit `.github/**` and
+neuter the check. Not closed technically; `.github/**` is in the protected-path summary (§6) and
+the human approves every PR.
+
+## 5. Workflow
+
+**Mini** (fix, refactor, chore — no behavior change): no change folder, normal PR.
+
+**Change** (new or changed behavior), two PRs:
+
+1. **Plan PR.** A planning session (grill-me + KISS skill) writes `openspec/changes/<id>/`:
+   `proposal.md` (optional, short), delta spec, `tasks.md` with cards and a handoff block. The
+   human reviews, runs `harness accept <id>` in their own terminal, commits `openspec/trace.lock`,
+   approves and merges. A plan PR touches only `openspec/changes/<id>/**` and `openspec/trace.lock`.
+2. **Implementation PR.** An agent branches `agent/<id>` from `main` and works card by card: each
+   card starts with a red test committed separately (`test: …`), then the implementation (`feat: …`).
+   The last card archives the change (delta merged into `openspec/specs/`, folder moved to
+   `openspec/changes/archive/`). The agent opens the PR. The implementation PR **must not touch
+   `openspec/trace.lock`** — so an agent can never accept spec text, and spec plus code are never
+   accepted in one merge.
+3. **Morning.** The human reads the CI summary and the diff, then
+   `gh pr review N --approve && gh pr merge N`.
+
+Unattended runs decide by reversibility (two-way: continue, log the decision; one-way: stop early);
+details are the subject of the planning change `add-plan-readiness`.
+
+## 6. The gate: `harness check`
+
+One command; CLI reference in [../cli.md](../cli.md). Deterministic, stdlib only (security core).
+
+**Spec format** (overlay on OpenSpec): requirement `### Requirement: R-AREA-NN <title>`, scenario
+`#### Scenario: [S-AREA-NNx] <title>` (ID extends the requirement ID, never reused), GIVEN/WHEN/THEN
+bullets, optional example table, exactly one `- **VERIFY**: test|manual`. Optional flat `key: value`
+front matter, not hashed. `> OPEN: …` marks an open question.
+
+**`openspec/trace.lock`** (TOML, unsigned): `[scenarios."S-…"]` with `text_hash`
+(`sha256:<hex>`, whitespace-normalized scenario block) and `change_id`. Keyed by ID, so moving a
+scenario between files (archive) does not change its entry.
+
+**Rules, always:**
+- every spec file and active change delta parses strictly (headings, IDs, one VERIFY line);
+- every lock entry matches an existing scenario with the same hash (else: drift / orphan);
+- every scenario in `openspec/specs/` has a lock entry (accepted);
+- unaccepted scenarios in active changes are a warning.
+
+**With `--base REF`** (CI on PRs; base = `origin/main`):
+- every scenario in specs and active changes must be accepted; `> OPEN:` fails;
+- if the PR changes `openspec/trace.lock`, it may touch nothing outside `openspec/changes/**`
+  (plan PR rule), and changed entries must belong to the changes in the PR.
+
+**With `--junit FILE`** (CI runs the tests in the same job, so the report is fresh by construction):
+- every scenario in `openspec/specs/` with `VERIFY: test` has at least one test case whose name
+  carries its ID (`test_S_AREA_NNx_…`), and all of them passed (skipped, xfail, error, missing = no proof);
+- a test case with an unknown or malformed scenario ID fails;
+- every test function carrying a scenario ID contains an `assert` or `pytest.raises` and is not
+  `pass`-only (AST check — the cheap guard against hollow tests);
+- `VERIFY: manual` scenarios are listed by ID; the human ticks them in the PR.
+
+**Summary** (`--summary FILE`, CI passes `$GITHUB_STEP_SUMMARY`; warnings only): protected paths
+touched (`openspec/specs/**`, `openspec/trace.lock`, `.github/**`, `justfile`, `pyproject.toml`,
+`.pre-commit-config.yaml`, `AGENTS.md`, `.claude/**`), existing test files with deleted lines, new tests with/without an ID,
+manual scenarios, lock entries added/changed.
+
+Output: green = 1 line, red ≤ 40 lines. Exit codes 0 ok, 1 gate failed, 2 usage error.
+
+## 7. Project files
+
+```
+AGENTS.md                      ~40 lines: commands, workflow, git rules, "never merge/push main"
+.claude/settings.json          hand-written: permissions.deny for the protected paths
+.pre-commit-config.yaml        gitleaks (plus formatters if wanted)
+.github/workflows/ci.yml       gitleaks, lint, tests (JUnit), harness check --base … --junit … --summary …
+openspec/specs/<cap>/spec.md   accepted behavior
+openspec/changes/<id>/         proposal.md (optional), specs/<cap>/spec.md, tasks.md
+openspec/trace.lock            acceptance hashes
+justfile                       fmt, lint, test, check
+```
+
+CI installs `harness` from a pinned tag (`uv tool install git+…@<tag>`); `ci.yml` is a protected
+path. No template generator yet: a new project copies these files by hand (§9).
+
+## 8. Quality of the harness itself
+
+- `just check` (lint + tests + `harness check` on its own specs) green before every push.
+- Attack fixtures (the eager-intern shortcuts above) are ordinary tests.
+- Mutation testing: `mutmut` on `src/harness/` as a nightly / manual CI job, report-only at first,
+  a threshold becomes a gate once the score is stable. For projects: opt-in, changed files only,
+  report-only — switch on when a hollow test was seen or the code is critical (e.g. firmware).
+- Soft CLI budget: ~1,000 lines in `src/harness/`; exceeding it needs a reason in the plan.
+
+## 9. Deferred (add when a real need shows up)
+
+| Feature (archive reference) | Trigger to build it |
+|---|---|
+| SSH-signed accept, approval records, `lock-tests`, `merge`, `push`, agent commit signing (FINAL #2, #3b) | agent model stops being "eager intern", or the merge path turns out to be open |
+| Locked-test hashes in `trace.lock` | an agent weakened an existing test and review missed it |
+| `setup`, `sync`, `doctor`, `migrate`, `usage`, `harness hook` (FINAL #3, #4) | the same manual setup step went wrong twice; `just ruleset` comes first |
+| VERIFY values beyond `test`/`manual`, evidence files, `run-check`, `examples` (FINAL §3.3) | first firmware or homelab project |
+| Copier template, packs, Lite/Voll tiers (FINAL §7) | second real project built with the harness |
+| Voll skills, reviewer subagents, model routing, context hooks (FINAL §5, EFFICIENCY) | measured need; efficiency settings are personal Claude config, not harness code |
+| Example-row count check, `art:` / `kind:` front matter | a concrete failure it would have caught |

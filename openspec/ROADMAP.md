@@ -1,53 +1,58 @@
 # Roadmap
 
-Build order follows FINAL §9 ("MVP = Lite"). Numbers (#1, #2, …) refer to FINAL §9.
-Only the next change is planned in full; later items are bullet points until they are next.
+Target design: [`docs/design/DESIGN.md`](../docs/design/DESIGN.md) (KISS review 2026-12-01,
+record in [`docs/design/kiss-review.md`](../docs/design/kiss-review.md)). FINAL v6 numbering is
+retired. Only the next change is planned in full; later items stay bullet points.
+Everything not listed here is deferred until a real need shows up (DESIGN §9).
 
-## #1 `spec_trace` — split into three changes
+## 0. Close the merge path — ops, mostly human, do first
+Today agents run with the human's `gh` token and SSH key, and the `main` ruleset requires
+0 approvals and no status check, so an agent could merge its own PR. Mini, no change folder.
+- Machine account `ditschi-agent` (2FA, SSH key, classic token `repo`), write collaborator.
+- `~/.claude/settings.json`: `env` (`GH_TOKEN`, `GIT_SSH_COMMAND`, empty `SSH_AUTH_SOCK`) and
+  `permissions.deny` (`gh auth`, `secret-tool`, `~/.config/gh/**`).
+- Ruleset `main`: 1 approval, approval of the most recent push, required check `check`, admin
+  bypass in PR mode only. Tag ruleset unchanged (admin bypass only).
+- Committed ruleset JSON + `just ruleset` (gh api) so new repos get the same settings.
+- gitleaks: `.pre-commit-config.yaml` + CI step. Push protection is already on.
+- AGENTS.md: "agents never merge or push `main`, never approve"; push via the agent account.
+- Rename the CI job to `check` (it is the required status check).
 
-### 1a `add-spec-trace-core` — planned
-Port of the Z prototype into `src/harness/`: line-based spec parser, `trace.lock`
-`{text_hash, change_id}`, `harness trace check` (branch / `--main` / `--strict`), interim unsigned
-`harness trace accept`, attack fixtures as tests. See `changes/add-spec-trace-core/`.
-After 1a, `just check` and CI run `harness trace check` on this repo.
+## 1a `add-spec-trace-core` — implemented, adapt before acceptance
+Branch `agent/add-spec-trace-core`. Changes listed in `kiss-review.md` §5: `harness trace check`
+→ `harness check` (modes `--main`/`--strict` → `--base REF`), `harness trace accept` →
+`harness accept` (no longer "interim"), VERIFY `test|manual`, `art` out of the examples.
+Spec delta edits need the human's go-ahead. Then accept and merge.
 
-### 1b `add-junit-matching`
-- Read JUnit XML (`xml.etree.ElementTree`, stdlib) produced by the pack's test runner.
-- A scenario counts as **verified** only if test cases with its ID in the name are in the report
-  and all of them `passed` (skipped / error / failure / missing = no proof).
-- Parametrized tests: number of cases for an ID must equal the number of rows in the scenario's
-  example table (`test/example`).
-- Test case with an unknown or malformed scenario ID → FAIL.
-- Fresh report only: `check` accepts a report only if it carries the current tree hash; merge/CI
-  delete old reports and run the tests themselves in a fresh temp directory (FINAL §3.4).
-- `check --main` then fails every spec scenario that is not accepted **and** verified.
-- `test/approval`: additionally require `tests/approvals/S-….approved.*`.
+## 1b `add-junit-matching`
+- `harness check --junit FILE` (stdlib `xml.etree`): accepted `VERIFY: test` scenarios in
+  `openspec/specs/` need passing test cases with their ID; skipped/xfail/error/missing = no proof;
+  unknown or malformed IDs fail. No freshness stamp (CI runs tests in the same job), no
+  example-row count.
+- AST check: a test function carrying a scenario ID must contain `assert` or `pytest.raises`
+  and must not be `pass`-only.
+- List `VERIFY: manual` scenarios.
 
-### 1c `add-change-mode`
-- `harness trace check <change-id>`: enforce ADDED/MODIFIED scenarios of one change; report legacy
-  scenarios without tests only as info (migration aid, FINAL §3.4, §10).
-- `harness run-check <ID> -- <cmd>`: run a command, record exit code and output as a JUnit test
-  case for `analysis` scenarios (FINAL §3.3).
-- Evidence check for `inspection`/`demo`: `evidence/S-….md` with current spec hash and `rev:`.
-- `harness examples`: export every example table to `build/examples/S-….json`; Python loader
-  `examples("S-…")` for parametrized tests.
+## 1c `add-pr-rules`
+- `--base REF`: plan PR rule — a PR that changes `trace.lock` touches only `openspec/changes/**`,
+  and changed entries belong to the changes in the PR.
+- `--summary FILE`: protected paths touched, existing test files with deleted lines, new tests
+  with/without ID, manual scenarios, lock changes. Warnings only.
+- CI: `harness check --base origin/main --junit build/junit.xml --summary "$GITHUB_STEP_SUMMARY"`.
 
-## Later (FINAL §9, unchanged order)
-- **#2** `accept`, `lock-tests` with SSH signatures (`ssh-keygen -Y sign/verify`), approval
-  records with sequence number + predecessor hash, protected-path check, `push`. Replaces the
-  interim unsigned `harness trace accept` from 1a.
-- **#3b** `harness setup --repo` (ruleset, deploy key, workflow permissions), `harness merge`,
-  agent commit signing + `prepare-commit-msg` trailers (`Model:`, `Agent-Session:`, `Agent-Tool:`,
-  `Change:` — never `Co-Authored-By`).
-- **#3** `harness setup`, `sync`, `doctor`.
-- **#4** `harness hook` (PreToolUse guard, Stop stamp, SessionStart).
-- **#5** skills `spec` and `change`. Template: GuardedSleep `origin/main`
-  (`.claude/skills/example-mapping`, `.claude/skills/atdd` incl. evals,
-  `openspec/schemas/spec-by-example/templates/example-map.md`), rewritten to the ID + `VERIFY`
-  format. `scripts/lib/spec-check.mjs` there is only an idea source for fixtures (no code reuse).
-- **#6** minimal Copier template + one Python pack (JUnit, ID pattern, `examples` loader).
-- Efficiency items #19–#24 (FINAL §9, EFFICIENCY.md §7).
+## 2 `add-plan-readiness` — planning session next
+Branch `agent/plan-readiness` (handoff there). Simplify it with the KISS skill and the decisions in
+`kiss-review.md` §6 before planning in detail.
 
-## Pilot
-`paperless-deadlines` (separate repo) runs in parallel from the start; every CLI feature is
-finished against it.
+## 3 Mutation testing for the harness — mini
+`just mutation` + nightly/manual CI job running `mutmut` on `src/harness/`, report only;
+threshold gate once stable.
+
+## 4 Pilot
+`paperless-deadlines` (separate repo): set it up by hand from DESIGN §7 and run one change end to
+end (plan PR → overnight implementation → morning review). Record what actually went wrong;
+those records decide what of DESIGN §9 gets built.
+
+## Related, outside this repo
+- `kiss` skill in `ditschi/agent-skills` (separate session, local repo
+  `/home/family/documents/DIY/sbx/agent-skills`).
