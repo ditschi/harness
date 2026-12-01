@@ -20,7 +20,7 @@ def validate_change_id(change_id: str) -> str:
     return change_id
 
 
-def _walk(root: Path, rel: str) -> Path:
+def safe_path(root: Path, rel: str) -> Path:
     """Return root/rel; reject `..`, symlinks in any component, and escapes from root."""
     path = root
     for part in Path(rel).parts:
@@ -36,7 +36,7 @@ def _walk(root: Path, rel: str) -> Path:
 
 def safe_file(root: Path, rel: str) -> Path:
     """A regular file inside root, reached without symlinks."""
-    path = _walk(root, rel)
+    path = safe_path(root, rel)
     if not path.is_file():
         raise PathError(f"{rel}: not a regular file")
     return path
@@ -54,7 +54,7 @@ def spec_files(root: Path, rel_dir: str = SPECS) -> tuple[list[str], list[str]]:
     files: list[str] = []
     errors: list[str] = []
     try:
-        base = _walk(root, rel_dir)
+        base = safe_path(root, rel_dir)
     except PathError as exc:
         return files, [str(exc)]
     for area in sorted(base.iterdir()) if base.is_dir() else []:
@@ -74,7 +74,7 @@ def active_changes(root: Path) -> tuple[list[str], list[str]]:
     ids: list[str] = []
     errors: list[str] = []
     try:
-        base = _walk(root, CHANGES)
+        base = safe_path(root, CHANGES)
     except PathError as exc:
         return ids, [str(exc)]
     for entry in sorted(base.iterdir()) if base.is_dir() else []:

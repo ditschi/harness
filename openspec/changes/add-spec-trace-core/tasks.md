@@ -66,7 +66,7 @@ Test naming: one test function (or parametrized test) per scenario, named
   `version = 1`, sorted IDs, deterministic bytes; write to temp file in the same directory, then
   `os.replace`). Scenarios: S-TRACE-03a, 03b.
   Done: `uv run pytest tests/test_lock.py` green.
-- [ ] **2.4 `src/harness/trace.py` — check.** `check(root, mode) -> Result(errors, warnings, summary)`
+- [x] **2.4 `src/harness/trace.py` — check.** `check(root, mode) -> Result(errors, warnings, summary)`
   implementing branch/main/strict per spec R-TRACE-04–06 and proposal decision 1 (lock entry with
   `change_id` of an active change is compared to that change's delta; otherwise to `openspec/specs/`).
   Output formatting per R-TRACE-08 (green: one line `spec_trace[<mode>]: ok (…)`; red: ≤ 40 lines).
