@@ -6,7 +6,7 @@ A small, versioned Python CLI that keeps AI coding agents inside a spec-driven w
 
 Agents work inside a project skeleton guarded by deterministic gates. Specs are written from
 concrete examples, every scenario gets a stable ID and exactly one verification method, and the
-gate `spec_trace` is only green when every accepted scenario is unchanged since acceptance and has
+gate `harness check` is only green when every accepted scenario is unchanged since acceptance and has
 a passing test in *this* run. Merging to `main` stays a human action.
 
 **Status:** early bootstrap (v0.1.0). The CLI currently only prints its version. The first real
@@ -16,9 +16,10 @@ see [`openspec/ROADMAP.md`](openspec/ROADMAP.md) for what follows.
 
 ## Design
 
-- [`docs/design/OVERVIEW.md`](docs/design/OVERVIEW.md) — English summary and deviations.
-- [`docs/design/FINAL.md`](docs/design/FINAL.md) — full design (German, v6).
-- [`docs/design/EFFICIENCY.md`](docs/design/EFFICIENCY.md) — session/context efficiency (German).
+- [`docs/design/DESIGN.md`](docs/design/DESIGN.md) — target design (after the KISS review).
+- [`docs/cli.md`](docs/cli.md) — CLI reference.
+- [`docs/design/kiss-review.md`](docs/design/kiss-review.md) — review record and decisions.
+- [`docs/design/archive/`](docs/design/archive/) — earlier design FINAL v6 (German), background only.
 - [`docs/decisions/`](docs/decisions/) — architecture decision records.
 
 ## Development

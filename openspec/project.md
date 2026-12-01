@@ -1,17 +1,17 @@
 # Project context: harness
 
 ## Purpose
-`harness` is a versioned Python CLI (plus, later, a Copier template) that enforces a spec-driven
-workflow for AI coding agents: scenario IDs, verification methods, drift detection, signed
-acceptance and test locks, protected paths and a human-only merge to `main`.
-Design: `docs/design/OVERVIEW.md`, `docs/design/FINAL.md` (German).
+`harness` is a small versioned Python CLI that enforces a spec-driven workflow for AI coding
+agents: scenario IDs, one verification method per scenario, drift detection against an unsigned
+`trace.lock`, JUnit proof matching and a PR summary. Merging to `main` stays human (GitHub ruleset).
+Design: `docs/design/DESIGN.md`.
 
 ## Tech stack
 - Python ≥ 3.12, uv (`uv_build`), `src/harness/`, `argparse`
 - pytest (JUnit via `--junitxml`), hypothesis, ruff
 - just, mise; GitHub Actions
 
-## Spec conventions (overlay on the OpenSpec format, FINAL §3.2)
+## Spec conventions (overlay on the OpenSpec format, DESIGN §6)
 - Capability specs live in `openspec/specs/<capability>/spec.md`; active changes in
   `openspec/changes/<change-id>/` with `proposal.md`, `tasks.md` and delta specs under
   `specs/<capability>/spec.md` (`## ADDED|MODIFIED|REMOVED Requirements`).
@@ -21,12 +21,12 @@ Design: `docs/design/OVERVIEW.md`, `docs/design/FINAL.md` (German).
 - Scenario heading: `#### Scenario: [S-<AREA>-<NN><x>] <title>`; the scenario ID extends its
   requirement ID with one lowercase letter. IDs are never reused.
 - Scenario body: `- **GIVEN** / **WHEN** / **THEN**` bullets, optional example table, and exactly
-  one `- **VERIFY**: <method>` line, method ∈ `test/example`, `test/property`, `test/approval`,
-  `test/contract`, `analysis`, `inspection`, `demo` (FINAL §3.3).
-- Open questions are written as `> OPEN: …` and block `check --strict`.
+  one `- **VERIFY**: <method>` line, method ∈ `test`, `manual` (change 1a still uses the old
+  seven values until it is adapted, see `docs/design/kiss-review.md` §5).
+- Open questions are written as `> OPEN: …` and fail `harness check --base`.
 - Tests reference scenarios by ID in the test name: `test_S_TRACE_01a_…`.
 
 ## Areas
 | Area | Capability |
 |---|---|
-| `TRACE` | `spec-trace` — parser, `trace.lock`, `harness trace check` |
+| `TRACE` | `spec-trace` — parser, `trace.lock`, `harness check`, `harness accept` |
