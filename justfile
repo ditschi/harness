@@ -20,9 +20,6 @@ test *args:
     mkdir -p build
     uv run pytest --junitxml=build/junit.xml {{args}}
 
-# Gate spec_trace on this repo's own specs
-trace *args:
-    uv run harness trace check {{args}}
-
-# Full gate: lint + tests + spec_trace
-check: lint test trace
+# Full gate: lint + tests + `harness check` on this repo's own specs
+check: lint test
+    uv run harness check
