@@ -24,7 +24,7 @@ test *args:
 check: lint test
 
 # Human only (needs an admin token): apply .github/rulesets/*.json and invite the agent account
-ruleset repo="ditschi/harness" agent="ditschi-agent":
+ruleset repo="ditschi/specward" agent="ditschi-agent":
     for f in .github/rulesets/*.json; do \
       name=$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['name'])" "$f"); \
       id=$(gh api "repos/{{repo}}/rulesets" --jq ".[] | select(.name == \"$name\") | .id"); \
