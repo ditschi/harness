@@ -103,7 +103,8 @@ Test naming: one test function (or parametrized test) per scenario, named
 <!-- harness:handoff -->
 status: done
 last card: 3.3
-tests: 94/94 passed (86 scenario cases for S-TRACE-01a…09c, 4 dependency rule, 3 CLI, plus 08a usage case)
+tests: 94/94 passed (test_spec 31, test_lock 9, test_trace_check 37, test_trace_accept 10,
+  test_dependency_rule 4, test_cli 3)
 lines: 502 (budget 450): paths 80, spec 143, lock 81, trace 169, CLI diff +29 net; simplified from 533
 gates: `just check` green, ends with `spec_trace[branch]: ok`; `harness trace check --strict` fails
   with exactly the 24 "draft in active change add-spec-trace-core" errors
@@ -136,8 +137,9 @@ gaps the spec leaves open, decided by the executor (please confirm or turn into 
   branch/main mode, so this repo's own `just check` stays one line.
 - `harness trace accept`: any answer other than exact `yes` exits 1 with "trace.lock unchanged".
 - A symlinked `openspec/changes/archive` is reported as "symlink not allowed".
-- FINAL §3.2 says front matter (`art`) is part of the acceptance hash; R-TRACE-02 hashes only
-  requirement + scenario text. Implemented R-TRACE-02.
+- FINAL makes `art` part of the acceptance hash, but stores it in the signed approval record
+  (`openspec/approvals/<id>.toml`, roadmap #2), not in `trace.lock`. `text_hash` follows R-TRACE-02
+  (requirement + scenario text only); front matter is parsed but not hashed.
 
 open questions: none blocking. Next human steps: fix "21" → "22" in S-TRACE-08a, then
 `harness trace accept add-spec-trace-core`, review, merge by hand.
