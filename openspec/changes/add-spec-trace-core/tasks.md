@@ -93,7 +93,7 @@ Test naming: one test function (or parametrized test) per scenario, named
   Done: `just check` green, output ends with `spec_trace[branch]: ok …`.
 - [x] **3.2 Budget.** `wc -l src/harness/{paths,spec,lock,trace}.py` plus the CLI diff ≤ 450 lines
   (proposal). If over, simplify before asking for review; report the number in the handoff.
-- [ ] **3.3 Review request.** Push the branch, open no PR yourself unless the human asked; write the
+- [x] **3.3 Review request.** Push the branch, open no PR yourself unless the human asked; write the
   handoff block below with: test count, line count, open questions, anything that deviates from
   the spec. The human then runs `harness trace accept add-spec-trace-core` (it is a human action) and
   merges by hand.
@@ -101,10 +101,43 @@ Test naming: one test function (or parametrized test) per scenario, named
 ## Handoff
 
 <!-- harness:handoff -->
-<!-- Executor fills this in at the end or when stopping:
-status: done | blocked
-last card: <n.n>
-tests: <passed>/<total>   lines: <n> (budget 450)
-deviations from spec: none | <list>
-open questions: none | <list>
--->
+status: done
+last card: 3.3
+tests: 94/94 passed (86 scenario cases for S-TRACE-01a…09c, 4 dependency rule, 3 CLI, plus 08a usage case)
+lines: 502 (budget 450): paths 80, spec 143, lock 81, trace 169, CLI diff +29 net; simplified from 533
+gates: `just check` green, ends with `spec_trace[branch]: ok`; `harness trace check --strict` fails
+  with exactly the 24 "draft in active change add-spec-trace-core" errors
+
+deviations from spec / plan:
+- S-TRACE-08a, row "60 drifted": spec text says "… 21 more", but 39 lines with "… N more" last
+  leave 38 shown, so 60 − 38 = 22. Implemented and tested "… 22 more" (human confirmed 2026-12-01).
+  **The spec text still says 21 — the human needs to fix that number before accepting.**
+- No `tomli-w` (human decision 2026-12-01): latest release 1.2.0 is from 2025-01-15, older than the
+  ADR 0001 limit of 12 months. `lock.write_lock` is a small stdlib writer; ADR 0001 notes it.
+  The dependency-rule test therefore allows only stdlib + `harness` in all four core modules.
+- Card order: the tests for 2.1–2.3 (07a/07b, 01b–01f, 03b) run through `trace check`/CLI, so their
+  done-checks could only turn green after 2.4–2.6. `cli.py` was written alongside 2.4 and committed
+  as card 2.6.
+- `paths.safe_file` became `safe_path` + `read_text`; `spec_files`/`active_changes` take an `errors`
+  list instead of raising (collects every symlink error in one run).
+- Budget exceeded by 52 lines (see above); further cuts would make the security core harder to read.
+
+gaps the spec leaves open, decided by the executor (please confirm or turn into spec text):
+- Two active changes with the same scenario ID in ADDED/MODIFIED → "duplicate ID" (spec only lists
+  ADDED+ADDED).
+- A scenario in a delta file outside any `## ADDED|MODIFIED|REMOVED|RENAMED Requirements` section
+  → error "scenario outside delta section".
+- REMOVED/RENAMED scenarios are parsed (format rules apply) but ignored for duplicates, drafts and
+  acceptance.
+- A spec scenario whose lock entry names an active change counts as accepted (04e row 1 needs it);
+  a lock entry naming an active change whose delta lacks that ID is compared to the spec.
+- Warnings (drafts, open questions) are printed before the summary even when green, so a green run
+  with warnings has more than one line (04d requires the WARN line). Delta drafts are not printed in
+  branch/main mode, so this repo's own `just check` stays one line.
+- `harness trace accept`: any answer other than exact `yes` exits 1 with "trace.lock unchanged".
+- A symlinked `openspec/changes/archive` is reported as "symlink not allowed".
+- FINAL §3.2 says front matter (`art`) is part of the acceptance hash; R-TRACE-02 hashes only
+  requirement + scenario text. Implemented R-TRACE-02.
+
+open questions: none blocking. Next human steps: fix "21" → "22" in S-TRACE-08a, then
+`harness trace accept add-spec-trace-core`, review, merge by hand.
