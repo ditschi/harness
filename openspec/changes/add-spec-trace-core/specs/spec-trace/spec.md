@@ -287,7 +287,7 @@ and SHALL exit with 0 on pass, 1 on gate failure and 2 on usage errors.
 |---|---|---|
 | no problems | 1 line | 0 |
 | 3 drifted scenarios | 3 error lines + 1 summary line | 1 |
-| 60 drifted scenarios | 39 lines, the last one "… 21 more" plus 1 summary line (40 total) | 1 |
+| 60 drifted scenarios | 39 lines, the last one "… 22 more" plus 1 summary line (40 total) | 1 |
 | `--root` points to a directory without `openspec/` | 1 usage error line | 2 |
 | `--main` and `--strict` given together | usage error | 2 |
 

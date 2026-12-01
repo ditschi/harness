@@ -110,9 +110,9 @@ gates: `just check` green, ends with `spec_trace[branch]: ok`; `harness trace ch
   with exactly the 24 "draft in active change add-spec-trace-core" errors
 
 deviations from spec / plan:
-- S-TRACE-08a, row "60 drifted": spec text says "… 21 more", but 39 lines with "… N more" last
-  leave 38 shown, so 60 − 38 = 22. Implemented and tested "… 22 more" (human confirmed 2026-12-01).
-  **The spec text still says 21 — the human needs to fix that number before accepting.**
+- S-TRACE-08a, row "60 drifted": the planned spec text said "… 21 more", but 39 lines with
+  "… N more" last leave 38 shown, so 60 − 38 = 22. Implemented and tested "… 22 more"; the spec row
+  was corrected to 22 at the human's request (2026-12-01), before acceptance.
 - No `tomli-w` (human decision 2026-12-01): latest release 1.2.0 is from 2025-01-15, older than the
   ADR 0001 limit of 12 months. `lock.write_lock` is a small stdlib writer; ADR 0001 notes it.
   The dependency-rule test therefore allows only stdlib + `harness` in all four core modules.
@@ -141,5 +141,5 @@ gaps the spec leaves open, decided by the executor (please confirm or turn into 
   (`openspec/approvals/<id>.toml`, roadmap #2), not in `trace.lock`. `text_hash` follows R-TRACE-02
   (requirement + scenario text only); front matter is parsed but not hashed.
 
-open questions: none blocking. Next human steps: fix "21" → "22" in S-TRACE-08a, then
+open questions: none blocking. Next human steps:
 `harness trace accept add-spec-trace-core`, review, merge by hand.
