@@ -1,4 +1,4 @@
-"""ADR 0001: the security core imports only the stdlib and harness itself."""
+"""ADR 0001: the security core imports only the stdlib and specward itself."""
 
 import ast
 import sys
@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-import harness
+import specward
 
 CORE = ["paths.py", "lock.py", "spec.py", "trace.py"]
 
@@ -17,14 +17,14 @@ def imported_modules(path: Path) -> set[str]:
         if isinstance(node, ast.Import):
             names.update(alias.name for alias in node.names)
         elif isinstance(node, ast.ImportFrom):
-            names.add("harness" if node.level else node.module or "")
+            names.add("specward" if node.level else node.module or "")
     return names
 
 
 @pytest.mark.parametrize("module", CORE)
 def test_security_core_imports_only_stdlib(module):
-    path = Path(harness.__file__).parent / module
+    path = Path(specward.__file__).parent / module
     assert path.is_file(), f"{module} missing"
     for name in imported_modules(path):
         top = name.split(".")[0]
-        assert top in sys.stdlib_module_names or top == "harness", f"{module} imports {name}"
+        assert top in sys.stdlib_module_names or top == "specward", f"{module} imports {name}"

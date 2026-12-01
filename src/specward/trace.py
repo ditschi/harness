@@ -1,4 +1,4 @@
-"""Static gate: `harness check` and the human `harness accept`."""
+"""Static gate: `specward check` and the human `specward accept`."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
-from harness import lock, paths, spec
+from specward import lock, paths, spec
 
 MAX_LINES = 40
 ACCEPTABLE = ("ADDED", "MODIFIED")
@@ -147,10 +147,10 @@ def accept(
         paths.validate_change_id(change_id)
         change_dir = paths.safe_path(root, f"{paths.CHANGES}/{change_id}")
     except (UsageError, paths.PathError) as exc:
-        print(f"harness: error: {exc}")
+        print(f"specward: error: {exc}")
         return 2
     if not change_dir.is_dir():
-        print(f"harness: error: unknown change {change_id!r}")
+        print(f"specward: error: unknown change {change_id!r}")
         return 2
     errors: list[str] = []
     deltas = _parse_dir(root, f"{paths.CHANGES}/{change_id}/specs", errors, delta=True)

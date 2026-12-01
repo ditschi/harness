@@ -8,15 +8,15 @@ import sys
 from collections.abc import Sequence
 from pathlib import Path
 
-from harness import __version__, trace
+from specward import __version__, trace
 
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="harness",
+        prog="specward",
         description="Gates that keep AI coding agents inside a spec-driven workflow.",
     )
-    parser.add_argument("--version", action="version", version=f"harness {__version__}")
+    parser.add_argument("--version", action="version", version=f"specward {__version__}")
     commands = parser.add_subparsers(dest="command")
 
     check_p = commands.add_parser("check", help="check specs against trace.lock")
@@ -43,7 +43,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     try:
         result = trace.check(root, args.base)
     except trace.UsageError as exc:
-        print(f"harness: error: {exc}", file=sys.stderr)
+        print(f"specward: error: {exc}", file=sys.stderr)
         return 2
     print("\n".join(result.lines()))
     return result.code

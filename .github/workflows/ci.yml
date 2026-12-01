@@ -30,8 +30,8 @@ jobs:
         run: just lint
       - name: Test
         run: just test
-      - name: Harness check
-        run: uv run harness check
+      - name: Specward check
+        run: uv run specward check
       - name: Upload JUnit report
         if: always()
         uses: actions/upload-artifact@v7

@@ -1,4 +1,4 @@
-# harness developer commands. Agents run `just check` before every push.
+# specward developer commands. Agents run `just check` before every push.
 
 set shell := ["bash", "-euo", "pipefail", "-c"]
 
@@ -20,6 +20,6 @@ test *args:
     mkdir -p build
     uv run pytest --junitxml=build/junit.xml {{args}}
 
-# Full gate: lint + tests + `harness check` on this repo's own specs
+# Full gate: lint + tests + `specward check` on this repo's own specs
 check: lint test
-    uv run harness check
+    uv run specward check

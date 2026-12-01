@@ -1,11 +1,11 @@
-"""`harness check`: S-TRACE-04a…08a."""
+"""`specward check`: S-TRACE-04a…08a."""
 
 import os
 import shutil
 
 import pytest
 
-from harness import spec
+from specward import spec
 
 SPEC = """\
 # Capability: demo
@@ -223,9 +223,9 @@ def test_S_TRACE_07a_symlinks_are_rejected(repo, rel, target):
     ids=["add-demo", "fix-2", "dotdot", "Add_Demo", "dash-x"],
 )
 def test_S_TRACE_07b_invalid_change_ids_are_rejected(repo, change_id, ok):
-    from harness import trace
+    from specward import trace
 
-    # As argument of `harness accept`.
+    # As argument of `specward accept`.
     code = trace.accept(
         repo.root, change_id, stdin_isatty=True, env={}, input_fn=lambda _prompt: "no"
     )

@@ -8,8 +8,8 @@ from pathlib import Path
 
 import pytest
 
-from harness import spec
-from harness.cli import main
+from specward import spec
+from specward.cli import main
 
 
 @dataclass

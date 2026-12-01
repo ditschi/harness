@@ -1,8 +1,8 @@
-"""`harness accept`: S-TRACE-09a…09c."""
+"""`specward accept`: S-TRACE-09a…09c."""
 
 import pytest
 
-from harness import lock, spec, trace
+from specward import lock, spec, trace
 
 OLD_HASH = "sha256:" + "1" * 64
 
