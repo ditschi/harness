@@ -66,8 +66,8 @@ account's key, `IdentitiesOnly=yes` and `ControlPath=none` (otherwise git reuses
 connection authenticated as the human), and a `SessionStart` hook that writes
 `export SSH_AUTH_SOCK=/dev/null` to `$CLAUDE_ENV_FILE` (an `env` entry does not override the
 inherited agent socket) — plus `permissions.deny` for `Bash(gh auth:*)`,
-`Bash(secret-tool:*)` and reading `~/.config/gh/**`. This holds against the eager intern, not against deliberate circumvention; a separate OS user or
-container is deferred.
+`Bash(secret-tool:*)` and reading `~/.config/gh/**`. This holds against the eager intern, not
+against deliberate circumvention; a separate OS user or container is deferred.
 
 **Secrets:** GitHub push protection (on for this repo) scans every push, including `agent/*`
 branches, which are public the moment they are pushed. It only knows provider token patterns and
