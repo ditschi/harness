@@ -122,8 +122,10 @@ deviations from spec / plan:
 - `paths.safe_file` became `safe_path` + `read_text`; `spec_files`/`active_changes` take an `errors`
   list instead of raising (collects every symlink error in one run).
 - Budget exceeded by 52 lines (see above); further cuts would make the security core harder to read.
+  Accepted by the human at 502 lines (2026-12-01).
 
-gaps the spec leaves open, decided by the executor (please confirm or turn into spec text):
+gaps the spec leaves open, decided by the executor (all eight confirmed by the human 2026-12-01,
+kept as implemented, not turned into spec text):
 - Two active changes with the same scenario ID in ADDED/MODIFIED → "duplicate ID" (spec only lists
   ADDED+ADDED).
 - A scenario in a delta file outside any `## ADDED|MODIFIED|REMOVED|RENAMED Requirements` section
@@ -141,5 +143,5 @@ gaps the spec leaves open, decided by the executor (please confirm or turn into 
   (`openspec/approvals/<id>.toml`, roadmap #2), not in `trace.lock`. `text_hash` follows R-TRACE-02
   (requirement + scenario text only); front matter is parsed but not hashed.
 
-open questions: none blocking. Next human steps:
+open questions: none. Next human steps:
 `harness trace accept add-spec-trace-core`, review, merge by hand.
