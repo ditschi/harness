@@ -128,9 +128,9 @@ def check(root: Path, mode: str = "branch") -> Result:
         f"{len(in_delta)} in active changes"
     )
     if mode != "branch":
-        counts += "; verification not checked (JUnit matching comes later)"
+        counts += "; verification not checked yet (JUnit matching comes later)"
     status = f"FAIL, {len(errors)} errors" if errors else "ok"
-    return Result(mode, errors, warnings, f"spec_trace[{mode}]: {status} ({counts})")
+    return Result(mode, errors, warnings, f"spec_trace[{mode}]: {status} — {counts}")
 
 
 def accept(

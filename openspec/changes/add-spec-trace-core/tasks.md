@@ -85,7 +85,7 @@ Test naming: one test function (or parametrized test) per scenario, named
 
 ## 3. Wire the gate into this repo
 
-- [ ] **3.1** Add `uv run harness trace check` to the `check` recipe in `justfile` (after `test`) and a
+- [x] **3.1** Add `uv run harness trace check` to the `check` recipe in `justfile` (after `test`) and a
   step `just trace` (or equivalent) in `.github/workflows/ci.yml`. This repo's own
   `openspec/specs/` is still empty and the 24 delta scenarios of this change are drafts (allowed in
   branch mode), so the gate must pass. Also run it once by hand with `--strict` and confirm it
