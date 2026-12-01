@@ -61,7 +61,7 @@ Test naming: one test function (or parametrized test) per scenario, named
   `text_hash(requirement_text, scenario_block)` per proposal decision 2.
   Scenarios: S-TRACE-01a–01f, 02a, 02b. Stdlib only.
   Done: `uv run pytest tests/test_spec.py` green.
-- [ ] **2.3 `src/harness/lock.py`** — `read_lock(path) -> dict[str, Entry]` (tomllib, strict
+- [x] **2.3 `src/harness/lock.py`** — `read_lock(path) -> dict[str, Entry]` (tomllib, strict
   validation, raises `LockError` with reason), `write_lock(path, entries)` (tomli-w, header comment,
   `version = 1`, sorted IDs, deterministic bytes; write to temp file in the same directory, then
   `os.replace`). Scenarios: S-TRACE-03a, 03b.
