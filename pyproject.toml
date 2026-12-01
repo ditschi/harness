@@ -19,6 +19,7 @@ build-backend = "uv_build"
 [dependency-groups]
 dev = [
     "hypothesis>=6",
+    "pre-commit>=4.7.0",
     "pytest>=8",
     "ruff>=0.14",
 ]

@@ -20,11 +20,19 @@ Conversation in German, repo in English. Read first: `AGENTS.md`, `docs/design/D
 ## Next steps, in order
 
 1. **Human:** review and merge `agent/kiss-review` to `main`.
-2. **Human / ops session — ROADMAP §0 (security-relevant, do before more agent runs):** create
-   `ditschi-agent`, set agent `env` + deny rules in `~/.claude/settings.json`, tighten the `main`
-   ruleset (1 approval, last-push approval, required check `check`, admin bypass PR-only), rename
-   the CI job to `check`, add gitleaks (pre-commit + CI). Until then an agent session can merge
-   its own PRs with the human's token.
+2. **ROADMAP §0 — repo part done** on `agent/close-merge-path` (based on `agent/kiss-review`;
+   merge that first): CI job `check` (aggregate of test matrix + gitleaks), gitleaks pre-commit
+   hook + CI job, `.github/rulesets/{main,tags}.json`, `just ruleset`, AGENTS.md, DESIGN §4.
+   **Left, in order** (human, or an ops session with the human's yes per step):
+   a. Merge `agent/kiss-review`, then `agent/close-merge-path` (old ruleset still allows it), so
+      the `check` job exists on `main`. Run `uv run pre-commit install` once in the main clone.
+   b. ✅ Human creates `ditschi-agent` (2FA, SSH key `~/.ssh/ditschi-agent`, classic token `repo`).
+   c. ✅ Invite `ditschi-agent` as write collaborator; the account accepts the invite.
+   d. ✅ Human adds `env` + `permissions.deny` to `~/.claude/settings.json`; a new Claude session
+      checks `gh api user` = `ditschi-agent` and that `git push` uses the agent key.
+   e. `just ruleset` (human terminal) applies both rulesets.
+   f. Test: agent account cannot merge a test PR or push a tag; delete the test branch.
+   Until e is done an agent session can still merge its own PRs with the human's token.
 3. **Execution session — rework 1a** on `agent/add-spec-trace-core` per `kiss-review.md` §5.
    The human first confirms the spec delta changes listed there (accepted-spec rule). Rebase onto
    `main` after step 1. Then the human accepts and merges.
@@ -35,8 +43,10 @@ Conversation in German, repo in English. Read first: `AGENTS.md`, `docs/design/D
 
 ## Open points (not blocking)
 
-- Verify before relying on it (not checked against GitHub docs in this session): merge via API
-  needs write access; "approval of the most recent push" blocks agent pushes after approval;
-  admin bypass in "pull request" mode lets the human merge own plan PRs without a second approver.
+- Verified against GitHub docs (2026-12-01): write access can merge; last-push approval needs an
+  approver other than the last pusher; admin bypass in PR mode merges without approval (and skips
+  `check`); tag "restrict creations" blocks write collaborators. Not stated in the docs: whether
+  tags created via a GitHub release are blocked too — test in step 2f. New residual risk: the
+  agent account can approve human-authored PRs (DESIGN §4).
 - Whether `harness check --base` should also run on pushes to `main` (probably: default mode only).
 - 1a module rename `trace.py` → `check.py` is optional; decide in the rework session.
