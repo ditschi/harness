@@ -78,7 +78,7 @@ Test naming: one test function (or parametrized test) per scenario, named
   short hash; one prompt `Accept N scenarios of change <id>? Type "yes": `; only exact `yes` writes.
   Scenarios: S-TRACE-09a–09c.
   Done: `uv run pytest tests/test_trace_accept.py` green.
-- [ ] **2.6 CLI wiring** in `src/harness/cli.py`: subcommand `trace` with `check
+- [x] **2.6 CLI wiring** in `src/harness/cli.py`: subcommand `trace` with `check
   [--main | --strict] [--root DIR]` (mutually exclusive group) and `accept <change-id> [--root DIR]`;
   `--root` defaults to cwd; missing `openspec/` → exit 2. Keep `harness --version` working.
   Done: `uv run pytest` fully green.
