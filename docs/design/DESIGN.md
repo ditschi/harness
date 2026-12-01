@@ -62,9 +62,11 @@ deletion blocked; bypass admin only.
 **Agent identity** (all Claude sessions are agents; the human works in a normal terminal):
 `~/.claude/settings.json` sets `env` — `GH_TOKEN` = the machine account's token (classic, scope
 `repo`; fine-grained tokens cannot reach another user's repos), `GIT_SSH_COMMAND` with the machine
-account's key and `IdentitiesOnly=yes`, `SSH_AUTH_SOCK` empty — plus `permissions.deny` for
-`Bash(gh auth:*)`, `Bash(secret-tool:*)` and reading `~/.config/gh/**`. This holds against the eager
-intern, not against deliberate circumvention; a separate OS user or container is deferred.
+account's key, `IdentitiesOnly=yes` and `ControlPath=none` (otherwise git reuses an open SSH master
+connection authenticated as the human), `SSH_AUTH_SOCK=/dev/null` (an empty value is dropped) —
+plus `permissions.deny` for `Bash(gh auth:*)`, `Bash(secret-tool:*)` and reading `~/.config/gh/**`.
+This holds against the eager intern, not against deliberate circumvention; a separate OS user or
+container is deferred.
 
 **Secrets:** GitHub push protection (on for this repo) scans every push, including `agent/*`
 branches, which are public the moment they are pushed. It only knows provider token patterns and

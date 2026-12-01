@@ -26,8 +26,8 @@ Conversation in German, repo in English. Read first: `AGENTS.md`, `docs/design/D
    **Left, in order** (human, or an ops session with the human's yes per step):
    a. Merge `agent/kiss-review`, then `agent/close-merge-path` (old ruleset still allows it), so
       the `check` job exists on `main`. Run `uv run pre-commit install` once in the main clone.
-   b. Human creates `ditschi-agent` (2FA, SSH key `~/.ssh/ditschi-agent`, classic token `repo`).
-   c. Invite `ditschi-agent` as write collaborator; the account accepts the invite.
+   b. ✅ Human creates `ditschi-agent` (2FA, SSH key `~/.ssh/ditschi-agent`, classic token `repo`).
+   c. ✅ Invite `ditschi-agent` as write collaborator; the account accepts the invite.
    d. Human adds `env` + `permissions.deny` to `~/.claude/settings.json`; a new Claude session
       checks `gh api user` = `ditschi-agent` and that `git push` uses the agent key.
    e. `just ruleset` (human terminal) applies both rulesets.
