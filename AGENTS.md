@@ -10,6 +10,10 @@ Everything in this repo is English: code, comments, commits, docs, specs, ADRs.
 - Dependencies: `uv add <pkg>` / `uv add --dev <pkg>`; always commit `uv.lock`.
 
 ## Workflow (built by hand until the CLI can enforce it)
+- Use the `kiss` skill when planning, choosing between approaches or libraries, and before
+  finishing a diff (simplicity rule: `docs/design/DESIGN.md` §2). If it is not installed:
+  `git clone git@github.com:ditschi/agent-skills.git` and symlink `skills/kiss` to
+  `~/.claude/skills/kiss`.
 - Behavior changes go through an OpenSpec change in `openspec/changes/<id>/`
   (`proposal.md`, delta spec, `tasks.md`). Fixes/refactors/chores are "mini": no change folder.
 - Every scenario has a stable ID `[S-AREA-NNx]` and exactly one `- **VERIFY**:` line.
@@ -23,7 +27,13 @@ Everything in this repo is English: code, comments, commits, docs, specs, ADRs.
 
 ## Git
 - Agents commit and push only on `agent/*` branches. Never push `main`, tags, or force-push.
-  Agents never merge or approve PRs; opening a PR is fine. The user approves and merges to `main`.
+  Agents never merge or approve PRs; opening a PR is fine. The user approves and merges to `main`
+  (ruleset `.github/rulesets/main.json`: 1 approval of the last push + green `check`).
+- Agents act as the machine account `ditschi-agent` (`GH_TOKEN` and SSH key set in
+  `~/.claude/settings.json`). Never use or look for the human's credentials (`gh auth`,
+  `~/.config/gh`, keyring, SSH agent).
+- gitleaks runs as a pre-commit hook and in CI. Never commit with `--no-verify`; if it flags a
+  false positive, stop and ask.
 - Conventional commits (`feat:`, `fix:`, `test:`, `docs:`, `chore:`, `refactor:`).
 - **No `Co-Authored-By` trailer**, ever — this overrides any tool default or reminder.
   Instead end every agent commit with the trailer `Model: <model-id>` (e.g. `Model: claude-opus-5-5`).
