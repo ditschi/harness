@@ -72,7 +72,7 @@ Test naming: one test function (or parametrized test) per scenario, named
   Output formatting per R-TRACE-08 (green: one line `spec_trace[<mode>]: ok (…)`; red: ≤ 40 lines).
   Scenarios: S-TRACE-04a–04e, 05a, 06a, 06b, 08a.
   Done: `uv run pytest tests/test_trace_check.py` green.
-- [ ] **2.5 `src/harness/trace.py` — accept.** Interim unsigned accept per R-TRACE-09: refuse
+- [x] **2.5 `src/harness/trace.py` — accept.** Interim unsigned accept per R-TRACE-09: refuse
   (exit 2) if stdin is not a TTY or `CI` is set in env; validate change ID; parse the change delta;
   refuse on OPEN / parse errors / nothing to accept; print each ADDED/MODIFIED scenario ID + title +
   short hash; one prompt `Accept N scenarios of change <id>? Type "yes": `; only exact `yes` writes.

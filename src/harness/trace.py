@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -130,3 +131,47 @@ def check(root: Path, mode: str = "branch") -> Result:
         counts += "; verification not checked (JUnit matching comes later)"
     status = f"FAIL, {len(errors)} errors" if errors else "ok"
     return Result(mode, errors, warnings, f"spec_trace[{mode}]: {status} ({counts})")
+
+
+def accept(
+    root: Path,
+    change_id: str,
+    *,
+    stdin_isatty: bool,
+    env: Mapping[str, str],
+    input_fn: Callable[[str], str],
+) -> int:
+    """Interim, unsigned acceptance of a change's ADDED/MODIFIED scenarios (R-TRACE-09)."""
+    if not stdin_isatty or "CI" in env:
+        print("accept is a human action: run it yourself in an interactive terminal, not in CI")
+        return 2
+    try:
+        require_openspec(root)
+        paths.validate_change_id(change_id)
+        change_dir = paths.safe_path(root, f"{paths.CHANGES}/{change_id}")
+    except (UsageError, paths.PathError) as exc:
+        print(f"harness: error: {exc}")
+        return 2
+    if not change_dir.is_dir():
+        print(f"harness: error: unknown change {change_id!r}")
+        return 2
+    errors: list[str] = []
+    deltas = _parse_dir(root, f"{paths.CHANGES}/{change_id}/specs", errors, delta=True)
+    entries = _read_lock(root, errors)
+    errors += [f"{pf.file}:{no}: open question" for pf in deltas for no in pf.open_lines]
+    todo = [s for pf in deltas for s in pf.scenarios if s.section in ACCEPTABLE]
+    if not errors and not todo:
+        errors.append(f"nothing to accept in change {change_id}")
+    if errors:
+        print("\n".join(Result("accept", errors, [], "accept: refused").lines()))
+        return 1
+    for s in todo:
+        print(f"  {s.section:<8} {s.id}  {s.title}  {s.text_hash[7:19]}")
+    answer = input_fn(f'Accept {len(todo)} scenarios of change {change_id}? Type "yes": ')
+    if answer != "yes":
+        print(f"not accepted; {lock.LOCK} unchanged")
+        return 1
+    entries.update({s.id: lock.Entry(s.text_hash, change_id) for s in todo})
+    lock.write_lock(paths.safe_path(root, lock.LOCK), entries)
+    print(f"accepted {len(todo)} scenarios of change {change_id} into {lock.LOCK}")
+    return 0
