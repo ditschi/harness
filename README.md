@@ -36,7 +36,7 @@ uv run specward --version
 Install the CLI globally from a tag (no PyPI release):
 
 ```bash
-uv tool install git+https://github.com/ditschi/harness@v0.1.0
+uv tool install git+https://github.com/ditschi/specward@v0.1.0
 ```
 
 ## License

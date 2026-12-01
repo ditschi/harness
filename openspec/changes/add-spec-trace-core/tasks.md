@@ -121,8 +121,8 @@ Test naming: one test function (or parametrized test) per scenario, named
   DESIGN §8), this file, `docs/cli.md` status, `docs/design/HANDOFF.md` step 3.
 - [x] **4.6 Rename** (human decision 2026-12-02): CLI, package (`src/specward/`), distribution name,
   lock header and every doc/spec reference `harness` → `specward` (`harness` collides with the
-  Harness Inc. CLI). Not renamed: the GitHub repo `ditschi/harness`, `docs/design/archive/`,
-  the record `docs/design/kiss-review.md`.
+  Harness Inc. CLI). The human renamed the GitHub repo to `ditschi/specward`. Not renamed:
+  `docs/design/archive/`, the record `docs/design/kiss-review.md`.
 
 ## Handoff
 
@@ -169,7 +169,5 @@ gaps the spec leaves open, decided by the executor (confirmed by the human 2026-
 - A symlinked `openspec/changes/archive` is reported as "symlink not allowed".
 - Front matter is parsed but not hashed (R-TRACE-02).
 
-open questions:
-- Rename the GitHub repo `ditschi/harness` → `ditschi/specward`? Human decision (GitHub redirects
-  the old URL); README's install line follows then.
-Next human steps: `specward accept add-spec-trace-core`, commit `openspec/trace.lock`, review, merge.
+open questions: none.
+Next human steps: `uv run specward accept add-spec-trace-core` (in a checkout of this branch), commit `openspec/trace.lock`, review, merge.
