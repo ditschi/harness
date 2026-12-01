@@ -34,57 +34,47 @@ def safe_path(root: Path, rel: str) -> Path:
     return path
 
 
-def safe_file(root: Path, rel: str) -> Path:
-    """A regular file inside root, reached without symlinks."""
+def read_text(root: Path, rel: str) -> str:
+    """Text of a regular UTF-8 file inside root, reached without symlinks."""
     path = safe_path(root, rel)
     if not path.is_file():
         raise PathError(f"{rel}: not a regular file")
-    return path
-
-
-def read_text(root: Path, rel: str) -> str:
     try:
-        return safe_file(root, rel).read_text(encoding="utf-8")
+        return path.read_text(encoding="utf-8")
     except UnicodeDecodeError as exc:
         raise PathError(f"{rel}: not valid UTF-8") from exc
 
 
-def spec_files(root: Path, rel_dir: str = SPECS) -> tuple[list[str], list[str]]:
-    """`<rel_dir>/*/spec.md` as repo-relative paths, plus errors for symlinks."""
-    files: list[str] = []
-    errors: list[str] = []
+def subdirs(root: Path, rel_dir: str, errors: list[str]) -> list[str]:
+    """Names of the real folders in rel_dir; symlinked entries are appended to errors."""
     try:
         base = safe_path(root, rel_dir)
     except PathError as exc:
-        return files, [str(exc)]
-    for area in sorted(base.iterdir()) if base.is_dir() else []:
-        rel = f"{rel_dir}/{area.name}"
-        if area.is_symlink():
-            errors.append(f"{rel}: symlink not allowed")
-        elif area.is_dir() and ((spec := area / "spec.md").is_file() or spec.is_symlink()):
-            try:
-                files.append(safe_file(root, f"{rel}/spec.md").relative_to(root).as_posix())
-            except PathError as exc:
-                errors.append(str(exc))
-    return files, errors
-
-
-def active_changes(root: Path) -> tuple[list[str], list[str]]:
-    """Folders under `openspec/changes/` except `archive`, plus errors for bad entries."""
-    ids: list[str] = []
-    errors: list[str] = []
-    try:
-        base = safe_path(root, CHANGES)
-    except PathError as exc:
-        return ids, [str(exc)]
+        errors.append(str(exc))
+        return []
+    names = []
     for entry in sorted(base.iterdir()) if base.is_dir() else []:
-        if entry.name == "archive":
-            continue
         if entry.is_symlink():
-            errors.append(f"{CHANGES}/{entry.name}: symlink not allowed")
+            errors.append(f"{rel_dir}/{entry.name}: symlink not allowed")
         elif entry.is_dir():
-            try:
-                ids.append(validate_change_id(entry.name))
-            except PathError as exc:
-                errors.append(f"{CHANGES}/{entry.name}: {exc}")
-    return ids, errors
+            names.append(entry.name)
+    return names
+
+
+def spec_files(root: Path, rel_dir: str, errors: list[str]) -> list[str]:
+    """`<rel_dir>/*/spec.md`; a symlinked spec.md is listed so that reading it fails."""
+    rels = [f"{rel_dir}/{name}/spec.md" for name in subdirs(root, rel_dir, errors)]
+    return [rel for rel in rels if (root / rel).is_file() or (root / rel).is_symlink()]
+
+
+def active_changes(root: Path, errors: list[str]) -> list[str]:
+    """Folders under `openspec/changes/` except `archive`; invalid names go to errors."""
+    ids = []
+    for name in subdirs(root, CHANGES, errors):
+        if name == "archive":
+            continue
+        try:
+            ids.append(validate_change_id(name))
+        except PathError as exc:
+            errors.append(f"{CHANGES}/{name}: {exc}")
+    return ids

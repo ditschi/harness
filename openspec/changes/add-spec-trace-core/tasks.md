@@ -91,7 +91,7 @@ Test naming: one test function (or parametrized test) per scenario, named
   branch mode), so the gate must pass. Also run it once by hand with `--strict` and confirm it
   fails only with the 24 "draft in active change" errors — that proves this delta parses cleanly.
   Done: `just check` green, output ends with `spec_trace[branch]: ok …`.
-- [ ] **3.2 Budget.** `wc -l src/harness/{paths,spec,lock,trace}.py` plus the CLI diff ≤ 450 lines
+- [x] **3.2 Budget.** `wc -l src/harness/{paths,spec,lock,trace}.py` plus the CLI diff ≤ 450 lines
   (proposal). If over, simplify before asking for review; report the number in the handoff.
 - [ ] **3.3 Review request.** Push the branch, open no PR yourself unless the human asked; write the
   handoff block below with: test count, line count, open questions, anything that deviates from

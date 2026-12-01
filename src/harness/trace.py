@@ -40,10 +40,8 @@ def require_openspec(root: Path) -> None:
 
 
 def _parse_dir(root: Path, rel_dir: str, errors: list[str], delta: bool) -> list[spec.ParsedFile]:
-    files, errs = paths.spec_files(root, rel_dir)
-    errors.extend(errs)
     parsed = []
-    for rel in files:
+    for rel in paths.spec_files(root, rel_dir, errors):
         try:
             text = paths.read_text(root, rel)
         except (paths.PathError, OSError) as exc:
@@ -68,21 +66,15 @@ def _read_lock(root: Path, errors: list[str]) -> dict[str, lock.Entry]:
     return {}
 
 
-def _where(s: spec.Scenario) -> str:
-    return f"{s.file}:{s.line}"
-
-
 def check(root: Path, mode: str = "branch") -> Result:
     """Static spec_trace check in mode branch, main or strict (R-TRACE-04..06)."""
     require_openspec(root)
     errors: list[str] = []
     warnings: list[str] = []
     specs = _parse_dir(root, paths.SPECS, errors, delta=False)
-    change_ids, errs = paths.active_changes(root)
-    errors.extend(errs)
     deltas = [
         (cid, pf)
-        for cid in change_ids
+        for cid in paths.active_changes(root, errors)
         for pf in _parse_dir(root, f"{paths.CHANGES}/{cid}/specs", errors, delta=True)
     ]
     entries = _read_lock(root, errors)
@@ -90,16 +82,16 @@ def check(root: Path, mode: str = "branch") -> Result:
     in_spec: dict[str, spec.Scenario] = {}
     for s in (s for pf in specs for s in pf.scenarios):
         if s.id in in_spec:
-            errors.append(f"{s.id}: duplicate ID ({_where(in_spec[s.id])}, {_where(s)})")
+            errors.append(f"{s.id}: duplicate ID ({in_spec[s.id].where}, {s.where})")
         in_spec.setdefault(s.id, s)
     in_delta: dict[str, tuple[str, spec.Scenario]] = {}
     for cid, s in ((cid, s) for cid, pf in deltas for s in pf.scenarios):
         if s.section not in ACCEPTABLE:
             continue
         if s.id in in_delta:
-            errors.append(f"{s.id}: duplicate ID ({_where(in_delta[s.id][1])}, {_where(s)})")
+            errors.append(f"{s.id}: duplicate ID ({in_delta[s.id][1].where}, {s.where})")
         elif s.section == "ADDED" and s.id in in_spec:
-            errors.append(f"{s.id}: ID already exists ({_where(in_spec[s.id])}, {_where(s)})")
+            errors.append(f"{s.id}: ID already exists ({in_spec[s.id].where}, {s.where})")
         else:
             in_delta[s.id] = (cid, s)
 

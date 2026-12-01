@@ -29,14 +29,6 @@ class ParseError:
 
 
 @dataclass
-class Requirement:
-    id: str
-    title: str
-    line: int
-    lines: list[str]
-
-
-@dataclass
 class Scenario:
     id: str
     title: str
@@ -50,6 +42,10 @@ class Scenario:
     verify_lines: int = 0
 
     @property
+    def where(self) -> str:
+        return f"{self.file}:{self.line}"
+
+    @property
     def text_hash(self) -> str:
         return text_hash(self.requirement_text, "\n".join(self.block))
 
@@ -58,7 +54,6 @@ class Scenario:
 class ParsedFile:
     file: str
     front_matter: dict[str, str] = field(default_factory=dict)
-    requirements: list[Requirement] = field(default_factory=list)
     scenarios: list[Scenario] = field(default_factory=list)
     errors: list[ParseError] = field(default_factory=list)
     open_lines: list[int] = field(default_factory=list)
@@ -95,13 +90,11 @@ def _front_matter(lines: list[str], out: ParsedFile) -> int:
 
 
 def _finish(scen: Scenario | None, out: ParsedFile) -> None:
-    if scen is None:
-        return
-    if scen.verify_lines == 0:
-        out.error(scen.line, f"{scen.id}: missing VERIFY")
-    elif scen.verify_lines > 1:
-        out.error(scen.line, f"{scen.id}: more than one VERIFY")
-    out.scenarios.append(scen)
+    if scen is not None:
+        if scen.verify_lines != 1:
+            many = "more than one" if scen.verify_lines else "missing"
+            out.error(scen.line, f"{scen.id}: {many} VERIFY")
+        out.scenarios.append(scen)
 
 
 def parse(text: str, file: str, *, delta: bool = False) -> ParsedFile:
@@ -109,7 +102,7 @@ def parse(text: str, file: str, *, delta: bool = False) -> ParsedFile:
     out = ParsedFile(file)
     lines = text.splitlines()
     section: str | None = None
-    req: Requirement | None = None
+    req: tuple[str, list[str]] | None = None  # (requirement ID, heading + text lines)
     scen: Scenario | None = None
     start = _front_matter(lines, out)
     for no, raw in enumerate(lines[start:], start + 1):
@@ -122,31 +115,29 @@ def parse(text: str, file: str, *, delta: bool = False) -> ParsedFile:
             if m := SECTION_RE.fullmatch(line):
                 section, req = m[1], None
             elif m := REQ_RE.fullmatch(line):
-                req = Requirement(m[1], m[2], no, [raw])
-                out.requirements.append(req)
+                req = (m[1], [raw])
             elif m := SCEN_RE.fullmatch(line):
                 if req is None:
                     out.error(no, f"{m[1]}: scenario outside requirement")
-                elif m[1][2:-1] != req.id[2:]:
-                    out.error(no, f"{m[1]}: scenario ID does not match requirement {req.id}")
+                elif m[1][2:-1] != req[0][2:]:
+                    out.error(no, f"{m[1]}: scenario ID does not match requirement {req[0]}")
                 elif delta and section is None:
                     out.error(no, f"{m[1]}: scenario outside delta section")
                 else:
-                    req_text = "\n".join(req.lines)
-                    scen = Scenario(m[1], m[2], req.id, section, file, no, req_text, [raw])
+                    scen = Scenario(m[1], m[2], req[0], section, file, no, "\n".join(req[1]), [raw])
             elif SUSPICIOUS_RE.match(line):
                 out.error(no, f"malformed heading: {line}")
             else:
                 req = None
         elif scen is not None:
             scen.block.append(raw)
-            if m := VERIFY_RE.fullmatch(line):
-                scen.verify = scen.verify or m[1]
+            if VERIFY_LIKE_RE.match(line):
                 scen.verify_lines += 1
-            elif VERIFY_LIKE_RE.match(line):
-                out.error(no, f"{scen.id}: invalid VERIFY: {line.strip()}")
-                scen.verify_lines += 1
+                if m := VERIFY_RE.fullmatch(line):
+                    scen.verify = scen.verify or m[1]
+                else:
+                    out.error(no, f"{scen.id}: invalid VERIFY: {line.strip()}")
         elif req is not None:
-            req.lines.append(raw)
+            req[1].append(raw)
     _finish(scen, out)
     return out
