@@ -1,4 +1,4 @@
-# AGENTS.md — harness
+# AGENTS.md — specward
 
 Framework CLI that enforces a spec-driven workflow for AI coding agents.
 Design source: `docs/design/DESIGN.md` (CLI: `docs/cli.md`). FINAL v6 is archived in `docs/design/archive/`.
@@ -18,7 +18,7 @@ Everything in this repo is English: code, comments, commits, docs, specs, ADRs.
 - Work card by card: each card starts with a failing test, committed separately (`test: ...`),
   then the implementation.
 - Do not edit accepted spec text or `openspec/trace.lock`, and do not weaken existing tests.
-  If one of them looks wrong, stop and ask. Only the human runs `harness accept`.
+  If one of them looks wrong, stop and ask. Only the human runs `specward accept`.
 - Work through `tasks.md` card by card, tick boxes as you go, keep the handoff block current.
 
 ## Git
@@ -32,11 +32,11 @@ Everything in this repo is English: code, comments, commits, docs, specs, ADRs.
 ## Dependencies (ADR `docs/decisions/0001-dependencies.md`)
 - Established, maintained libraries (release ≤ 12 months old, MIT-compatible license) are fine
   when they save real code. Small things are written with the stdlib. Pin via `uv.lock`.
-- Exception: the security core (signature checks, `harness merge`, lock hashing, path checks)
+- Exception: the security core (signature checks, `specward merge`, lock hashing, path checks)
   uses only the stdlib plus `git` and `ssh-keygen`.
 
 ## Code
-- Python ≥ 3.12, `src/harness/`, `argparse`, type hints, no global state.
+- Python ≥ 3.12, `src/specward/`, `argparse`, type hints, no global state.
 - Gate output is terse: green = 1 line, red ≤ 40 lines.
-- CLI budget: soft target ~1,000 lines in `src/harness/` (DESIGN §8); more needs a reason in the plan.
+- CLI budget: soft target ~1,000 lines in `src/specward/` (DESIGN §8); more needs a reason in the plan.
 - Test fixtures are synthetic. Never commit real personal data or secrets.

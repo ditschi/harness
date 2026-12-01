@@ -1,4 +1,4 @@
-# harness
+# specward
 
 A small, versioned Python CLI that keeps AI coding agents inside a spec-driven workflow.
 
@@ -6,11 +6,11 @@ A small, versioned Python CLI that keeps AI coding agents inside a spec-driven w
 
 Agents work inside a project skeleton guarded by deterministic gates. Specs are written from
 concrete examples, every scenario gets a stable ID and exactly one verification method, and the
-gate `harness check` is only green when every accepted scenario is unchanged since acceptance and has
+gate `specward check` is only green when every accepted scenario is unchanged since acceptance and has
 a passing test in *this* run. Merging to `main` stays a human action.
 
-**Status:** early bootstrap (v0.1.0). The first feature, the static `harness check` and
-`harness accept`, is in
+**Status:** early bootstrap (v0.1.0). The first feature, the static `specward check` and
+`specward accept`, is in
 [`openspec/changes/add-spec-trace-core`](openspec/changes/add-spec-trace-core/proposal.md);
 see [`openspec/ROADMAP.md`](openspec/ROADMAP.md) for what follows.
 
@@ -30,7 +30,7 @@ Requires [uv](https://docs.astral.sh/uv/) and [just](https://just.systems/)
 ```bash
 uv sync
 just check      # lint + tests, JUnit report in build/junit.xml
-uv run harness --version
+uv run specward --version
 ```
 
 Install the CLI globally from a tag (no PyPI release):

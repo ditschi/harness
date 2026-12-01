@@ -5,7 +5,7 @@ exec-model: claude-opus-5-5
 
 ## Why
 
-The central gate `harness check` (DESIGN §6, ROADMAP 1a) does not exist yet. Without it, scenario
+The central gate `specward check` (DESIGN §6, ROADMAP 1a) does not exist yet. Without it, scenario
 IDs, `VERIFY` lines and acceptance are conventions only, and this repo cannot check itself. A working
 prototype exists (`harness-concept/teams/team-b/template/tools/spec_trace.py`, 212 lines, the "Z
 prototype"); it already parses the target format but links tests through comment markers, keeps a flat
@@ -14,7 +14,7 @@ the parser, the lock and the static checks, without JUnit matching.
 
 ## What changes
 
-- New package modules in `src/harness/` (port, not copy, of the Z prototype):
+- New package modules in `src/specward/` (port, not copy, of the Z prototype):
   - `spec.py` — line-based parser for `openspec/specs/*/spec.md` and active change deltas
     `openspec/changes/<id>/specs/*/spec.md`: flat front matter, requirements, scenarios, delta section
     (ADDED/MODIFIED/REMOVED/RENAMED), `VERIFY`, `> OPEN:` markers; strict ID and heading validation.
@@ -23,8 +23,8 @@ the parser, the lock and the static checks, without JUnit matching.
     `text_hash` and `change_id`. Read with `tomllib`, written by a small stdlib writer (ADR 0001).
   - `paths.py` — path safety: no symlinks, nothing outside the repo root, change IDs validated.
   - `trace.py` — `check` (default, or against a base commit) and `accept`.
-- CLI: `harness check [--base REF] [--root DIR]` and `harness accept <change-id> [--root DIR]`.
-- `just check` and CI additionally run `uv run harness check` on this repo.
+- CLI: `specward check [--base REF] [--root DIR]` and `specward accept <change-id> [--root DIR]`.
+- `just check` and CI additionally run `uv run specward check` on this repo.
 - Attack fixtures from the threat model (DESIGN §3) as tests.
 
 ## Scope boundaries (not in this change)
@@ -32,7 +32,7 @@ the parser, the lock and the static checks, without JUnit matching.
 - **No "verified" state.** Matching test results (`--junit`) is change 1b. In 1a, `--base` fails
   scenarios that are not *accepted*; the summary line states that verification is not checked yet.
 - **No plan-PR rule.** The `trace.lock` diff check of `--base` (DESIGN §6) comes with 1c.
-- **No signatures.** `harness accept` is unsigned and interactive-only (DESIGN §3, §9).
+- **No signatures.** `specward accept` is unsigned and interactive-only (DESIGN §3, §9).
 - No `--summary`, no protected-path report (1c). No archive command: archiving is a manual
   `git mv` + spec merge in the last card.
 
@@ -43,7 +43,7 @@ the parser, the lock and the static checks, without JUnit matching.
 - Retired IDs (removed in the KISS rework before acceptance, never to be reused): `R-TRACE-06`,
   `S-TRACE-05a`, `S-TRACE-06a`, `S-TRACE-06b`.
 - No runtime dependency.
-- CLI budget: soft ~1,000 lines for all of `src/harness/` (DESIGN §8); this change uses ~535.
+- CLI budget: soft ~1,000 lines for all of `src/specward/` (DESIGN §8); this change uses ~535.
 
 ## Decisions taken in this plan
 

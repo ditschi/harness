@@ -29,7 +29,7 @@ Test naming: one test function (or parametrized test) per scenario, named
 - [x] **1.1 Fixture helper.** `tests/conftest.py`: fixture `repo(tmp_path)` that builds a minimal repo
   (`openspec/specs/`, `openspec/changes/`) and helpers `write_spec(area, text)`,
   `write_delta(change_id, area, text)`, `write_lock(entries | raw_text)`, `run(*argv) -> (code, out)`
-  that calls `harness.cli.main([... , "--root", str(root)])` and captures stdout+stderr.
+  that calls `specward.cli.main([... , "--root", str(root)])` and captures stdout+stderr.
   Keep fixture spec texts in the test files, invented, small (requirement `R-DEMO-01`).
 - [x] **1.2 Tests for all 24 scenarios** in `tests/test_spec.py` (01a–01f, 02a–02b),
   `tests/test_lock.py` (03a–03b), `tests/test_trace_check.py` (04a–08a),
@@ -39,20 +39,20 @@ Test naming: one test function (or parametrized test) per scenario, named
   (e.g. `accept(root, change_id, *, stdin_isatty, env, input_fn)`), do not rely on a real terminal.
 - [x] **1.3 Dependency-rule test** `tests/test_dependency_rule.py`: parse `paths.py`, `lock.py`,
   `spec.py`, `trace.py` with `ast`; every import must be in `sys.stdlib_module_names`, a
-  `harness.*` module, or `tomli_w` (only in `lock.py`). This guards the security-core rule of ADR 0001.
+  `specward.*` module, or `tomli_w` (only in `lock.py`). This guards the security-core rule of ADR 0001.
   Done for section 1: `uv run pytest` collects all tests and they fail (not error on collection
   where avoidable — create empty modules if imports would break collection). Commit
   `test: red tests for spec-trace core (S-TRACE-01a…09c)`.
 
 ## 2. Implementation (make the tests green, card by card)
 
-- [x] **2.1 `src/harness/paths.py`** — `CHANGE_ID_RE`, `validate_change_id()`,
+- [x] **2.1 `src/specward/paths.py`** — `CHANGE_ID_RE`, `validate_change_id()`,
   `safe_file(root, rel) -> Path` (rejects symlinks in every component below root, rejects
   non-regular files and paths resolving outside root), `spec_files(root)`, `active_changes(root)`
   (folders under `openspec/changes/` except `archive`, each validated).
   Scenarios: S-TRACE-07a, S-TRACE-07b. Stdlib only.
   Done: `uv run pytest -k "07a or 07b"` green.
-- [x] **2.2 `src/harness/spec.py`** — line-based parser. Data classes `Requirement`, `Scenario`
+- [x] **2.2 `src/specward/spec.py`** — line-based parser. Data classes `Requirement`, `Scenario`
   (id, title, requirement_id, section, verify, file, line, block text), `ParseError(file, line, msg)`.
   Canonical regexes: requirement `^### Requirement: (R-[A-Z][A-Z0-9]*-\d{2}) \S.*$`, scenario
   `^#### Scenario: \[(S-[A-Z][A-Z0-9]*-\d{2}[a-z])\] \S.*$`, suspicious heading
@@ -64,48 +64,48 @@ Test naming: one test function (or parametrized test) per scenario, named
   `text_hash(requirement_text, scenario_block)` per proposal decision 2.
   Scenarios: S-TRACE-01a–01f, 02a, 02b. Stdlib only.
   Done: `uv run pytest tests/test_spec.py` green.
-- [x] **2.3 `src/harness/lock.py`** — `read_lock(path) -> dict[str, Entry]` (tomllib, strict
+- [x] **2.3 `src/specward/lock.py`** — `read_lock(path) -> dict[str, Entry]` (tomllib, strict
   validation, raises `LockError` with reason), `write_lock(path, entries)` (tomli-w, header comment,
   `version = 1`, sorted IDs, deterministic bytes; write to temp file in the same directory, then
   `os.replace`). Scenarios: S-TRACE-03a, 03b.
   Done: `uv run pytest tests/test_lock.py` green.
-- [x] **2.4 `src/harness/trace.py` — check.** `check(root, mode) -> Result(errors, warnings, summary)`
+- [x] **2.4 `src/specward/trace.py` — check.** `check(root, mode) -> Result(errors, warnings, summary)`
   implementing branch/main/strict per spec R-TRACE-04–06 and proposal decision 1 (lock entry with
   `change_id` of an active change is compared to that change's delta; otherwise to `openspec/specs/`).
   Output formatting per R-TRACE-08 (green: one line `spec_trace[<mode>]: ok (…)`; red: ≤ 40 lines).
   Scenarios: S-TRACE-04a–04e, 05a, 06a, 06b, 08a.
   Done: `uv run pytest tests/test_trace_check.py` green.
-- [x] **2.5 `src/harness/trace.py` — accept.** Interim unsigned accept per R-TRACE-09: refuse
+- [x] **2.5 `src/specward/trace.py` — accept.** Interim unsigned accept per R-TRACE-09: refuse
   (exit 2) if stdin is not a TTY or `CI` is set in env; validate change ID; parse the change delta;
   refuse on OPEN / parse errors / nothing to accept; print each ADDED/MODIFIED scenario ID + title +
   short hash; one prompt `Accept N scenarios of change <id>? Type "yes": `; only exact `yes` writes.
   Scenarios: S-TRACE-09a–09c.
   Done: `uv run pytest tests/test_trace_accept.py` green.
-- [x] **2.6 CLI wiring** in `src/harness/cli.py`: subcommand `trace` with `check
+- [x] **2.6 CLI wiring** in `src/specward/cli.py`: subcommand `trace` with `check
   [--main | --strict] [--root DIR]` (mutually exclusive group) and `accept <change-id> [--root DIR]`;
-  `--root` defaults to cwd; missing `openspec/` → exit 2. Keep `harness --version` working.
+  `--root` defaults to cwd; missing `openspec/` → exit 2. Keep `specward --version` working.
   Done: `uv run pytest` fully green.
 
 ## 3. Wire the gate into this repo
 
-- [x] **3.1** Add `uv run harness trace check` to the `check` recipe in `justfile` (after `test`) and a
+- [x] **3.1** Add `uv run specward trace check` to the `check` recipe in `justfile` (after `test`) and a
   step `just trace` (or equivalent) in `.github/workflows/ci.yml`. This repo's own
   `openspec/specs/` is still empty and the 24 delta scenarios of this change are drafts (allowed in
   branch mode), so the gate must pass. Also run it once by hand with `--strict` and confirm it
   fails only with the 24 "draft in active change" errors — that proves this delta parses cleanly.
   Done: `just check` green, output ends with `spec_trace[branch]: ok …`.
-- [x] **3.2 Budget.** `wc -l src/harness/{paths,spec,lock,trace}.py` plus the CLI diff ≤ 450 lines
+- [x] **3.2 Budget.** `wc -l src/specward/{paths,spec,lock,trace}.py` plus the CLI diff ≤ 450 lines
   (proposal). If over, simplify before asking for review; report the number in the handoff.
 - [x] **3.3 Review request.** Push the branch, open no PR yourself unless the human asked; write the
   handoff block below with: test count, line count, open questions, anything that deviates from
-  the spec. The human then runs `harness trace accept add-spec-trace-core` (it is a human action) and
+  the spec. The human then runs `specward trace accept add-spec-trace-core` (it is a human action) and
   merges by hand.
 
 ## 4. KISS rework (kiss-review.md §5, before acceptance)
 
 - [x] **4.0 Merge main.** Merge `main` (KISS review, PR #2) into the branch (merge, not rebase:
   no force push).
-- [x] **4.1 Spec delta** (confirmed by the human 2026-12-02): `harness check`/`harness accept` in
+- [x] **4.1 Spec delta** (confirmed by the human 2026-12-02): `specward check`/`specward accept` in
   every WHEN line; VERIFY `test|manual`; `owner: human` instead of `art: normal`; R-TRACE-04 default
   check (unaccepted spec scenarios fail, 04d), R-TRACE-05 `--base` check (05b open questions, 05c
   delta drafts); 08a row "unknown base"; R-TRACE-09 "Human acceptance". Retired: R-TRACE-06,
@@ -115,22 +115,26 @@ Test naming: one test function (or parametrized test) per scenario, named
 - [x] **4.3 Code.** `spec.VERIFY_RE` → `(test|manual)`; `trace.check(root, base)` with
   `git rev-parse --verify` for REF; CLI `check [--base REF]`, `accept`; summary `check: …`.
   Done: `uv run pytest` green.
-- [x] **4.4 Wiring.** `justfile`: `trace` recipe folded into `check`; CI step `uv run harness check`.
+- [x] **4.4 Wiring.** `justfile`: `trace` recipe folded into `check`; CI step `uv run specward check`.
   Done: `just check` green, ends with `check: ok`.
 - [x] **4.5 Docs.** `proposal.md` (DESIGN references, decisions 4 and 6, retired IDs, budget
   DESIGN §8), this file, `docs/cli.md` status, `docs/design/HANDOFF.md` step 3.
+- [x] **4.6 Rename** (human decision 2026-12-02): CLI, package (`src/specward/`), distribution name,
+  lock header and every doc/spec reference `harness` → `specward` (`harness` collides with the
+  Harness Inc. CLI). Not renamed: the GitHub repo `ditschi/harness`, `docs/design/archive/`,
+  the record `docs/design/kiss-review.md`.
 
 ## Handoff
 
-<!-- harness:handoff -->
-status: done (KISS rework), waiting for the human: `harness accept add-spec-trace-core`, merge
-last card: 4.5
+<!-- specward:handoff -->
+status: done (KISS rework), waiting for the human: `specward accept add-spec-trace-core`, merge
+last card: 4.6
 tests: 91/91 passed (test_spec 31, test_lock 9, test_check 34, test_accept 10,
   test_dependency_rule 4, test_cli 3)
-lines: 535 in `src/harness/` (soft budget ~1,000, DESIGN §8): paths 80, spec 141, lock 81,
+lines: 535 in `src/specward/` (soft budget ~1,000, DESIGN §8): paths 80, spec 141, lock 81,
   trace 174, cli 49, `__init__`/`__main__` 10
 gates: `just check` green, ends with `check: ok — 0 spec scenarios, 0 accepted, 23 in active
-  changes`; `harness check --base origin/main` fails with exactly the 23 "draft in active change
+  changes`; `specward check --base origin/main` fails with exactly the 23 "draft in active change
   add-spec-trace-core" errors (proves the delta parses cleanly)
 
 decisions in the rework (reversible, logged here):
@@ -142,7 +146,7 @@ decisions in the rework (reversible, logged here):
   injection into `git rev-parse`).
 - Test fixtures for `--base` make the synthetic repo a git repo with one commit on `main`
   (`git commit --no-verify --no-gpg-sign`, so global hooks or signing config do not interfere).
-- CI keeps running the default `harness check`, not `--base origin/main`: this repo's own delta is
+- CI keeps running the default `specward check`, not `--base origin/main`: this repo's own delta is
   not accepted yet, and the CI rework (`--base`, `--junit`, `--summary`) belongs to 1b/1c.
 
 deviations from spec / plan (first implementation, still valid):
@@ -161,11 +165,11 @@ gaps the spec leaves open, decided by the executor (confirmed by the human 2026-
   a lock entry naming an active change whose delta lacks that ID is compared to the spec.
 - Warnings (open questions) are printed before the summary even when green. Delta drafts are not
   printed without `--base`, so this repo's own `just check` stays one line.
-- `harness accept`: any answer other than exact `yes` exits 1 with "trace.lock unchanged".
+- `specward accept`: any answer other than exact `yes` exits 1 with "trace.lock unchanged".
 - A symlinked `openspec/changes/archive` is reported as "symlink not allowed".
 - Front matter is parsed but not hashed (R-TRACE-02).
 
 open questions:
-- CLI name: the human asked for name candidates (`harness` collides with the Harness Inc. CLI);
-  a rename is a separate mini change, best before acceptance because WHEN lines contain the name.
-Next human steps: `harness accept add-spec-trace-core`, commit `openspec/trace.lock`, review, merge.
+- Rename the GitHub repo `ditschi/harness` → `ditschi/specward`? Human decision (GitHub redirects
+  the old URL); README's install line follows then.
+Next human steps: `specward accept add-spec-trace-core`, commit `openspec/trace.lock`, review, merge.

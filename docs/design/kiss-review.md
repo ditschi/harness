@@ -1,5 +1,8 @@
 # KISS review record — 2026-12-01
 
+> Note (2026-12-02): the CLI was renamed `harness` → `specward` after this review; the record
+> keeps the old name.
+
 Review and planning session on branch `agent/kiss-review` (handoff of the same date, now removed;
 see git history). Outcome: [DESIGN.md](DESIGN.md), [../cli.md](../cli.md),
 [`openspec/ROADMAP.md`](../../openspec/ROADMAP.md). FINAL v6, OVERVIEW and EFFICIENCY moved to

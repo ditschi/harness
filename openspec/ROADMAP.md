@@ -20,12 +20,12 @@ Today agents run with the human's `gh` token and SSH key, and the `main` ruleset
 
 ## 1a `add-spec-trace-core` — reworked (2026-12-02), waiting for acceptance
 Branch `agent/add-spec-trace-core`. Changes listed in `kiss-review.md` §5: `harness trace check`
-→ `harness check` (modes `--main`/`--strict` → `--base REF`), `harness trace accept` →
-`harness accept` (no longer "interim"), VERIFY `test|manual`, `art` out of the examples.
-Spec delta edits need the human's go-ahead. Then accept and merge.
+→ `specward check` (modes `--main`/`--strict` → `--base REF`), `harness trace accept` →
+`specward accept` (no longer "interim"), VERIFY `test|manual`, `art` out of the examples; CLI and
+package renamed `harness` → `specward`. Then accept and merge.
 
 ## 1b `add-junit-matching`
-- `harness check --junit FILE` (stdlib `xml.etree`): accepted `VERIFY: test` scenarios in
+- `specward check --junit FILE` (stdlib `xml.etree`): accepted `VERIFY: test` scenarios in
   `openspec/specs/` need passing test cases with their ID; skipped/xfail/error/missing = no proof;
   unknown or malformed IDs fail. No freshness stamp (CI runs tests in the same job), no
   example-row count.
@@ -38,14 +38,14 @@ Spec delta edits need the human's go-ahead. Then accept and merge.
   and changed entries belong to the changes in the PR.
 - `--summary FILE`: protected paths touched, existing test files with deleted lines, new tests
   with/without ID, manual scenarios, lock changes. Warnings only.
-- CI: `harness check --base origin/main --junit build/junit.xml --summary "$GITHUB_STEP_SUMMARY"`.
+- CI: `specward check --base origin/main --junit build/junit.xml --summary "$GITHUB_STEP_SUMMARY"`.
 
 ## 2 `add-plan-readiness` — planning session next
 Branch `agent/plan-readiness` (handoff there). Simplify it with the KISS skill and the decisions in
 `kiss-review.md` §6 before planning in detail.
 
-## 3 Mutation testing for the harness — mini
-`just mutation` + nightly/manual CI job running `mutmut` on `src/harness/`, report only;
+## 3 Mutation testing for the specward — mini
+`just mutation` + nightly/manual CI job running `mutmut` on `src/specward/`, report only;
 threshold gate once stable.
 
 ## 4 Pilot
