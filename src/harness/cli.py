@@ -18,15 +18,11 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--version", action="version", version=f"harness {__version__}")
     commands = parser.add_subparsers(dest="command")
-    trace_p = commands.add_parser("trace", help="spec_trace gate: specs, trace.lock")
-    actions = trace_p.add_subparsers(dest="action", required=True)
 
-    check_p = actions.add_parser("check", help="check specs against trace.lock")
-    modes = check_p.add_mutually_exclusive_group()
-    modes.add_argument("--main", dest="mode", action="store_const", const="main", default="branch")
-    modes.add_argument("--strict", dest="mode", action="store_const", const="strict")
+    check_p = commands.add_parser("check", help="check specs against trace.lock")
+    check_p.add_argument("--base", metavar="REF", help="PR mode: everything must be accepted")
 
-    accept_p = actions.add_parser("accept", help="accept a change's scenarios (human only)")
+    accept_p = commands.add_parser("accept", help="accept a change's scenarios (human only)")
     accept_p.add_argument("change_id")
     for sub in (check_p, accept_p):
         sub.add_argument("--root", type=Path, help="repository root (default: cwd)")
@@ -36,16 +32,16 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: Sequence[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
-    if args.command != "trace":
+    if args.command is None:
         parser.print_help()
         return 0
     root = (args.root or Path.cwd()).absolute()
-    if args.action == "accept":
+    if args.command == "accept":
         return trace.accept(
             root, args.change_id, stdin_isatty=sys.stdin.isatty(), env=os.environ, input_fn=input
         )
     try:
-        result = trace.check(root, args.mode)
+        result = trace.check(root, args.base)
     except trace.UsageError as exc:
         print(f"harness: error: {exc}", file=sys.stderr)
         return 2

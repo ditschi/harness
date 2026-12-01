@@ -1,7 +1,8 @@
-"""Gate `spec_trace` (static part): `harness trace check` and the interim `accept`."""
+"""Static gate: `harness check` and the human `harness accept`."""
 
 from __future__ import annotations
 
+import subprocess
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
@@ -18,7 +19,6 @@ class UsageError(Exception):
 
 @dataclass
 class Result:
-    mode: str
     errors: list[str]
     warnings: list[str]
     summary: str
@@ -37,6 +37,13 @@ class Result:
 def require_openspec(root: Path) -> None:
     if not (root / "openspec").is_dir():
         raise UsageError(f"{root}: no openspec/ directory")
+
+
+def require_commit(root: Path, ref: str) -> None:
+    """`--base REF` must name a commit (`git rev-parse --verify`)."""
+    cmd = ["git", "-C", str(root), "rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}"]
+    if ref.startswith("-") or subprocess.run(cmd, capture_output=True).returncode != 0:
+        raise UsageError(f"--base {ref!r}: not a commit")
 
 
 def _parse_dir(root: Path, rel_dir: str, errors: list[str], delta: bool) -> list[spec.ParsedFile]:
@@ -66,9 +73,11 @@ def _read_lock(root: Path, errors: list[str]) -> dict[str, lock.Entry]:
     return {}
 
 
-def check(root: Path, mode: str = "branch") -> Result:
-    """Static spec_trace check in mode branch, main or strict (R-TRACE-04..06)."""
+def check(root: Path, base: str | None = None) -> Result:
+    """Default check, or the stricter check against a base commit (R-TRACE-04, 05)."""
     require_openspec(root)
+    if base is not None:
+        require_commit(root, base)
     errors: list[str] = []
     warnings: list[str] = []
     specs = _parse_dir(root, paths.SPECS, errors, delta=False)
@@ -103,26 +112,22 @@ def check(root: Path, mode: str = "branch") -> Result:
             errors.append(f"{sid}: in trace.lock but scenario not found")
         elif target.text_hash != entry.text_hash:
             errors.append(f"{sid}: text changed since acceptance")
-    for sid in sorted(in_spec.keys() - entries.keys()):
-        if mode == "branch":
-            warnings.append(f"{sid}: draft (not accepted)")
-        else:
-            errors.append(f"{sid}: not accepted")
+    errors += [f"{sid}: not accepted" for sid in sorted(in_spec.keys() - entries.keys())]
     for sid, (cid, _) in sorted(in_delta.items()):
-        if mode == "strict" and (sid not in entries or entries[sid].change_id != cid):
+        if base is not None and (sid not in entries or entries[sid].change_id != cid):
             errors.append(f"{sid}: draft in active change {cid}")
     for pf in [*specs, *(pf for _, pf in deltas)]:
         for no in pf.open_lines:
-            (errors if mode == "strict" else warnings).append(f"{pf.file}:{no}: open question")
+            (errors if base is not None else warnings).append(f"{pf.file}:{no}: open question")
 
     counts = (
         f"{len(in_spec)} spec scenarios, {len(in_spec.keys() & entries.keys())} accepted, "
         f"{len(in_delta)} in active changes"
     )
-    if mode != "branch":
+    if base is not None:
         counts += "; verification not checked yet (JUnit matching comes later)"
     status = f"FAIL, {len(errors)} errors" if errors else "ok"
-    return Result(mode, errors, warnings, f"spec_trace[{mode}]: {status} — {counts}")
+    return Result(errors, warnings, f"check: {status} — {counts}")
 
 
 def accept(
@@ -133,7 +138,7 @@ def accept(
     env: Mapping[str, str],
     input_fn: Callable[[str], str],
 ) -> int:
-    """Interim, unsigned acceptance of a change's ADDED/MODIFIED scenarios (R-TRACE-09)."""
+    """Human acceptance of a change's ADDED/MODIFIED scenarios (R-TRACE-09)."""
     if not stdin_isatty or "CI" in env:
         print("accept is a human action: run it yourself in an interactive terminal, not in CI")
         return 2
@@ -155,7 +160,7 @@ def accept(
     if not errors and not todo:
         errors.append(f"nothing to accept in change {change_id}")
     if errors:
-        print("\n".join(Result("accept", errors, [], "accept: refused").lines()))
+        print("\n".join(Result(errors, [], "accept: refused").lines()))
         return 1
     for s in todo:
         print(f"  {s.section:<8} {s.id}  {s.title}  {s.text_hash[7:19]}")

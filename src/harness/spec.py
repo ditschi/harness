@@ -11,9 +11,7 @@ SCEN_RE = re.compile(r"#### Scenario: \[(S-[A-Z][A-Z0-9]*-\d{2}[a-z])\] (\S.*)")
 SCENARIO_ID_RE = re.compile(r"S-[A-Z][A-Z0-9]*-\d{2}[a-z]")
 SUSPICIOUS_RE = re.compile(r"#{1,6}\s*(scenario|requirement)\b", re.IGNORECASE)
 SECTION_RE = re.compile(r"## (ADDED|MODIFIED|REMOVED|RENAMED) Requirements")
-VERIFY_RE = re.compile(
-    r"- \*\*VERIFY\*\*: (test/(?:example|property|approval|contract)|analysis|inspection|demo)"
-)
+VERIFY_RE = re.compile(r"- \*\*VERIFY\*\*: (test|manual)")
 VERIFY_LIKE_RE = re.compile(r"\s*[-*]?\s*\*\*VERIFY\*\*")
 FRONT_RE = re.compile(r"([A-Za-z][\w-]*): (\S.*)")
 
