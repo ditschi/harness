@@ -18,7 +18,7 @@ Today agents run with the human's `gh` token and SSH key, and the `main` ruleset
 - AGENTS.md: "agents never merge or push `main`, never approve"; push via the agent account.
 - Rename the CI job to `check` (it is the required status check).
 
-## 1a `add-spec-trace-core` — implemented, adapt before acceptance
+## 1a `add-spec-trace-core` — reworked (2026-12-02), waiting for acceptance
 Branch `agent/add-spec-trace-core`. Changes listed in `kiss-review.md` §5: `harness trace check`
 → `harness check` (modes `--main`/`--strict` → `--base REF`), `harness trace accept` →
 `harness accept` (no longer "interim"), VERIFY `test|manual`, `art` out of the examples.

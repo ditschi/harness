@@ -28,6 +28,10 @@ Conversation in German, repo in English. Read first: `AGENTS.md`, `docs/design/D
 3. **Execution session — rework 1a** on `agent/add-spec-trace-core` per `kiss-review.md` §5.
    The human first confirms the spec delta changes listed there (accepted-spec rule). Rebase onto
    `main` after step 1. Then the human accepts and merges.
+   **Status 2026-12-02: rework done** on `agent/add-spec-trace-core` (main merged in, spec delta
+   confirmed by the human, 91 tests green, 535 lines in `src/harness/`; details in the change's
+   `tasks.md` handoff). Open: CLI name (candidates proposed, `harness` collides with the Harness
+   Inc. CLI). Human: `harness accept add-spec-trace-core`, commit `openspec/trace.lock`, merge.
 4. **Planning session — `add-plan-readiness`**: start from
    `openspec/changes/add-plan-readiness/HANDOFF.md` on `agent/plan-readiness`, apply
    `kiss-review.md` §6 and the `kiss` skill (if ready).

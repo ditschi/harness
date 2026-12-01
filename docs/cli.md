@@ -1,8 +1,8 @@
 # harness CLI
 
 Two commands. Design and rules: [design/DESIGN.md](design/DESIGN.md) §6.
-Status: target interface; the code on `agent/add-spec-trace-core` still uses `harness trace …`
-and is renamed in change 1a (see [design/kiss-review.md](design/kiss-review.md) §5).
+Status: change 1a implements `check` (default and `--base`, without the plan-PR rule) and
+`accept`; `--junit` follows in 1b, `--summary` and the plan-PR rule in 1c.
 
 ## `harness check`
 

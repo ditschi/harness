@@ -9,8 +9,8 @@ concrete examples, every scenario gets a stable ID and exactly one verification 
 gate `harness check` is only green when every accepted scenario is unchanged since acceptance and has
 a passing test in *this* run. Merging to `main` stays a human action.
 
-**Status:** early bootstrap (v0.1.0). The CLI currently only prints its version. The first real
-feature, `spec_trace` core, is planned in
+**Status:** early bootstrap (v0.1.0). The first feature, the static `harness check` and
+`harness accept`, is in
 [`openspec/changes/add-spec-trace-core`](openspec/changes/add-spec-trace-core/proposal.md);
 see [`openspec/ROADMAP.md`](openspec/ROADMAP.md) for what follows.
 

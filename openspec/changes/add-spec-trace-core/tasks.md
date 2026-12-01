@@ -7,8 +7,11 @@ this file) when a card cannot be finished or a spec question comes up — do not
 `specs/spec-trace/spec.md` yourself; ask the human.
 
 Sources to read first: `AGENTS.md`, `openspec/project.md`, `specs/spec-trace/spec.md` (this change),
-`proposal.md` (decisions 1–5), `docs/design/FINAL.md` §3.2–3.5. Reference only, do not copy:
+`proposal.md` (decisions 1–6), `docs/design/DESIGN.md` §5–6, `docs/cli.md`. Reference only, do not copy:
 `../harness-concept/teams/team-b/template/tools/spec_trace.py` (Z prototype).
+
+Cards 0–3 are the first implementation (commands then named `harness trace …`, VERIFY
+`test/example` etc.); section 4 reworks it per `docs/design/kiss-review.md` §5.
 
 Test naming: one test function (or parametrized test) per scenario, named
 `test_S_TRACE_<NNx>_<short_name>`; table rows become `pytest.mark.parametrize` cases with
@@ -98,50 +101,71 @@ Test naming: one test function (or parametrized test) per scenario, named
   the spec. The human then runs `harness trace accept add-spec-trace-core` (it is a human action) and
   merges by hand.
 
+## 4. KISS rework (kiss-review.md §5, before acceptance)
+
+- [x] **4.0 Merge main.** Merge `main` (KISS review, PR #2) into the branch (merge, not rebase:
+  no force push).
+- [x] **4.1 Spec delta** (confirmed by the human 2026-12-02): `harness check`/`harness accept` in
+  every WHEN line; VERIFY `test|manual`; `owner: human` instead of `art: normal`; R-TRACE-04 default
+  check (unaccepted spec scenarios fail, 04d), R-TRACE-05 `--base` check (05b open questions, 05c
+  delta drafts); 08a row "unknown base"; R-TRACE-09 "Human acceptance". Retired: R-TRACE-06,
+  S-TRACE-05a, S-TRACE-06a, S-TRACE-06b.
+- [x] **4.2 Red tests.** Rename to `tests/test_check.py`, `tests/test_accept.py`; new command names,
+  VERIFY values, 04d, 05b, 05c, 08a. Commit `test: …` before the code.
+- [x] **4.3 Code.** `spec.VERIFY_RE` → `(test|manual)`; `trace.check(root, base)` with
+  `git rev-parse --verify` for REF; CLI `check [--base REF]`, `accept`; summary `check: …`.
+  Done: `uv run pytest` green.
+- [x] **4.4 Wiring.** `justfile`: `trace` recipe folded into `check`; CI step `uv run harness check`.
+  Done: `just check` green, ends with `check: ok`.
+- [x] **4.5 Docs.** `proposal.md` (DESIGN references, decisions 4 and 6, retired IDs, budget
+  DESIGN §8), this file, `docs/cli.md` status, `docs/design/HANDOFF.md` step 3.
+
 ## Handoff
 
 <!-- harness:handoff -->
-status: done
-last card: 3.3
-tests: 94/94 passed (test_spec 31, test_lock 9, test_trace_check 37, test_trace_accept 10,
+status: done (KISS rework), waiting for the human: `harness accept add-spec-trace-core`, merge
+last card: 4.5
+tests: 91/91 passed (test_spec 31, test_lock 9, test_check 34, test_accept 10,
   test_dependency_rule 4, test_cli 3)
-lines: 502 (budget 450): paths 80, spec 143, lock 81, trace 169, CLI diff +29 net; simplified from 533
-gates: `just check` green, ends with `spec_trace[branch]: ok`; `harness trace check --strict` fails
-  with exactly the 24 "draft in active change add-spec-trace-core" errors
+lines: 535 in `src/harness/` (soft budget ~1,000, DESIGN §8): paths 80, spec 141, lock 81,
+  trace 174, cli 49, `__init__`/`__main__` 10
+gates: `just check` green, ends with `check: ok — 0 spec scenarios, 0 accepted, 23 in active
+  changes`; `harness check --base origin/main` fails with exactly the 23 "draft in active change
+  add-spec-trace-core" errors (proves the delta parses cleanly)
 
-deviations from spec / plan:
-- S-TRACE-08a, row "60 drifted": the planned spec text said "… 21 more", but 39 lines with
-  "… N more" last leave 38 shown, so 60 − 38 = 22. Implemented and tested "… 22 more"; the spec row
-  was corrected to 22 at the human's request (2026-12-01), before acceptance.
-- No `tomli-w` (human decision 2026-12-01): latest release 1.2.0 is from 2025-01-15, older than the
-  ADR 0001 limit of 12 months. `lock.write_lock` is a small stdlib writer; ADR 0001 notes it.
-  The dependency-rule test therefore allows only stdlib + `harness` in all four core modules.
-- Card order: the tests for 2.1–2.3 (07a/07b, 01b–01f, 03b) run through `trace check`/CLI, so their
-  done-checks could only turn green after 2.4–2.6. `cli.py` was written alongside 2.4 and committed
-  as card 2.6.
+decisions in the rework (reversible, logged here):
+- `trace.py` keeps its name (not `check.py`): it holds `check` and `accept`, matching capability
+  `spec-trace`; a rename would put `accept` into a module named after the other command. The
+  dependency-rule test stays unchanged.
+- Summary prefix `check:` for both modes; with `--base` it adds "verification not checked yet".
+- `--base` values starting with `-` are rejected as "not a commit" before calling git (no option
+  injection into `git rev-parse`).
+- Test fixtures for `--base` make the synthetic repo a git repo with one commit on `main`
+  (`git commit --no-verify --no-gpg-sign`, so global hooks or signing config do not interfere).
+- CI keeps running the default `harness check`, not `--base origin/main`: this repo's own delta is
+  not accepted yet, and the CI rework (`--base`, `--junit`, `--summary`) belongs to 1b/1c.
+
+deviations from spec / plan (first implementation, still valid):
+- No `tomli-w` (human decision 2026-12-01): latest release older than the ADR 0001 limit;
+  `lock.write_lock` is a small stdlib writer.
 - `paths.safe_file` became `safe_path` + `read_text`; `spec_files`/`active_changes` take an `errors`
   list instead of raising (collects every symlink error in one run).
-- Budget exceeded by 52 lines (see above); further cuts would make the security core harder to read.
-  Accepted by the human at 502 lines (2026-12-01).
 
-gaps the spec leaves open, decided by the executor (all eight confirmed by the human 2026-12-01,
-kept as implemented, not turned into spec text):
-- Two active changes with the same scenario ID in ADDED/MODIFIED → "duplicate ID" (spec only lists
-  ADDED+ADDED).
+gaps the spec leaves open, decided by the executor (confirmed by the human 2026-12-01, kept):
+- Two active changes with the same scenario ID in ADDED/MODIFIED → "duplicate ID".
 - A scenario in a delta file outside any `## ADDED|MODIFIED|REMOVED|RENAMED Requirements` section
   → error "scenario outside delta section".
 - REMOVED/RENAMED scenarios are parsed (format rules apply) but ignored for duplicates, drafts and
   acceptance.
 - A spec scenario whose lock entry names an active change counts as accepted (04e row 1 needs it);
   a lock entry naming an active change whose delta lacks that ID is compared to the spec.
-- Warnings (drafts, open questions) are printed before the summary even when green, so a green run
-  with warnings has more than one line (04d requires the WARN line). Delta drafts are not printed in
-  branch/main mode, so this repo's own `just check` stays one line.
-- `harness trace accept`: any answer other than exact `yes` exits 1 with "trace.lock unchanged".
+- Warnings (open questions) are printed before the summary even when green. Delta drafts are not
+  printed without `--base`, so this repo's own `just check` stays one line.
+- `harness accept`: any answer other than exact `yes` exits 1 with "trace.lock unchanged".
 - A symlinked `openspec/changes/archive` is reported as "symlink not allowed".
-- FINAL makes `art` part of the acceptance hash, but stores it in the signed approval record
-  (`openspec/approvals/<id>.toml`, roadmap #2), not in `trace.lock`. `text_hash` follows R-TRACE-02
-  (requirement + scenario text only); front matter is parsed but not hashed.
+- Front matter is parsed but not hashed (R-TRACE-02).
 
-open questions: none. Next human steps:
-`harness trace accept add-spec-trace-core`, review, merge by hand.
+open questions:
+- CLI name: the human asked for name candidates (`harness` collides with the Harness Inc. CLI);
+  a rename is a separate mini change, best before acceptance because WHEN lines contain the name.
+Next human steps: `harness accept add-spec-trace-core`, commit `openspec/trace.lock`, review, merge.
