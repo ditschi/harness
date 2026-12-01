@@ -24,6 +24,9 @@ reinventing well-solved problems, accepting a small supply-chain surface pinned 
 - First runtime dependency (change `add-spec-trace-core`): `tomli-w` to *write* `trace.lock`.
   Reading uses `tomllib`. Writing the lock is not part of the security core: what counts is the
   hash computed and compared by stdlib code on read.
+  **Update 2026-12-01:** `tomli-w` was not added — its latest release (1.2.0, 2025-01-15, MIT)
+  is older than 12 months (rule 1). The lock format is ours and tiny, so the writer is a few
+  stdlib lines (rule 2). `harness` still has no runtime dependencies.
 - The spec parser is our own, line-based (the format is ours; a Markdown library would not
   understand IDs or `VERIFY`). JUnit XML is read later with `xml.etree.ElementTree`.
 - Dev-only tools (pytest, hypothesis, ruff) live in the `dev` dependency group.
@@ -33,4 +36,4 @@ reinventing well-solved problems, accepting a small supply-chain surface pinned 
 
 | Date | Package | Why | Change |
 |---|---|---|---|
-| 2026-11-30 | `tomli-w` | write `openspec/trace.lock` | `add-spec-trace-core` |
+| 2026-11-30 | ~~`tomli-w`~~ (not added, see update above: last release 2025-01-15, MIT) | write `openspec/trace.lock` | `add-spec-trace-core` |

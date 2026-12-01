@@ -16,7 +16,7 @@ Test naming: one test function (or parametrized test) per scenario, named
 
 ## 0. Setup
 
-- [ ] **0.1 Dependency.** Run `uv add tomli-w`. Check that its latest release is ≤ 12 months old and
+- [x] **0.1 Dependency.** Run `uv add tomli-w`. Check that its latest release is ≤ 12 months old and
   its license MIT-compatible; add the date and license to the log row in
   `docs/decisions/0001-dependencies.md`.
   Done: `uv sync --locked && just check` green.
