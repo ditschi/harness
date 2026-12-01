@@ -10,6 +10,10 @@ Everything in this repo is English: code, comments, commits, docs, specs, ADRs.
 - Dependencies: `uv add <pkg>` / `uv add --dev <pkg>`; always commit `uv.lock`.
 
 ## Workflow (built by hand until the CLI can enforce it)
+- Use the `kiss` skill when planning, choosing between approaches or libraries, and before
+  finishing a diff (simplicity rule: `docs/design/DESIGN.md` §2). If it is not installed:
+  `git clone git@github.com:ditschi/agent-skills.git` and symlink `skills/kiss` to
+  `~/.claude/skills/kiss`.
 - Behavior changes go through an OpenSpec change in `openspec/changes/<id>/`
   (`proposal.md`, delta spec, `tasks.md`). Fixes/refactors/chores are "mini": no change folder.
 - Every scenario has a stable ID `[S-AREA-NNx]` and exactly one `- **VERIFY**:` line.
