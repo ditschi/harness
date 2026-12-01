@@ -23,18 +23,18 @@ Test naming: one test function (or parametrized test) per scenario, named
 
 ## 1. Red tests (one commit, before any implementation)
 
-- [ ] **1.1 Fixture helper.** `tests/conftest.py`: fixture `repo(tmp_path)` that builds a minimal repo
+- [x] **1.1 Fixture helper.** `tests/conftest.py`: fixture `repo(tmp_path)` that builds a minimal repo
   (`openspec/specs/`, `openspec/changes/`) and helpers `write_spec(area, text)`,
   `write_delta(change_id, area, text)`, `write_lock(entries | raw_text)`, `run(*argv) -> (code, out)`
   that calls `harness.cli.main([... , "--root", str(root)])` and captures stdout+stderr.
   Keep fixture spec texts in the test files, invented, small (requirement `R-DEMO-01`).
-- [ ] **1.2 Tests for all 24 scenarios** in `tests/test_spec.py` (01a–01f, 02a–02b),
+- [x] **1.2 Tests for all 24 scenarios** in `tests/test_spec.py` (01a–01f, 02a–02b),
   `tests/test_lock.py` (03a–03b), `tests/test_trace_check.py` (04a–08a),
   `tests/test_trace_accept.py` (09a–09c). Property tests (02a, 02b) with hypothesis: generate
   scenario text from printable non-whitespace tokens joined by random whitespace.
   Accept tests (09a–09c): inject TTY state and input via parameters of the accept function
   (e.g. `accept(root, change_id, *, stdin_isatty, env, input_fn)`), do not rely on a real terminal.
-- [ ] **1.3 Dependency-rule test** `tests/test_dependency_rule.py`: parse `paths.py`, `lock.py`,
+- [x] **1.3 Dependency-rule test** `tests/test_dependency_rule.py`: parse `paths.py`, `lock.py`,
   `spec.py`, `trace.py` with `ast`; every import must be in `sys.stdlib_module_names`, a
   `harness.*` module, or `tomli_w` (only in `lock.py`). This guards the security-core rule of ADR 0001.
   Done for section 1: `uv run pytest` collects all tests and they fail (not error on collection
