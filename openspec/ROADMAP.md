@@ -32,6 +32,26 @@ After 1a, `just check` and CI run `harness trace check` on this repo.
 - `harness examples`: export every example table to `build/examples/S-….json`; Python loader
   `examples("S-…")` for parametrized tests.
 
+## Plan readiness — `add-plan-readiness` (new, not in FINAL §9; position to be confirmed)
+Goal: a change that leaves the human-in-the-loop planning phase can run unattended (e.g. overnight)
+without blocking questions, or stops early and cheaply. Lessons from 1a: a wrong number in an
+accepted scenario (08a), eight gap decisions taken by the executor, card done-checks that only
+passed after later cards, a dependency that failed the ADR 0001 age rule at execution time.
+- **Readiness probe** in the planning phase: an agent sketches a test per scenario and works the
+  examples through; the sketches are thrown away, only questions and contradictions remain.
+  Replaces "write all red tests during planning" (horizontal slicing, tests against imagined behavior).
+- **`harness plan check`**: static readiness gate (no `> OPEN:`, every card has a done command that
+  only depends on earlier cards, new dependencies listed and ADR-compliant, reversibility marked).
+- **Reversibility rule** for unattended sessions: two-way decisions → continue on a best guess
+  (optionally a panel of three independent agents), log decision, alternatives and reasons for a
+  grill-me review next morning; one-way decisions (on-disk formats, public CLI, security core,
+  accepted spec text, cross-module architecture, large blast radius) → stop early.
+- **Decision log** per change and a morning `review-decisions` grill session.
+- Red acceptance tests per card instead of all in card 0.1.
+- Thin skill/plugin wrapper (`/plan-check`, `/execute`, `/review-decisions`); the CLI stays the
+  source of truth, skills only drive it. Overlaps with #4 and #5.
+See `changes/add-plan-readiness/HANDOFF.md` (planning session input; change not yet planned).
+
 ## Later (FINAL §9, unchanged order)
 - **#2** `accept`, `lock-tests` with SSH signatures (`ssh-keygen -Y sign/verify`), approval
   records with sequence number + predecessor hash, protected-path check, `push`. Replaces the
