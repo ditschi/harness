@@ -49,7 +49,7 @@ Test naming: one test function (or parametrized test) per scenario, named
   (folders under `openspec/changes/` except `archive`, each validated).
   Scenarios: S-TRACE-07a, S-TRACE-07b. Stdlib only.
   Done: `uv run pytest -k "07a or 07b"` green.
-- [ ] **2.2 `src/harness/spec.py`** — line-based parser. Data classes `Requirement`, `Scenario`
+- [x] **2.2 `src/harness/spec.py`** — line-based parser. Data classes `Requirement`, `Scenario`
   (id, title, requirement_id, section, verify, file, line, block text), `ParseError(file, line, msg)`.
   Canonical regexes: requirement `^### Requirement: (R-[A-Z][A-Z0-9]*-\d{2}) \S.*$`, scenario
   `^#### Scenario: \[(S-[A-Z][A-Z0-9]*-\d{2}[a-z])\] \S.*$`, suspicious heading
