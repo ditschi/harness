@@ -58,7 +58,7 @@ GOOD = f'text_hash = "{H1}"\nchange_id = "add-demo"\n'
 )
 def test_S_TRACE_03b_malformed_lock_fails_the_gate(repo, content, reason):
     repo.write_lock(content)
-    code, out = repo.run("trace", "check")
+    code, out = repo.run("check")
     assert code == 1
     assert "trace.lock" in out
     assert reason in out

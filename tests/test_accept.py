@@ -1,4 +1,4 @@
-"""Interim `harness trace accept`: S-TRACE-09a…09c."""
+"""`harness accept`: S-TRACE-09a…09c."""
 
 import pytest
 
@@ -14,7 +14,7 @@ WHEN the temperature falls below 5.0, the system SHALL open the valve.
 
 #### Scenario: [S-DEMO-02a] Frost guard opens the valve
 - **THEN** the valve opens
-- **VERIFY**: test/example
+- **VERIFY**: test
 
 ## MODIFIED Requirements
 
@@ -23,7 +23,7 @@ WHILE heating is on, the system SHALL open the valve below the band.
 
 #### Scenario: [S-DEMO-01a] Valve opens below band
 - **THEN** the valve opens within 5 s
-- **VERIFY**: test/example
+- **VERIFY**: test
 
 ## REMOVED Requirements
 
@@ -32,7 +32,7 @@ WHILE heating is on, the system SHALL open the valve below the band.
 
 #### Scenario: [S-DEMO-01b] No flapping
 - **THEN** the valve switches at most once per band crossing
-- **VERIFY**: test/property
+- **VERIFY**: manual
 """
 
 
@@ -90,7 +90,7 @@ ADDED_ONLY = DELTA.split("## MODIFIED")[0]
     [
         ("add-missing", None, 2, "unknown change"),
         ("add-demo", ADDED_ONLY + "\n> OPEN: which threshold?\n", 1, "open question"),
-        ("add-demo", ADDED_ONLY.replace("- **VERIFY**: test/example\n", ""), 1, "missing VERIFY"),
+        ("add-demo", ADDED_ONLY.replace("- **VERIFY**: test\n", ""), 1, "missing VERIFY"),
         (
             "add-demo",
             "## REMOVED Requirements" + DELTA.split("## REMOVED Requirements")[1],

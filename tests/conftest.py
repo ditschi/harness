@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 
 import pytest
 
+from harness import spec
 from harness.cli import main
 
 
@@ -32,6 +34,23 @@ class Repo:
                 for sid, (h, cid) in sorted(entries.items())
             )
         return self._write(self.lock_path, text)
+
+    def accept_specs(self) -> Path:
+        """Accept every scenario currently in `openspec/specs/` (as change `add-old`)."""
+        entries = {
+            s.id: (s.text_hash, "add-old")
+            for path in sorted((self.root / "openspec" / "specs").rglob("spec.md"))
+            for s in spec.parse(path.read_text(encoding="utf-8"), "x").scenarios
+        }
+        return self.write_lock(entries)
+
+    def git_commit(self) -> None:
+        """Make the repo a git repository with one commit on branch `main`."""
+        git = ["git", "-c", "user.name=t", "-c", "user.email=t@example.invalid"]
+        subprocess.run([*git, "init", "-q", "-b", "main"], cwd=self.root, check=True)
+        subprocess.run([*git, "add", "-A"], cwd=self.root, check=True)
+        commit = ["commit", "-q", "--no-verify", "--no-gpg-sign", "--allow-empty", "-m", "init"]
+        subprocess.run([*git, *commit], cwd=self.root, check=True)
 
     @property
     def lock_path(self) -> Path:

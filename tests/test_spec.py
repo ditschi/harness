@@ -11,7 +11,7 @@ from harness import spec
 
 SPEC = """\
 ---
-art: normal
+owner: human
 ---
 # Capability: demo
 
@@ -27,12 +27,12 @@ WHILE heating is on, the system SHALL open the valve below the band.
 |---|---|---|
 | 20.6 | zu | auf |
 
-- **VERIFY**: test/example
+- **VERIFY**: test
 
 #### Scenario: [S-DEMO-01b] No flapping
 - **GIVEN** any temperature sequence
 - **THEN** the valve switches at most once per band crossing
-- **VERIFY**: test/property
+- **VERIFY**: manual
 """
 
 BASE = """\
@@ -41,7 +41,7 @@ WHILE heating is on, the system SHALL open the valve below the band.
 
 #### Scenario: [S-DEMO-01a] Valve opens
 - **THEN** the valve opens
-- **VERIFY**: test/example
+- **VERIFY**: test
 """
 
 PATH = "openspec/specs/demo/spec.md"
@@ -50,11 +50,11 @@ PATH = "openspec/specs/demo/spec.md"
 def test_S_TRACE_01a_well_formed_spec_is_parsed_completely():
     parsed = spec.parse(SPEC, PATH)
     assert parsed.errors == []
-    assert parsed.front_matter == {"art": "normal"}
+    assert parsed.front_matter == {"owner": "human"}
     got = [(s.id, s.title, s.requirement_id, s.verify) for s in parsed.scenarios]
     assert got == [
-        ("S-DEMO-01a", "Valve opens below band", "R-DEMO-01", "test/example"),
-        ("S-DEMO-01b", "No flapping", "R-DEMO-01", "test/property"),
+        ("S-DEMO-01a", "Valve opens below band", "R-DEMO-01", "test"),
+        ("S-DEMO-01b", "No flapping", "R-DEMO-01", "manual"),
     ]
     assert [(s.file, s.line) for s in parsed.scenarios] == [(PATH, 9), (PATH, 20)]
 
@@ -75,7 +75,7 @@ def test_S_TRACE_01a_well_formed_spec_is_parsed_completely():
 )
 def test_S_TRACE_01b_malformed_headings_are_errors(repo, heading):
     repo.write_spec("demo", BASE + "\n" + heading + "\n")
-    code, out = repo.run("trace", "check")
+    code, out = repo.run("check")
     assert code == 1
     assert f"{PATH}:8" in out
 
@@ -83,19 +83,21 @@ def test_S_TRACE_01b_malformed_headings_are_errors(repo, heading):
 @pytest.mark.parametrize(
     ("verify_lines", "error"),
     [
-        (["- **VERIFY**: test/example"], None),
-        (["- **VERIFY**: analysis"], None),
+        (["- **VERIFY**: test"], None),
+        (["- **VERIFY**: manual"], None),
         ([], "missing VERIFY"),
-        (["- **VERIFY**: test"], "invalid VERIFY"),
-        (["- **VERIFY**: test/unit"], "invalid VERIFY"),
-        (["- **VERIFY**: test/example", "- **VERIFY**: demo"], "more than one VERIFY"),
+        (["- **VERIFY**: test/example"], "invalid VERIFY"),
+        (["- **VERIFY**: analysis"], "invalid VERIFY"),
+        (["- **VERIFY**: test", "- **VERIFY**: manual"], "more than one VERIFY"),
     ],
-    ids=["test-example", "analysis", "none", "bare-test", "test-unit", "two-lines"],
+    ids=["test", "manual", "none", "test-example", "analysis", "two-lines"],
 )
 def test_S_TRACE_01c_verify_lines(repo, verify_lines, error):
-    text = BASE.replace("- **VERIFY**: test/example\n", "".join(f"{v}\n" for v in verify_lines))
+    text = BASE.replace("- **VERIFY**: test\n", "".join(f"{v}\n" for v in verify_lines))
     repo.write_spec("demo", text)
-    code, out = repo.run("trace", "check")
+    if error is None:
+        repo.accept_specs()
+    code, out = repo.run("check")
     if error is None:
         assert code == 0, out
     else:
@@ -127,7 +129,9 @@ DELTA_MODIFIED = "## MODIFIED Requirements\n\n" + BASE.replace("opens\n-", "open
 )
 def test_S_TRACE_01d_duplicate_scenario_ids(repo, setup, error):
     setup(repo)
-    code, out = repo.run("trace", "check")
+    if error is None:
+        repo.accept_specs()
+    code, out = repo.run("check")
     if error is None:
         assert code == 0, out
     else:
@@ -147,7 +151,7 @@ def test_S_TRACE_01d_duplicate_scenario_ids(repo, setup, error):
 )
 def test_S_TRACE_01e_scenario_id_extends_requirement_id(repo, text, error):
     repo.write_spec("demo", text)
-    code, out = repo.run("trace", "check")
+    code, out = repo.run("check")
     assert code == 1
     assert error in out
 
@@ -155,17 +159,19 @@ def test_S_TRACE_01e_scenario_id_extends_requirement_id(repo, text, error):
 @pytest.mark.parametrize(
     ("front_matter", "error"),
     [
-        ("---\nart: normal\n---\n", None),
+        ("---\nowner: human\n---\n", None),
         ("---\nexec-model: claude-opus-5-5\n---\n", None),
-        ("---\nart:\n  - normal\n---\n", "front matter must be flat key: value"),
+        ("---\nowner:\n  - human\n---\n", "front matter must be flat key: value"),
         ("---\njust text\n---\n", "front matter must be flat key: value"),
-        ("---\nart: normal\n", "unterminated front matter"),
+        ("---\nowner: human\n", "unterminated front matter"),
     ],
-    ids=["art", "exec-model", "nested-list", "just-text", "unterminated"],
+    ids=["owner", "exec-model", "nested-list", "just-text", "unterminated"],
 )
 def test_S_TRACE_01f_front_matter_is_flat(repo, front_matter, error):
     repo.write_spec("demo", front_matter + BASE)
-    code, out = repo.run("trace", "check")
+    if error is None:
+        repo.accept_specs()
+    code, out = repo.run("check")
     if error is None:
         assert code == 0, out
     else:
