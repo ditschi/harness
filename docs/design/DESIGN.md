@@ -69,16 +69,26 @@ intern, not against deliberate circumvention; a separate OS user or container is
 **Secrets:** GitHub push protection (on for this repo) scans every push, including `agent/*`
 branches, which are public the moment they are pushed. It only knows provider token patterns and
 does not exist for private user repos, so **gitleaks** runs too: as a `pre-commit` hook (catches
-secrets before they are committed, also generic ones, also in private repos) and as a CI step
-running the same hook config (catches commits made with `--no-verify`).
+secrets before they are committed, also generic ones, also in private repos) and as a CI job
+running the same gitleaks version over the full history (catches commits made with `--no-verify`;
+the hook itself only scans staged changes, so CI cannot simply reuse it).
 
 **Private repos** (GitHub Free has no rulesets there): soft protection only — the AGENTS.md rule
 "never merge or push to `main`" plus the deny rules. Documented as weaker; GitHub Pro if a private
 repo becomes important.
 
-**Known residual risk:** workflows run from the PR head, so an agent can edit `.github/**` and
-neuter the check. Not closed technically; `.github/**` is in the protected-path summary (§6) and
-the human approves every PR.
+The ruleset is committed (`.github/rulesets/*.json`) and applied with `just ruleset` (human token).
+The required check `check` is pinned to the GitHub Actions app (`integration_id` 15368), so a
+commit status named `check` posted with the agent's token does not count. `check` is an aggregate
+job that is green only if the test matrix and the gitleaks job are green.
+
+**Known residual risks:**
+- Workflows run from the PR head, so an agent can edit `.github/**` and neuter the check. Not
+  closed technically; `.github/**` is in the protected-path summary (§6) and the human approves
+  every PR.
+- A write collaborator may approve PRs authored by others, so the agent account could approve and
+  then merge a PR whose last push came from the human. The content is the human's own; AGENTS.md
+  forbids it. The human merges own PRs via the admin bypass, which also skips `check`.
 
 ## 5. Workflow
 
