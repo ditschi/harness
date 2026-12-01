@@ -61,9 +61,10 @@ deletion blocked; bypass admin only.
 
 **Agent identity** (all Claude sessions are agents; the human works in a normal terminal):
 `~/.claude/settings.json` sets `env` — `GH_TOKEN` = the machine account's token (classic, scope
-`repo`; fine-grained tokens cannot reach another user's repos), `GIT_SSH_COMMAND` with the machine
-account's key, `IdentitiesOnly=yes` and `ControlPath=none` (otherwise git reuses an open SSH master
-connection authenticated as the human), and a `SessionStart` hook that writes
+`repo`; fine-grained tokens cannot reach another user's repos), `GH_CONFIG_DIR` = an empty
+directory (so `gh` without `GH_TOKEN` finds no keyring login of the human), `GIT_SSH_COMMAND`
+with the machine account's key, `IdentitiesOnly=yes` and `ControlPath=none` (otherwise git reuses
+an open SSH master connection authenticated as the human), and a `SessionStart` hook that writes
 `export SSH_AUTH_SOCK=/dev/null` to `$CLAUDE_ENV_FILE` (an `env` entry does not override the
 inherited agent socket) — plus `permissions.deny` for `Bash(gh auth:*)`,
 `Bash(secret-tool:*)` and reading `~/.config/gh/**`. This holds against the eager intern, not
