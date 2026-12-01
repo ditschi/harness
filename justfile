@@ -22,3 +22,14 @@ test *args:
 
 # Full gate: lint + tests (spec_trace joins with change add-spec-trace-core)
 check: lint test
+
+# Human only (needs an admin token): apply .github/rulesets/*.json and invite the agent account
+ruleset repo="ditschi/harness" agent="ditschi-agent":
+    for f in .github/rulesets/*.json; do \
+      name=$(python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['name'])" "$f"); \
+      id=$(gh api "repos/{{repo}}/rulesets" --jq ".[] | select(.name == \"$name\") | .id"); \
+      if [[ -n "$id" ]]; then gh api -X PUT "repos/{{repo}}/rulesets/$id" --input "$f" --jq '"updated " + .name'; \
+      else gh api -X POST "repos/{{repo}}/rulesets" --input "$f" --jq '"created " + .name'; fi; \
+    done
+    gh api -X PUT "repos/{{repo}}/collaborators/{{agent}}" -f permission=push --silent
+    @echo "invited {{agent}} (write) to {{repo}}"
