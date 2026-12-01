@@ -43,7 +43,7 @@ Test naming: one test function (or parametrized test) per scenario, named
 
 ## 2. Implementation (make the tests green, card by card)
 
-- [ ] **2.1 `src/harness/paths.py`** — `CHANGE_ID_RE`, `validate_change_id()`,
+- [x] **2.1 `src/harness/paths.py`** — `CHANGE_ID_RE`, `validate_change_id()`,
   `safe_file(root, rel) -> Path` (rejects symlinks in every component below root, rejects
   non-regular files and paths resolving outside root), `spec_files(root)`, `active_changes(root)`
   (folders under `openspec/changes/` except `archive`, each validated).
