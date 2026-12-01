@@ -63,9 +63,10 @@ deletion blocked; bypass admin only.
 `~/.claude/settings.json` sets `env` — `GH_TOKEN` = the machine account's token (classic, scope
 `repo`; fine-grained tokens cannot reach another user's repos), `GIT_SSH_COMMAND` with the machine
 account's key, `IdentitiesOnly=yes` and `ControlPath=none` (otherwise git reuses an open SSH master
-connection authenticated as the human), `SSH_AUTH_SOCK=/dev/null` (an empty value is dropped) —
-plus `permissions.deny` for `Bash(gh auth:*)`, `Bash(secret-tool:*)` and reading `~/.config/gh/**`.
-This holds against the eager intern, not against deliberate circumvention; a separate OS user or
+connection authenticated as the human), and a `SessionStart` hook that writes
+`export SSH_AUTH_SOCK=/dev/null` to `$CLAUDE_ENV_FILE` (an `env` entry does not override the
+inherited agent socket) — plus `permissions.deny` for `Bash(gh auth:*)`,
+`Bash(secret-tool:*)` and reading `~/.config/gh/**`. This holds against the eager intern, not against deliberate circumvention; a separate OS user or
 container is deferred.
 
 **Secrets:** GitHub push protection (on for this repo) scans every push, including `agent/*`

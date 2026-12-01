@@ -9,8 +9,8 @@ Everything not listed here is deferred until a real need shows up (DESIGN §9).
 Today agents run with the human's `gh` token and SSH key, and the `main` ruleset requires
 0 approvals and no status check, so an agent could merge its own PR. Mini, no change folder.
 - Machine account `ditschi-agent` (2FA, SSH key, classic token `repo`), write collaborator.
-- `~/.claude/settings.json`: `env` (`GH_TOKEN`, `GIT_SSH_COMMAND`, `SSH_AUTH_SOCK=/dev/null`) and
-  `permissions.deny` (`gh auth`, `secret-tool`, `~/.config/gh/**`).
+- `~/.claude/settings.json`: `env` (`GH_TOKEN`, `GIT_SSH_COMMAND`), a `SessionStart` hook for
+  `SSH_AUTH_SOCK=/dev/null`, and `permissions.deny` (`gh auth`, `secret-tool`, `~/.config/gh/**`).
 - Ruleset `main`: 1 approval, approval of the most recent push, required check `check`, admin
   bypass in PR mode only. Tag ruleset unchanged (admin bypass only).
 - Committed ruleset JSON + `just ruleset` (gh api) so new repos get the same settings.

@@ -28,7 +28,7 @@ Conversation in German, repo in English. Read first: `AGENTS.md`, `docs/design/D
       the `check` job exists on `main`. Run `uv run pre-commit install` once in the main clone.
    b. ✅ Human creates `ditschi-agent` (2FA, SSH key `~/.ssh/ditschi-agent`, classic token `repo`).
    c. ✅ Invite `ditschi-agent` as write collaborator; the account accepts the invite.
-   d. Human adds `env` + `permissions.deny` to `~/.claude/settings.json`; a new Claude session
+   d. ✅ Human adds `env` + `permissions.deny` to `~/.claude/settings.json`; a new Claude session
       checks `gh api user` = `ditschi-agent` and that `git push` uses the agent key.
    e. `just ruleset` (human terminal) applies both rulesets.
    f. Test: agent account cannot merge a test PR or push a tag; delete the test branch.
