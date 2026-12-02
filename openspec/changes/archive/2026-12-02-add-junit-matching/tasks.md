@@ -63,7 +63,7 @@ Test naming as in 1a: `test_S_TRACE_<NNx>_<short_name>`, table rows as
   changed vs. base". Budget: `wc -l src/specward/*.py` ≤ ~655 (simplify first if clearly over;
   report the number).
   Done: `just check` green.
-- [ ] **2.3 Archive.** Merge the delta into `openspec/specs/spec-trace/spec.md`: replace
+- [x] **2.3 Archive.** Merge the delta into `openspec/specs/spec-trace/spec.md`: replace
   R-TRACE-05 with the MODIFIED version (05b/05c text unchanged), append the ADDED requirements
   after R-TRACE-09; update the capability intro line about JUnit. `git mv` the folder to
   `openspec/changes/archive/<date>-add-junit-matching/`.
@@ -77,7 +77,7 @@ Test naming as in 1a: `test_S_TRACE_<NNx>_<short_name>`, table rows as
 
 <!-- specward:handoff -->
 status: unattended run in progress (2026-12-02, branch `agent/add-junit-matching`)
-last card: 2.2
+last card: 2.3
 tests: 121 (95 before this change)
 lines: 676 in `src/specward/*.py` (~655 planned; proof 117, trace 187, cli 55)
 gates: `just check` green after each card
@@ -156,6 +156,10 @@ decisions (unattended run 2026-12-02, for the morning review):
 - D21 [two-way] DESIGN §6 `--summary` paragraph — chose to change "manual scenarios" to "manual
   scenarios added or changed (by ID; the human ticks them in the PR)"; alternatives: only edit
   the `--junit` bullet; why: the ticking step moved with the list, so 1c's input stays complete.
+- D22 [two-way] The delta's intro defines *carries* — chose to move it into the Terms paragraph of
+  `openspec/specs/spec-trace/spec.md` when archiving; intro line now "with `--junit`, match test
+  results to scenarios (test proof)"; alternatives: drop the definition; why: R-TRACE-10/11/12
+  use the term, and the Terms paragraph is not hashed.
 
 open questions: none.
 Next human steps: review the plan PR, `uv run specward accept add-junit-matching` in a checkout of
