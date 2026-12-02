@@ -36,6 +36,11 @@ package renamed `harness` → `specward`. Spec: `openspec/specs/spec-trace/spec.
 ## 1c `add-pr-rules`
 - `--base REF`: plan PR rule — a PR that changes `trace.lock` touches only `openspec/changes/**`,
   and changed entries belong to the changes in the PR.
+- `--base REF` with `--junit`: a skipped test case (incl. xfail) carrying any known scenario ID is
+  an error, also for delta scenarios (MODIFIED R-TRACE-10). Closes the gap that an active
+  change could merge with its tests skipped; red and missing tests stay allowed for deltas.
+- ADDED S-TRACE-12b: an unparsable file under `tests/` fails ("<file>: cannot parse"); rename
+  `test_unparsable_test_file_fails` to `test_S_TRACE_12b_…` (D19 of 1b).
 - `--summary FILE`: protected paths touched, existing test files with deleted lines, new tests
   with/without ID, manual scenarios added or changed vs. base (by ID), lock changes. Warnings only.
 - CI: `specward check --base origin/main --junit build/junit.xml --summary "$GITHUB_STEP_SUMMARY"`.

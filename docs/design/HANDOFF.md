@@ -36,7 +36,8 @@ Conversation in German, repo in English. Read first: `AGENTS.md`, `docs/design/D
    `plan-readiness` (ditschi/agent-skills#1). Morning review: D7–D11 confirmed.
 5. ✅ Mutation testing (ROADMAP 3) merged (#11): `just mutation`, report-only CI job.
 6. **1b `add-junit-matching`**: plan accepted (#12, #13); implemented unattended and archived on
-   `agent/add-junit-matching`; next: morning review of D6–D23 (archived `tasks.md` handoff), merge.
+   `agent/add-junit-matching`; decision review of D6–D23 done (D19 → 1c);
+   next: approve and merge #15.
 7. Then 1c `add-pr-rules`, pilot (`openspec/ROADMAP.md`).
 
 ## Open points (not blocking)

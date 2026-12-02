@@ -76,7 +76,7 @@ Test naming as in 1a: `test_S_TRACE_<NNx>_<short_name>`, table rows as
 ## Handoff
 
 <!-- specward:handoff -->
-status: unattended run done (2026-12-02, branch `agent/add-junit-matching`); PR open, morning review pending
+status: unattended run done (2026-12-02, branch `agent/add-junit-matching`); PR open, decision review done (2026-12-02)
 last card: 2.4
 tests: 121 (95 before this change)
 lines: 676 in `src/specward/*.py` (~655 planned; proof 117, trace 187, cli 55)
@@ -106,64 +106,65 @@ decisions (planning session, reversible):
 
 decisions (unattended run 2026-12-02, for the morning review):
 - D6 [two-way] Card 0.1 changes no file — chose to tick it in card 1.1's red-test commit;
-  alternatives: an empty commit; why: as D7 of add-plan-readiness (confirmed).
+  alternatives: an empty commit; why: as D7 of add-plan-readiness (confirmed). — confirmed
 - D7 [two-way] Summary note with `--base` and without `--junit` — chose
   "verification not checked (no --junit)" instead of "… yet (JUnit matching comes later)";
   alternatives: keep the old text; why: the old text is false once 1b exists; 05c only needs
-  "verification not checked".
+  "verification not checked". — confirmed
 - D8 [two-way] Usage error text for a missing `--junit` file — chose
   "--junit <file>: no such file" (also when the path is a directory); alternatives: argparse
-  `FileType`; why: matches the `--base` message style, exit 2 via the existing `UsageError`.
+  `FileType`; why: matches the `--base` message style, exit 2 via the existing `UsageError`. — confirmed
 - D9 [two-way] A report that exists but cannot be read (permissions, I/O) — chose the same error as
   bad XML, "<file>: not a JUnit report" (exit 1); alternatives: a separate "cannot read" message,
-  or a traceback; why: no extra branch, the spec does not name the case.
+  or a traceback; why: no extra branch, the spec does not name the case. — confirmed
 - D10 [two-way] Several non-passing outcomes for one scenario (e.g. one case failed, one skipped) —
   chose one error per scenario, reason picked in the order failed, error, skipped; alternatives:
-  one error per test case; why: matches D4's order and keeps red output short.
+  one error per test case; why: matches D4's order and keeps red output short. — confirmed
 - D11 [two-way] "verified" in the summary — chose: `VERIFY: test` spec scenarios whose proof
   passed; 0 when the report is unreadable; alternatives: count every proven ID incl. deltas;
-  why: R-TRACE-10 only proves spec scenarios.
+  why: R-TRACE-10 only proves spec scenarios. — confirmed
 - D12 [two-way] Test cases are matched by their `name` attribute only (`classname` ignored); test
   layout: `tests/test_proof.py` imports `SPEC`, `DELTA_ADDED`, `accepted` from `test_check.py`
   and `chdir`s into the synthetic repo for `--junit build/junit.xml`; alternatives: move the
   fixtures to `conftest.py`, pass absolute paths; why: no duplication, and the error text in
-  10d names the path as given.
+  10d names the path as given. — confirmed
 - D13 [two-way] Order and granularity of unknown/malformed errors — chose one error per distinct
   test case name, sorted by name (a parametrized unknown test gives one line per parameter);
   alternatives: one error per function; why: names are what the report has, `Result` caps the
-  output at 40 lines anyway.
+  output at 40 lines anyway. — confirmed
 - D14 [two-way] Where the report logic lives — chose `proof.check_report(junit, required, known)`
   returning (errors, verified); `trace.check` makes one call; alternatives: the steps inline in
-  `trace.check`; why: keeps `trace.py` small (as planning D1 intended).
+  `trace.check`; why: keeps `trace.py` small (as planning D1 intended). — confirmed
 - D15 [two-way] Hollow-test error text — chose "<file>:<def line>: <name> asserts nothing";
   alternatives: name only; why: the spec asks for file, line and that phrase; `file:line` is the
-  format the gate already uses for spec errors.
+  format the gate already uses for spec errors. — confirmed
 - D16 [two-way] Edges of the `tests/` walk — chose: no `tests/` → no check; a symlinked `tests/`
   or test file, or a non-UTF-8 file, → the existing `paths` error; `rglob` does not follow
-  symlinked folders; alternatives: skip symlinks silently; why: same rule as for spec files.
+  symlinked folders; alternatives: skip symlinks silently; why: same rule as for spec files. — confirmed
 - D17 [two-way] What counts as an assertion — chose `assert` or `pytest.raises(...)` anywhere in
   the function, nested functions included; `from pytest import raises` / `raises(...)` does not
   count; alternatives: also accept a bare `raises`; why: the card names attribute `raises` on name
-  `pytest`; all tests here use `pytest.raises`.
+  `pytest`; all tests here use `pytest.raises`. — confirmed
 - D18 [two-way] The AST check runs even when the report is unreadable — alternatives: skip it;
-  why: independent errors, no extra branch.
+  why: independent errors, no extra branch. — confirmed
 - D19 [two-way] The "cannot parse" error from card 1.3 has no scenario row — chose an extra test
   without ID, `test_unparsable_test_file_fails`; alternatives: no test; why: tested behaviour,
-  and an ID-less test is allowed.
+  and an ID-less test is allowed. — changed: scenario S-TRACE-12b in 1c `add-pr-rules`, test
+  renamed then (accepted text, so no fix in this PR)
 - D20 [two-way] Line budget: 676 lines against ~655 planned (+21, about 3 %) — chose to keep the
   code as is; alternatives: merge `unproven`/`bad_names` into `check_report`, inline `_outcome`;
-  why: not "clearly over", and the merged version would be harder to read for a few lines.
+  why: not "clearly over", and the merged version would be harder to read for a few lines. — confirmed
 - D21 [two-way] DESIGN §6 `--summary` paragraph — chose to change "manual scenarios" to "manual
   scenarios added or changed (by ID; the human ticks them in the PR)"; alternatives: only edit
-  the `--junit` bullet; why: the ticking step moved with the list, so 1c's input stays complete.
+  the `--junit` bullet; why: the ticking step moved with the list, so 1c's input stays complete. — confirmed
 - D22 [two-way] The delta's intro defines *carries* — chose to move it into the Terms paragraph of
   `openspec/specs/spec-trace/spec.md` when archiving; intro line now "with `--junit`, match test
   results to scenarios (test proof)"; alternatives: drop the definition; why: R-TRACE-10/11/12
-  use the term, and the Terms paragraph is not hashed.
+  use the term, and the Terms paragraph is not hashed. — confirmed
 - D23 [two-way] Review finding: DESIGN §2 and AGENTS.md listed the security core without `proof`,
   while `tests/test_dependency_rule.py` enforces it — chose to add `proof` to both lists;
   alternatives: leave the docs; why: planning D1 put `proof` in the core, the docs were stale.
-  AGENTS.md is a protected path, so 1c's `--summary` would flag this edit.
+  AGENTS.md is a protected path, so 1c's `--summary` would flag this edit. — confirmed
 
 open questions: none.
-Next human steps: morning review of D6–D23 (plan-readiness skill), approve, merge.
+Next human steps: approve, merge.
