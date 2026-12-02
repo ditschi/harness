@@ -19,7 +19,7 @@ Test naming as in 1a: `test_S_TRACE_<NNx>_<short_name>`, table rows as
 
 ## 0. Setup
 
-- [ ] **0.1 Branch.** `agent/add-junit-matching` from `origin/main` (after this plan PR is merged).
+- [x] **0.1 Branch.** `agent/add-junit-matching` from `origin/main` (after this plan PR is merged).
   Done: `just check` green.
 
 ## 1. Gate
