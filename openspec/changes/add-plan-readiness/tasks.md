@@ -76,8 +76,8 @@ which file and section covers each ID). The real test is the pilot (ROADMAP 4).
 ## Handoff
 
 <!-- specward:handoff -->
-status: planned; waiting for the human to accept (`uv run specward accept add-plan-readiness`)
-and merge the plan PR
+status: planned and accepted by the human (2026-12-02, 7 scenarios in `openspec/trace.lock`);
+waiting for the human to approve and merge the plan PR
 last card: none (planning only)
 tests: none in this change (all scenarios `VERIFY: manual`)
 lines: 0 in `src/specward/` planned; DESIGN §5 ≤ 30, AGENTS.md ≤ 5, skill ~120
@@ -118,5 +118,4 @@ for later changes:
   the PR.
 
 open questions: none.
-Next human steps: review the plan PR, `uv run specward accept add-plan-readiness` in a checkout of
-`agent/plan-readiness`, commit `openspec/trace.lock`, approve, merge. Card 0.1 is done; the run can start.
+Next human steps: approve and merge the plan PR. Card 0.1 is done; then the run can start.
