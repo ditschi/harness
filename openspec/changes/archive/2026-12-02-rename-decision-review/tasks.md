@@ -69,18 +69,18 @@ the mutation-testing CI schedule.
 - [x] **3.2 HANDOFF.** `docs/design/HANDOFF.md` "Next steps": add a step for this change
   (renamed, archived, waiting for merge) and keep history lines as they are.
   Done: `just check` green.
-- [ ] **3.3 Review and PR.** Review `git diff origin/main...HEAD` (code-review skill or careful
+- [x] **3.3 Review and PR.** Review `git diff origin/main...HEAD` (code-review skill or careful
   self-review), fix confirmed findings, open the implementation PR. The body names file and section
   for S-FLOW-03a, links the agent-skills PR, and lists the decision entries for the decision review.
 
 ## Handoff
 
 <!-- specward:handoff -->
-status: accepted and merged (#16); implementation run in progress (2026-12-02, branch
-  `agent/rename-decision-review`)
-last card: 3.2
+status: implemented in one run (2026-12-02, branch `agent/rename-decision-review`), no stop;
+  archived; implementation PR open, waiting for the decision review
+last card: 3.3 (review: no findings; implementation PR)
 tests: none in this change (`VERIFY: manual`)
-lines: 0 in `src/specward/`
+lines: 0 in `src/specward/`; docs +27/−19 outside this folder, skill 1 line
 gates: `just check` green after each card
 skill PR: https://github.com/ditschi/agent-skills/pull/5 (open for the human to merge)
 
@@ -120,6 +120,5 @@ answered by the human in the planning grill (2026-12-02):
 - Q2 The skill is aligned in this change (card 2.1), not in a later mini PR — yes.
 
 open questions: none.
-Next human steps: `uv run specward accept rename-decision-review` in a checkout of the plan branch,
-commit `openspec/trace.lock`, approve, merge. After the run: merge the agent-skills PR (card 2.1)
-before or together with the implementation PR, so skill and spec agree.
+Next human steps: decision review of D3–D6; tick S-FLOW-03a in the implementation PR; merge
+ditschi/agent-skills#5, then approve and merge the implementation PR.
