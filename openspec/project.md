@@ -1,13 +1,13 @@
-# Project context: harness
+# Project context: specward
 
 ## Purpose
-`harness` is a small versioned Python CLI that enforces a spec-driven workflow for AI coding
+`specward` is a small versioned Python CLI that enforces a spec-driven workflow for AI coding
 agents: scenario IDs, one verification method per scenario, drift detection against an unsigned
 `trace.lock`, JUnit proof matching and a PR summary. Merging to `main` stays human (GitHub ruleset).
 Design: `docs/design/DESIGN.md`.
 
 ## Tech stack
-- Python ≥ 3.12, uv (`uv_build`), `src/harness/`, `argparse`
+- Python ≥ 3.12, uv (`uv_build`), `src/specward/`, `argparse`
 - pytest (JUnit via `--junitxml`), hypothesis, ruff
 - just, mise; GitHub Actions
 
@@ -23,10 +23,10 @@ Design: `docs/design/DESIGN.md`.
 - Scenario body: `- **GIVEN** / **WHEN** / **THEN**` bullets, optional example table, and exactly
   one `- **VERIFY**: <method>` line, method ∈ `test`, `manual` (change 1a still uses the old
   seven values until it is adapted, see `docs/design/kiss-review.md` §5).
-- Open questions are written as `> OPEN: …` and fail `harness check --base`.
+- Open questions are written as `> OPEN: …` and fail `specward check --base`.
 - Tests reference scenarios by ID in the test name: `test_S_TRACE_01a_…`.
 
 ## Areas
 | Area | Capability |
 |---|---|
-| `TRACE` | `spec-trace` — parser, `trace.lock`, `harness check`, `harness accept` |
+| `TRACE` | `spec-trace` — parser, `trace.lock`, `specward check`, `specward accept` |

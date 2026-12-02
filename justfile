@@ -1,4 +1,4 @@
-# harness developer commands. Agents run `just check` before every push.
+# specward developer commands. Agents run `just check` before every push.
 
 set shell := ["bash", "-euo", "pipefail", "-c"]
 
@@ -20,8 +20,9 @@ test *args:
     mkdir -p build
     uv run pytest --junitxml=build/junit.xml {{args}}
 
-# Full gate: lint + tests (spec_trace joins with change add-spec-trace-core)
+# Full gate: lint + tests + `specward check` on this repo's own specs
 check: lint test
+    uv run specward check
 
 # Human only (needs an admin token): apply .github/rulesets/*.json and invite the agent account
 ruleset repo="ditschi/specward" agent="ditschi-agent":

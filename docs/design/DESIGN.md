@@ -1,4 +1,4 @@
-# harness — design
+# specward — design
 
 Status: target design after the KISS review of 2026-12-01 (record: [kiss-review.md](kiss-review.md)).
 Replaces FINAL v6, which is kept in [archive/](archive/) as background and as a source of reasons.
@@ -21,13 +21,28 @@ Software first; firmware and homelab projects later, when a real one exists.
 Recommend the technically most sensible solution with the least total cost of ownership over its
 lifetime: own code, dependencies, concepts the human must remember, manual steps, and the cost of
 adding it later. Fewest lines is not the goal; an established library that saves real code is
-simpler than hand-written code (ADR 0001; the security core stays stdlib). Extra complexity must
+simpler than hand-written code (dependency rules below). Extra complexity must
 name a concrete, likely failure or cost it prevents. Long-term maintainability is a valid reason.
 For one-way decisions prefer the reversible option. Recommendations already weigh the arguments for
 keeping something; they are the most probably correct decision, not the most minimal one.
 
-Rule for growing the harness: **a feature is added when a real failure has happened or is
+Rule for growing the specward: **a feature is added when a real failure has happened or is
 clearly likely, not because it might be useful.** Deferred features are listed in §9.
+
+**Dependencies** (formerly ADR 0001, 2026-11-30):
+1. Established, maintained libraries (latest release ≤ 12 months old, MIT-compatible license)
+   are fine when they noticeably reduce our own code.
+2. Small things (a parser of a few dozen lines, a helper, a format we control) are written with
+   the stdlib.
+3. Everything is pinned through `uv.lock` (committed); CI runs `uv sync --locked`. Dev-only tools
+   live in the `dev` dependency group.
+4. **Security core** — the modules `paths`, `lock`, `spec` and `trace` (parsing, lock hashing,
+   path checks, `check`/`accept`) — uses only the stdlib plus `git`, so a bug or compromise in a
+   dependency cannot fake an acceptance or a green gate. `tests/test_dependency_rule.py` enforces it.
+
+Record: `tomli-w` (to write `trace.lock`) was not added — its latest release (1.2.0, 2025-01-15)
+fails rule 1, and the lock writer is a few stdlib lines (rule 2). `specward` has no runtime
+dependencies; adding one needs a line here with date, package and reason.
 
 ## 3. Threat model
 
@@ -102,12 +117,13 @@ job that is green only if the test matrix and the gitleaks job are green.
 
 1. **Plan PR.** A planning session (grill-me + KISS skill) writes `openspec/changes/<id>/`:
    `proposal.md` (optional, short), delta spec, `tasks.md` with cards and a handoff block. The
-   human reviews, runs `harness accept <id>` in their own terminal, commits `openspec/trace.lock`,
+   human reviews, runs `specward accept <id>` in their own terminal, commits `openspec/trace.lock`,
    approves and merges. A plan PR touches only `openspec/changes/<id>/**` and `openspec/trace.lock`.
 2. **Implementation PR.** An agent branches `agent/<id>` from `main` and works card by card: each
    card starts with a red test committed separately (`test: …`), then the implementation (`feat: …`).
    The last card archives the change (delta merged into `openspec/specs/`, folder moved to
-   `openspec/changes/archive/`). The agent opens the PR. The implementation PR **must not touch
+   `openspec/changes/archive/`). The agent reviews the whole branch diff for bugs, fixes what it
+   finds, then opens the PR. The implementation PR **must not touch
    `openspec/trace.lock`** — so an agent can never accept spec text, and spec plus code are never
    accepted in one merge.
 3. **Morning.** The human reads the CI summary and the diff, then
@@ -116,7 +132,7 @@ job that is green only if the test matrix and the gitleaks job are green.
 Unattended runs decide by reversibility (two-way: continue, log the decision; one-way: stop early);
 details are the subject of the planning change `add-plan-readiness`.
 
-## 6. The gate: `harness check`
+## 6. The gate: `specward check`
 
 One command; CLI reference in [../cli.md](../cli.md). Deterministic, stdlib only (security core).
 
@@ -161,24 +177,24 @@ Output: green = 1 line, red ≤ 40 lines. Exit codes 0 ok, 1 gate failed, 2 usag
 AGENTS.md                      ~40 lines: commands, workflow, git rules, "never merge/push main"
 .claude/settings.json          hand-written: permissions.deny for the protected paths
 .pre-commit-config.yaml        gitleaks (plus formatters if wanted)
-.github/workflows/ci.yml       gitleaks, lint, tests (JUnit), harness check --base … --junit … --summary …
+.github/workflows/ci.yml       gitleaks, lint, tests (JUnit), specward check --base … --junit … --summary …
 openspec/specs/<cap>/spec.md   accepted behavior
 openspec/changes/<id>/         proposal.md (optional), specs/<cap>/spec.md, tasks.md
 openspec/trace.lock            acceptance hashes
 justfile                       fmt, lint, test, check
 ```
 
-CI installs `harness` from a pinned tag (`uv tool install git+…@<tag>`); `ci.yml` is a protected
+CI installs `specward` from a pinned tag (`uv tool install git+…@<tag>`); `ci.yml` is a protected
 path. No template generator yet: a new project copies these files by hand (§9).
 
-## 8. Quality of the harness itself
+## 8. Quality of the specward itself
 
-- `just check` (lint + tests + `harness check` on its own specs) green before every push.
+- `just check` (lint + tests + `specward check` on its own specs) green before every push.
 - Attack fixtures (the eager-intern shortcuts above) are ordinary tests.
-- Mutation testing: `mutmut` on `src/harness/` as a nightly / manual CI job, report-only at first,
+- Mutation testing: `mutmut` on `src/specward/` as a nightly / manual CI job, report-only at first,
   a threshold becomes a gate once the score is stable. For projects: opt-in, changed files only,
   report-only — switch on when a hollow test was seen or the code is critical (e.g. firmware).
-- Soft CLI budget: ~1,000 lines in `src/harness/`; exceeding it needs a reason in the plan.
+- Soft CLI budget: ~1,000 lines in `src/specward/`; exceeding it needs a reason in the plan.
 
 ## 9. Deferred (add when a real need shows up)
 
@@ -186,8 +202,8 @@ path. No template generator yet: a new project copies these files by hand (§9).
 |---|---|
 | SSH-signed accept, approval records, `lock-tests`, `merge`, `push`, agent commit signing (FINAL #2, #3b) | agent model stops being "eager intern", or the merge path turns out to be open |
 | Locked-test hashes in `trace.lock` | an agent weakened an existing test and review missed it |
-| `setup`, `sync`, `doctor`, `migrate`, `usage`, `harness hook` (FINAL #3, #4) | the same manual setup step went wrong twice; `just ruleset` comes first |
+| `setup`, `sync`, `doctor`, `migrate`, `usage`, `specward hook` (FINAL #3, #4) | the same manual setup step went wrong twice; `just ruleset` comes first |
 | VERIFY values beyond `test`/`manual`, evidence files, `run-check`, `examples` (FINAL §3.3) | first firmware or homelab project |
-| Copier template, packs, Lite/Voll tiers (FINAL §7) | second real project built with the harness |
-| Voll skills, reviewer subagents, model routing, context hooks (FINAL §5, EFFICIENCY) | measured need; efficiency settings are personal Claude config, not harness code |
+| Copier template, packs, Lite/Voll tiers (FINAL §7) | second real project built with the specward |
+| Voll skills, reviewer subagents, model routing, context hooks (FINAL §5, EFFICIENCY) | measured need; efficiency settings are personal Claude config, not specward code |
 | Example-row count check, `art:` / `kind:` front matter | a concrete failure it would have caught |

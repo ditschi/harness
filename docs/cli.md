@@ -1,13 +1,13 @@
-# harness CLI
+# specward CLI
 
 Two commands. Design and rules: [design/DESIGN.md](design/DESIGN.md) §6.
-Status: target interface; the code on `agent/add-spec-trace-core` still uses `harness trace …`
-and is renamed in change 1a (see [design/kiss-review.md](design/kiss-review.md) §5).
+Status: change 1a implements `check` (default and `--base`, without the plan-PR rule) and
+`accept`; `--junit` follows in 1b, `--summary` and the plan-PR rule in 1c.
 
-## `harness check`
+## `specward check`
 
 ```
-harness check [--root DIR] [--base REF] [--junit FILE] [--summary FILE]
+specward check [--root DIR] [--base REF] [--junit FILE] [--summary FILE]
 ```
 
 Checks specs, `openspec/trace.lock` and test results.
@@ -25,13 +25,13 @@ Exit codes: `0` ok, `1` gate failed, `2` usage error. Output: green 1 line, red 
 CI (on `agent/**` pushes and PRs):
 
 ```
-harness check --base origin/main --junit build/junit.xml --summary "$GITHUB_STEP_SUMMARY"
+specward check --base origin/main --junit build/junit.xml --summary "$GITHUB_STEP_SUMMARY"
 ```
 
-## `harness accept`
+## `specward accept`
 
 ```
-harness accept <change-id> [--root DIR]
+specward accept <change-id> [--root DIR]
 ```
 
 Human only: writes the lock entries (`text_hash`, `change_id`) for every scenario in the change's
@@ -42,11 +42,11 @@ errors or `> OPEN:` lines. Commit the resulting `openspec/trace.lock` in the pla
 
 | Recipe | Does |
 |---|---|
-| `just check` | lint + tests (JUnit to `build/junit.xml`) + `harness check --junit build/junit.xml` |
+| `just check` | lint + tests (JUnit to `build/junit.xml`) + `specward check --junit build/junit.xml` |
 | `just fmt` | auto-format |
 | `just test [-k expr]` | tests only |
 | `just ruleset` (planned) | apply the committed GitHub ruleset JSON and invite the agent account via `gh api` |
-| `just mutation` (harness repo only, planned) | `mutmut` on `src/harness/`, report only |
+| `just mutation` (specward repo only, planned) | `mutmut` on `src/specward/`, report only |
 
 Not commands (handled elsewhere): merge → GitHub after approval; push → plain `git push`, guarded
 by push protection and gitleaks; archive → `git mv` (or the OpenSpec CLI) in the last card.
