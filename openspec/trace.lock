@@ -26,8 +26,8 @@ text_hash = "sha256:ab007ee07531dbc0c57c68afaef4e078201329bff440f70f05a962e66429
 change_id = "add-plan-readiness"
 
 [scenarios."S-FLOW-03a"]
-text_hash = "sha256:e08ffee85e60fa3b8cc84581b2eb44a9fbc199d256dc48999254fca3c4368d09"
-change_id = "add-plan-readiness"
+text_hash = "sha256:651f1243fd4b073784521d87a04f874085e19d9f552de8b2e4d0a8aba81ae581"
+change_id = "rename-decision-review"
 
 [scenarios."S-TRACE-01a"]
 text_hash = "sha256:e8b7cba2a955bca58f6ae2221cedc07418b8a363267f284cc31c5c369d9fe522"
