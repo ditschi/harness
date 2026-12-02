@@ -129,8 +129,29 @@ job that is green only if the test matrix and the gitleaks job are green.
 3. **Morning.** The human reads the CI summary and the diff, then
    `gh pr review N --approve && gh pr merge N`.
 
-Unattended runs decide by reversibility (two-way: continue, log the decision; one-way: stop early);
-details are the subject of the planning change `add-plan-readiness`.
+### Unattended runs
+
+The human starts an executor in the evening on an accepted plan and reviews in the morning. The
+exact rules are the accepted `workflow` spec (`openspec/specs/workflow/spec.md`, R-FLOW-01–03);
+the skill `plan-readiness` (`ditschi/agent-skills`) carries the procedures.
+
+- **Readiness probe** (R-FLOW-01). Before the plan PR, one subagent sketches a test per scenario,
+  computes every example row (with code where arithmetic is involved), checks new dependencies
+  online against §2, checks done commands against card order and the cards against the line
+  estimate. It returns findings only; each is grilled and fixed, or logged as a two-way decision.
+- **Decide by reversibility** (R-FLOW-02). A question the plan does not answer is one-way if it
+  is in the default list (on-disk format, public CLI, security core, accepted spec text, new
+  runtime dependency, architecture across modules, a choice later cards build on) or the plan
+  names it; else two-way. Optional counterweight: one subagent argues against the best guess; if
+  it disagrees, the question is one-way.
+- **Two-way:** continue on the best guess and append a decision entry to the handoff block:
+  `- D<n> [two-way] <question> — chose <choice>; alternatives: <…>; why: <…>`.
+- **Stop** (one-way, or a done command still failing after the third attempt): finish and commit
+  the independent cards, write the question with prepared options (or the failing output,
+  ≤ 40 lines) into the handoff block, push, and stop without opening a PR.
+- **Morning review** (R-FLOW-03). Before approving, the agent grills the human over the decision
+  entries one at a time (`grilling` skill) and appends ` — confirmed` or ` — changed: <what>`;
+  every change becomes a fix on the branch.
 
 ## 6. The gate: `specward check`
 

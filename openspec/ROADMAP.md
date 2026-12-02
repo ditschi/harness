@@ -40,9 +40,12 @@ package renamed `harness` → `specward`. Spec: `openspec/specs/spec-trace/spec.
   with/without ID, manual scenarios, lock changes. Warnings only.
 - CI: `specward check --base origin/main --junit build/junit.xml --summary "$GITHUB_STEP_SUMMARY"`.
 
-## 2 `add-plan-readiness` — planning session next
-Branch `agent/plan-readiness` (handoff there). Simplify it with the KISS skill and the decisions in
-`kiss-review.md` §6 before planning in detail.
+## 2 `add-plan-readiness` — done (implemented and archived 2026-12-02)
+Process change, no CLI code. Readiness probe before the plan PR, unattended decisions by
+reversibility (two-way: continue and log; one-way or a done-check failing three times: stop early),
+morning review of the logged decisions with the `grilling` skill. Rules in DESIGN §5, spec
+`openspec/specs/workflow/spec.md` (7 `VERIFY: manual` scenarios), skill `plan-readiness` in
+`ditschi/agent-skills`. No `specward plan check` (decisions in the archived `proposal.md`).
 
 ## 3 Mutation testing for the specward — mini
 `just mutation` + nightly/manual CI job running `mutmut` on `src/specward/`, report only;
@@ -55,4 +58,4 @@ those records decide what of DESIGN §9 gets built.
 
 ## Related, outside this repo
 - `kiss` skill in `ditschi/agent-skills` (separate session, local repo
-  `/home/family/documents/DIY/sbx/agent-skills`).
+  `/home/family/documents/DIY/sbx/agent-skills`), and `plan-readiness` from ROADMAP 2.

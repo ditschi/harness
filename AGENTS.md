@@ -14,6 +14,9 @@ Everything in this repo is English: code, comments, commits, docs, specs.
   finishing a diff (simplicity rule: `docs/design/DESIGN.md` §2). If it is not installed:
   `git clone git@github.com:ditschi/agent-skills.git` and symlink `skills/kiss` to
   `~/.claude/skills/kiss`.
+- Use the `plan-readiness` skill before opening a plan PR, in unattended runs and for the morning
+  review (DESIGN §5). If it is not installed: same repo, symlink `skills/plan-readiness` to
+  `~/.claude/skills/plan-readiness`.
 - Behavior changes go through an OpenSpec change in `openspec/changes/<id>/`
   (`proposal.md`, delta spec, `tasks.md`). Fixes/refactors/chores are "mini": no change folder.
 - Every scenario has a stable ID `[S-AREA-NNx]` and exactly one `- **VERIFY**:` line.

@@ -26,9 +26,9 @@ which file and section covers each ID). The real test is the pilot (ROADMAP 4).
 
 ## 1. Rules in this repo
 
-- [ ] **1.1 Branch.** `agent/add-plan-readiness` from `origin/main` (after the plan PR is merged).
+- [x] **1.1 Branch.** `agent/add-plan-readiness` from `origin/main` (after the plan PR is merged).
   Done: `just check` green.
-- [ ] **1.2 DESIGN §5.** Replace the sentence "Unattended runs decide by reversibility … details are
+- [x] **1.2 DESIGN §5.** Replace the sentence "Unattended runs decide by reversibility … details are
   the subject of the planning change `add-plan-readiness`." with a short subsection "Unattended
   runs" covering: readiness probe before the plan PR (R-FLOW-01), the one-way list and the
   counterweight rule (R-FLOW-02, table of S-FLOW-02b), decision entry format, stop protocol
@@ -38,7 +38,7 @@ which file and section covers each ID). The real test is the pilot (ROADMAP 4).
 
 ## 2. Skill in `ditschi/agent-skills`
 
-- [ ] **2.1 Skill `plan-readiness`.** In `/home/family/documents/DIY/sbx/agent-skills`, branch
+- [x] **2.1 Skill `plan-readiness`.** In `/home/family/documents/DIY/sbx/agent-skills`, branch
   `agent/plan-readiness` from `origin/main`: `skills/plan-readiness/SKILL.md`, ~120 lines, same
   style as `skills/kiss/SKILL.md`. Generic for scenario-based specs (no specward commands except as
   an example). Three sections:
@@ -58,17 +58,17 @@ which file and section covers each ID). The real test is the pilot (ROADMAP 4).
 
 ## 3. Wire up, archive, PR
 
-- [ ] **3.1 AGENTS.md.** In "Workflow": one bullet "Use the `plan-readiness` skill before opening
+- [x] **3.1 AGENTS.md.** In "Workflow": one bullet "Use the `plan-readiness` skill before opening
   a plan PR, in unattended runs and for the morning review (DESIGN §5)", with the same install hint
   as the `kiss` bullet. Budget ≤ 5 lines.
   Done: `just check` green.
-- [ ] **3.2 Archive.** Copy the delta to `openspec/specs/workflow/spec.md` without the
+- [x] **3.2 Archive.** Copy the delta to `openspec/specs/workflow/spec.md` without the
   `## ADDED Requirements` line (hash-equal, lock unchanged); `git mv` the folder to
   `openspec/changes/archive/<date>-add-plan-readiness/`.
   Done: `uv run specward check` ends with `30 spec scenarios (30 accepted), 0 in active changes`.
-- [ ] **3.3 Docs.** `openspec/ROADMAP.md` §2 → done (scope as in `proposal.md`); `docs/design/HANDOFF.md`
+- [x] **3.3 Docs.** `openspec/ROADMAP.md` §2 → done (scope as in `proposal.md`); `docs/design/HANDOFF.md`
   step 4 status. Done: `just check` green.
-- [ ] **3.4 Review and PR.** Review `git diff origin/main...HEAD` (code-review skill or careful
+- [x] **3.4 Review and PR.** Review `git diff origin/main...HEAD` (code-review skill or careful
   self-review), fix confirmed findings, then open the implementation PR. The PR body maps each
   S-FLOW ID to the file and section that implements it, links the agent-skills PR, and lists the
   decision entries for the morning review.
@@ -76,13 +76,14 @@ which file and section covers each ID). The real test is the pilot (ROADMAP 4).
 ## Handoff
 
 <!-- specward:handoff -->
-status: planned and accepted by the human (2026-12-02, 7 scenarios in `openspec/trace.lock`);
-waiting for the human to approve and merge the plan PR
-last card: none (planning only)
+status: implemented in an unattended run (2026-12-02, branch `agent/add-plan-readiness`), no stop;
+  archived; waiting for the morning review over D7–D11 and the human merge
+last card: 3.4 (review, implementation PR); skill PR https://github.com/ditschi/agent-skills/pull/1
+  (open for the human to merge)
 tests: none in this change (all scenarios `VERIFY: manual`)
-lines: 0 in `src/specward/` planned; DESIGN §5 ≤ 30, AGENTS.md ≤ 5, skill ~120
-gates: `uv run specward check` ok (7 drafts in this change); `--base origin/main` fails with exactly
-  the 7 "draft in active change add-plan-readiness" errors until accepted (expected)
+lines: 0 in `src/specward/`; DESIGN §5 +24, AGENTS.md +3, skill 101 (+ 2 README lines)
+gates: `just check` green (95 tests); `uv run specward check` and `--base origin/main`:
+  `30 spec scenarios (30 accepted), 0 in active changes (0 accepted)`; `trace.lock` unchanged
 
 readiness probe (run by hand by the planning agent, 2026-12-02):
 - Example rows: no arithmetic in this delta; S-FLOW-01b rows checked against the 1a evidence.
@@ -112,10 +113,28 @@ decisions (planning session, reversible; human answered the one-way ones in the 
 - D6 [two-way] The planning `HANDOFF.md` of this folder is deleted (folded into `proposal.md`;
   git history keeps it).
 
+decisions (unattended run 2026-12-02, all two-way; for the morning review):
+- D7 [two-way] Card 1.1 changes no file — chose to tick it in card 1.2's commit; alternatives: an
+  empty commit; why: nothing to commit, the box is the only trace.
+- D8 [two-way] DESIGN §5 names the one-way categories in one sentence although the card says "do
+  not restate the scenarios" — chose a compressed list plus a pointer to R-FLOW-02; alternatives:
+  pointer only; why: the card also asks to cover the one-way list, and a reader of DESIGN should
+  see it without opening the spec; risk: drift if the spec table changes.
+- D9 [two-way] Skill extras beyond the spec — chose to add "never weaken a test or done command",
+  "keep the handoff block current after every card", "record that the probe ran" and a `kiss` hint
+  for best guesses; alternatives: spec content only; why: they are existing AGENTS.md rules the
+  generic skill would otherwise lose in other projects.
+- D10 [two-way] Skill length 101 lines against "~120" — chose to stop when all three sections were
+  covered; alternatives: pad with more examples; why: KISS, the kiss skill itself is 61 lines.
+- D11 [two-way] Card 3.2's done text expects output ending in `0 in active changes`; the actual line
+  ends `0 in active changes (0 accepted)` — chose to treat it as met; alternatives: stop; why: the
+  suffix is the existing output format, counts match.
+
 for later changes:
 - 1b: `--junit` lists `VERIFY: manual` scenarios; with this change there are 7 permanent workflow
   scenarios in `openspec/specs/`. Decide in 1b whether to list only manual scenarios of changes in
   the PR.
 
 open questions: none.
-Next human steps: approve and merge the plan PR. Card 0.1 is done; then the run can start.
+Next human steps: merge ditschi/agent-skills#1; morning review over D7–D11 (`plan-readiness`
+skill); tick the S-FLOW scenarios in the implementation PR; approve and merge.
