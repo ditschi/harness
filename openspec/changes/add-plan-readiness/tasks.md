@@ -58,7 +58,7 @@ which file and section covers each ID). The real test is the pilot (ROADMAP 4).
 
 ## 3. Wire up, archive, PR
 
-- [ ] **3.1 AGENTS.md.** In "Workflow": one bullet "Use the `plan-readiness` skill before opening
+- [x] **3.1 AGENTS.md.** In "Workflow": one bullet "Use the `plan-readiness` skill before opening
   a plan PR, in unattended runs and for the morning review (DESIGN §5)", with the same install hint
   as the `kiss` bullet. Budget ≤ 5 lines.
   Done: `just check` green.
