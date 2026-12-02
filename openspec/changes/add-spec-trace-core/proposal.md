@@ -43,7 +43,7 @@ the parser, the lock and the static checks, without JUnit matching.
 - Retired IDs (removed in the KISS rework before acceptance, never to be reused): `R-TRACE-06`,
   `S-TRACE-05a`, `S-TRACE-06a`, `S-TRACE-06b`.
 - No runtime dependency.
-- CLI budget: soft ~1,000 lines for all of `src/specward/` (DESIGN §8); this change uses ~535.
+- CLI budget: soft ~1,000 lines for all of `src/specward/` (DESIGN §8); this change uses ~540.
 
 ## Decisions taken in this plan
 
