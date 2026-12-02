@@ -113,16 +113,20 @@ def check(root: Path, base: str | None = None) -> Result:
         elif target.text_hash != entry.text_hash:
             errors.append(f"{sid}: text changed since acceptance")
     errors += [f"{sid}: not accepted" for sid in sorted(in_spec.keys() - entries.keys())]
-    for sid, (cid, _) in sorted(in_delta.items()):
-        if base is not None and (sid not in entries or entries[sid].change_id != cid):
-            errors.append(f"{sid}: draft in active change {cid}")
+    drafts = [
+        (sid, cid)
+        for sid, (cid, _) in sorted(in_delta.items())
+        if sid not in entries or entries[sid].change_id != cid
+    ]
+    if base is not None:
+        errors += [f"{sid}: draft in active change {cid}" for sid, cid in drafts]
     for pf in [*specs, *(pf for _, pf in deltas)]:
         for no in pf.open_lines:
             (errors if base is not None else warnings).append(f"{pf.file}:{no}: open question")
 
     counts = (
-        f"{len(in_spec)} spec scenarios, {len(in_spec.keys() & entries.keys())} accepted, "
-        f"{len(in_delta)} in active changes"
+        f"{len(in_spec)} spec scenarios ({len(in_spec.keys() & entries.keys())} accepted), "
+        f"{len(in_delta)} in active changes ({len(in_delta) - len(drafts)} accepted)"
     )
     if base is not None:
         counts += "; verification not checked yet (JUnit matching comes later)"
