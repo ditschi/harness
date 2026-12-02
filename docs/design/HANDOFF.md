@@ -38,6 +38,12 @@ Conversation in German, repo in English. Read first: `AGENTS.md`, `docs/design/D
 4. **Planning session — `add-plan-readiness`**: start from
    `openspec/changes/add-plan-readiness/HANDOFF.md` on `agent/plan-readiness`, apply
    `kiss-review.md` §6 and the `kiss` skill (if ready).
+   **Status 2026-12-02: planned** on `agent/plan-readiness` (main merged in). Process change, no
+   CLI code: readiness probe, reversibility rules and morning review as capability `workflow`
+   (7 `VERIFY: manual` scenarios), rules in DESIGN §5, skill `plan-readiness` in
+   `ditschi/agent-skills`; `specward plan check` dropped (decisions in the change's `proposal.md`
+   and `tasks.md` handoff). Human: accept, merge the plan PR, then make `ditschi-agent` a write
+   collaborator on `ditschi/agent-skills` with a `main` ruleset (card 0.1) before the run.
 5. Then 1b, 1c, mutation job, pilot (`openspec/ROADMAP.md`).
 
 ## Open points (not blocking)
