@@ -42,8 +42,8 @@ Everything in this repo is English: code, comments, commits, docs, specs, ADRs.
 ## Dependencies (ADR `docs/decisions/0001-dependencies.md`)
 - Established, maintained libraries (release ≤ 12 months old, MIT-compatible license) are fine
   when they save real code. Small things are written with the stdlib. Pin via `uv.lock`.
-- Exception: the security core (signature checks, `specward merge`, lock hashing, path checks)
-  uses only the stdlib plus `git` and `ssh-keygen`.
+- Exception: the security core (`paths`, `lock`, `spec`, `trace`: parsing, lock hashing, path
+  checks, `check`/`accept`) uses only the stdlib plus `git`; `tests/test_dependency_rule.py` enforces it.
 
 ## Code
 - Python ≥ 3.12, `src/specward/`, `argparse`, type hints, no global state.

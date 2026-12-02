@@ -18,6 +18,9 @@ reinventing well-solved problems, accepting a small supply-chain surface pinned 
 4. **Exception — security core:** signature verification, `specward merge`, lock hashing and path
    checks use **only the Python stdlib plus the `git` and `ssh-keygen` executables**. A bug or
    compromise in a dependency must not be able to fake an acceptance or a green gate.
+   **Update 2026-12-02:** DESIGN.md has no signatures and no `specward merge` (deferred, DESIGN §9;
+   the human merges on GitHub). Today the core is the modules `paths`, `lock`, `spec` and `trace`
+   (enforced by `tests/test_dependency_rule.py`); `ssh-keygen` returns with signatures, if ever.
 
 ## Consequences
 
