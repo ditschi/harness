@@ -38,7 +38,7 @@ which file and section covers each ID). The real test is the pilot (ROADMAP 4).
 
 ## 2. Skill in `ditschi/agent-skills`
 
-- [ ] **2.1 Skill `plan-readiness`.** In `/home/family/documents/DIY/sbx/agent-skills`, branch
+- [x] **2.1 Skill `plan-readiness`.** In `/home/family/documents/DIY/sbx/agent-skills`, branch
   `agent/plan-readiness` from `origin/main`: `skills/plan-readiness/SKILL.md`, ~120 lines, same
   style as `skills/kiss/SKILL.md`. Generic for scenario-based specs (no specward commands except as
   an example). Three sections:
@@ -76,9 +76,9 @@ which file and section covers each ID). The real test is the pilot (ROADMAP 4).
 ## Handoff
 
 <!-- specward:handoff -->
-status: planned and accepted by the human (2026-12-02, 7 scenarios in `openspec/trace.lock`);
-waiting for the human to approve and merge the plan PR
-last card: none (planning only)
+status: executing (unattended run, 2026-12-02, branch `agent/add-plan-readiness`)
+last card: 2.1 — skill PR https://github.com/ditschi/agent-skills/pull/1 (101 lines, open for
+  the human to merge)
 tests: none in this change (all scenarios `VERIFY: manual`)
 lines: 0 in `src/specward/` planned; DESIGN §5 ≤ 30, AGENTS.md ≤ 5, skill ~120
 gates: `uv run specward check` ok (7 drafts in this change); `--base origin/main` fails with exactly
