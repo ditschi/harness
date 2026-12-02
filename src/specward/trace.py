@@ -165,7 +165,7 @@ def accept(
     for s in todo:
         print(f"  {s.section:<8} {s.id}  {s.title}  {s.text_hash[7:19]}")
     answer = input_fn(f'Accept {len(todo)} scenarios of change {change_id}? Type "yes": ')
-    if answer != "yes":
+    if answer.strip() != "yes":
         print(f"not accepted; {lock.LOCK} unchanged")
         return 1
     entries.update({s.id: lock.Entry(s.text_hash, change_id) for s in todo})
