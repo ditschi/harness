@@ -36,8 +36,8 @@ Conversation in German, repo in English. Read first: `AGENTS.md`, `docs/design/D
    reversibility rules and morning review as capability `workflow` (7 `VERIFY: manual`
    scenarios), rules in DESIGN §5, skill `plan-readiness` in `ditschi/agent-skills`;
    `specward plan check` dropped (decisions in the change's `proposal.md` and `tasks.md` handoff).
-   Human: accept, merge the plan PR, then add a `main` ruleset on `ditschi/agent-skills`
-   (card 0.1; `ditschi-agent` already has write access) before the run.
+   Card 0.1 done (`ditschi-agent` write + `main` ruleset on `ditschi/agent-skills`).
+   Human: accept and merge the plan PR; then the unattended run can start.
 5. Then 1b, 1c, mutation job, pilot (`openspec/ROADMAP.md`).
 
 ## Open points (not blocking)

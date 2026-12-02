@@ -18,7 +18,7 @@ which file and section covers each ID). The real test is the pilot (ROADMAP 4).
 
 ## 0. Preconditions (human, before the run)
 
-- [ ] **0.1** Human: invite `ditschi-agent` as write collaborator on `ditschi/agent-skills` and add
+- [x] **0.1** Human: invite `ditschi-agent` as write collaborator on `ditschi/agent-skills` and add
   a `main` ruleset there (PR required, 1 approval of the last push, no force push, no deletion;
   no required check while that repo has no CI). Executor: verify with
   `gh api repos/ditschi/agent-skills --jq .permissions.push` → `true`; if not, do cards 1.x and
@@ -90,8 +90,10 @@ readiness probe (run by hand by the planning agent, 2026-12-02):
 - Card order: skill (2.1) before the AGENTS.md pointer (3.1); archive (3.2) after every doc card.
 - Finding, grilled: `ditschi-agent` had no push right on `ditschi/agent-skills` → human chose
   write collaborator + `main` ruleset there (card 0.1).
-- Card 0.1 status (2026-12-02): push right granted (`permissions.push` = `true`); `main` on
-  `ditschi/agent-skills` is still unprotected (no ruleset) — human to add it before the run.
+- Card 0.1 done (2026-12-02): push right granted (`permissions.push` = `true`); ruleset
+  `main protection` active on `ditschi/agent-skills` (rules for `main`: deletion,
+  non_fast_forward, pull_request with 1 approval of the last push), checked via
+  `gh api repos/ditschi/agent-skills/rules/branches/main` as `ditschi-agent`.
 
 decisions (planning session, reversible; human answered the one-way ones in the grill):
 - D1 [two-way] Capability name and area — chose `workflow` / `FLOW`; alternatives:
@@ -117,4 +119,4 @@ for later changes:
 
 open questions: none.
 Next human steps: review the plan PR, `uv run specward accept add-plan-readiness` in a checkout of
-`agent/plan-readiness`, commit `openspec/trace.lock`, approve, merge; then do card 0.1.
+`agent/plan-readiness`, commit `openspec/trace.lock`, approve, merge. Card 0.1 is done; the run can start.
