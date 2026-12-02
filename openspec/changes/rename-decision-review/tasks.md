@@ -36,7 +36,7 @@ the mutation-testing CI schedule.
     (R-FLOW-03)", and add the follow-up rule of S-FLOW-03a in one clause.
   Done: `grep -niE "morning|evening|overnight" docs/design/DESIGN.md` prints nothing; `just check`
   green.
-- [ ] **1.2 AGENTS.md and ROADMAP.** AGENTS.md "Workflow" bullet: "morning" → "decision" at the
+- [x] **1.2 AGENTS.md and ROADMAP.** AGENTS.md "Workflow" bullet: "morning" → "decision" at the
   end of line 17 ("review" stays on line 18). `openspec/ROADMAP.md` §2: "morning review" →
   "decision review"; §4 Pilot:
   "overnight implementation → morning review" → "unattended implementation → decision review".
@@ -78,7 +78,7 @@ the mutation-testing CI schedule.
 <!-- specward:handoff -->
 status: accepted and merged (#16); implementation run in progress (2026-12-02, branch
   `agent/rename-decision-review`)
-last card: 1.1
+last card: 1.2
 tests: none in this change (`VERIFY: manual`)
 lines: 0 in `src/specward/`
 gates: `just check` green after each card
