@@ -232,3 +232,17 @@ def test_S_TRACE_02b_any_visible_edit_changes_the_hash(data, req_lines, block_li
     assert edited != original
     assert re.fullmatch(r"sha256:[0-9a-f]{64}", original)
     assert re.fullmatch(r"sha256:[0-9a-f]{64}", edited)
+
+
+@pytest.mark.parametrize(
+    ("extra", "edited"),
+    [
+        ("#note\n- **AND** it stays open\n", "#note\n- **AND** it closes\n"),
+        ("```bash\n# reset\nrun\n```\n", "```bash\n# reset\nrun --force\n```\n"),
+    ],
+    ids=["non-heading-hash-line", "hash-line-in-code-fence"],
+)
+def test_S_TRACE_02b_hash_lines_that_are_not_headings_stay_in_the_scenario(extra, edited):
+    original, changed = spec.parse(BASE + extra, PATH), spec.parse(BASE + edited, PATH)
+    assert original.errors == changed.errors == []
+    assert original.scenarios[0].text_hash != changed.scenarios[0].text_hash
