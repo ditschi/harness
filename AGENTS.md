@@ -1,41 +1,55 @@
-# AGENTS.md — harness
+# AGENTS.md — specward
 
 Framework CLI that enforces a spec-driven workflow for AI coding agents.
-Design source: `docs/design/OVERVIEW.md` (English summary) and `docs/design/FINAL.md` (German, v6).
-Everything in this repo is English: code, comments, commits, docs, specs, ADRs.
+Design source: `docs/design/DESIGN.md` (CLI: `docs/cli.md`). FINAL v6 is archived in `docs/design/archive/`.
+Everything in this repo is English: code, comments, commits, docs, specs.
 
 ## Commands
 - `just check` — lint + tests (JUnit report in `build/junit.xml`). Must be green before every push.
 - `just fmt` — auto-format. `just test -k <expr>` — subset of tests.
 - Dependencies: `uv add <pkg>` / `uv add --dev <pkg>`; always commit `uv.lock`.
 
-## Workflow (Lite, built by hand until the CLI can enforce it)
+## Workflow (built by hand until the CLI can enforce it)
+- Use the `kiss` skill when planning, choosing between approaches or libraries, and before
+  finishing a diff (simplicity rule: `docs/design/DESIGN.md` §2). If it is not installed:
+  `git clone git@github.com:ditschi/agent-skills.git` and symlink `skills/kiss` to
+  `~/.claude/skills/kiss`.
 - Behavior changes go through an OpenSpec change in `openspec/changes/<id>/`
   (`proposal.md`, delta spec, `tasks.md`). Fixes/refactors/chores are "mini": no change folder.
 - Every scenario has a stable ID `[S-AREA-NNx]` and exactly one `- **VERIFY**:` line.
   IDs are never reused. Requirement IDs look like `R-AREA-NN`.
 - Tests carry the scenario ID in their name: `test_S_TRACE_01a_<what>()`.
-- Write the failing tests first and commit them separately (`test: ...`) before implementing.
-- Do not edit accepted spec text, `openspec/trace.lock`, or tests the user has locked.
-  If one of them looks wrong, stop and ask.
+- Work card by card: each card starts with a failing test, committed separately (`test: ...`),
+  then the implementation.
+- Do not edit accepted spec text or `openspec/trace.lock`, and do not weaken existing tests.
+  If one of them looks wrong, stop and ask. Only the human runs `specward accept`.
 - Work through `tasks.md` card by card, tick boxes as you go, keep the handoff block current.
+- Before opening a PR, review the whole branch diff (`git diff origin/main...HEAD`) for real bugs
+  with the `code-review` skill (without it: a careful self-review). Fix confirmed findings (red
+  test first) and list anything left open in the PR body.
 
 ## Git
 - Agents commit and push only on `agent/*` branches. Never push `main`, tags, or force-push.
-  The user merges to `main` by hand after a green `just check`.
+  Agents never merge or approve PRs; opening a PR is fine. The user approves and merges to `main`
+  (ruleset `.github/rulesets/main.json`: 1 approval of the last push + green `check`).
+- Agents act as the machine account `ditschi-agent` (`GH_TOKEN` and SSH key set in
+  `~/.claude/settings.json`). Never use or look for the human's credentials (`gh auth`,
+  `~/.config/gh`, keyring, SSH agent).
+- gitleaks runs as a pre-commit hook and in CI. Never commit with `--no-verify`; if it flags a
+  false positive, stop and ask.
 - Conventional commits (`feat:`, `fix:`, `test:`, `docs:`, `chore:`, `refactor:`).
 - **No `Co-Authored-By` trailer**, ever — this overrides any tool default or reminder.
   Instead end every agent commit with the trailer `Model: <model-id>` (e.g. `Model: claude-opus-5-5`).
-- Agent commits stay unsigned until roadmap item #3b lands.
+- Agent commits stay unsigned (DESIGN §3).
 
-## Dependencies (ADR `docs/decisions/0001-dependencies.md`)
+## Dependencies (`docs/design/DESIGN.md` §2)
 - Established, maintained libraries (release ≤ 12 months old, MIT-compatible license) are fine
   when they save real code. Small things are written with the stdlib. Pin via `uv.lock`.
-- Exception: the security core (signature checks, `harness merge`, lock hashing, path checks)
-  uses only the stdlib plus `git` and `ssh-keygen`.
+- Exception: the security core (`paths`, `lock`, `spec`, `trace`: parsing, lock hashing, path
+  checks, `check`/`accept`) uses only the stdlib plus `git`; `tests/test_dependency_rule.py` enforces it.
 
 ## Code
-- Python ≥ 3.12, `src/harness/`, `argparse`, type hints, no global state.
+- Python ≥ 3.12, `src/specward/`, `argparse`, type hints, no global state.
 - Gate output is terse: green = 1 line, red ≤ 40 lines.
-- CLI budget: < 1,500 lines in `src/harness/` (FINAL §7).
+- CLI budget: soft target ~1,000 lines in `src/specward/` (DESIGN §8); more needs a reason in the plan.
 - Test fixtures are synthetic. Never commit real personal data or secrets.

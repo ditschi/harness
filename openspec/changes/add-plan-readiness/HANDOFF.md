@@ -34,7 +34,7 @@ and to define what an unattended run does when a question comes up anyway.
   are kept and grilled. (The red acceptance tests are still written during execution — ATDD stays core,
   FINAL §8, row "Executable Specs / ATDD"; unit TDD stays optional.)
 - The **readiness probe** ("question probe") is wanted.
-- A **skill** to run harness from inside the AI is wanted, e.g. for plan check.
+- A **skill** to run specward from inside the AI is wanted, e.g. for plan check.
 - **Unattended sessions decide by reversibility:**
   - *Two-way decision* (cheap to change later, and does not force large rework of dependent cards):
     continue on a best guess. Where unclear, ask three independent agents and take the best guess from
@@ -47,7 +47,7 @@ and to define what an unattended run does when a question comes up anyway.
 
 ## Proposals from the execution session (open for grilling)
 
-- **`harness plan check`** (static, CLI, deterministic) — candidate checks:
+- **`specward plan check`** (static, CLI, deterministic) — candidate checks:
   no `> OPEN:` left; every card has a done command; a card's done command depends only on cards up to
   and including itself; new dependencies listed with version, release date, license and pass ADR 0001;
   line estimate present; every card or decision point marked for reversibility; decision log section
@@ -63,7 +63,7 @@ and to define what an unattended run does when a question comes up anyway.
 - **Red tests per card** instead of all in card 0.1 (changes the AGENTS.md workflow line
   "Write the failing tests first and commit them separately").
 - **Skill/plugin wrapper:** thin. The CLI stays the source of truth (gates run in CI); skills only drive
-  it: `/plan-check` (runs `harness plan check` + the readiness probe), `/execute` (cards, decision log,
+  it: `/plan-check` (runs `specward plan check` + the readiness probe), `/execute` (cards, decision log,
   handoff), `/review-decisions` (morning grill over the log). Later bundle with the hooks of #4 as a
   plugin. Overlaps with roadmap #4 and #5.
 
@@ -80,8 +80,8 @@ and to define what an unattended run does when a question comes up anyway.
    (one-way by definition), or log and continue when the fix is local?
 8. How does the probe run: subagents from the skill, a separate session, or a CLI command that only
    prepares prompts? Does it compute examples by actually running code?
-9. Does the morning review need CLI support (e.g. `harness decisions list`) or is it skill-only?
-10. CLI budget: FINAL §7 caps `src/harness/` at < 1,500 lines; 1a already uses ~500.
+9. Does the morning review need CLI support (e.g. `specward decisions list`) or is it skill-only?
+10. CLI budget: FINAL §7 caps `src/specward/` at < 1,500 lines; 1a already uses ~500.
 
 ## Inputs
 
