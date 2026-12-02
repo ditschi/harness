@@ -31,13 +31,13 @@ Conversation in German, repo in English. Read first: `AGENTS.md`, `docs/design/D
    accepted by the human, archived to `openspec/specs/spec-trace/spec.md`; 95 tests, 544 lines in
    `src/specward/`. CLI and package renamed `harness` → `specward` (collided with the Harness Inc.
    CLI); repo is `ditschi/specward`. Details: the archived change's `tasks.md` handoff.
-4. **`add-plan-readiness`**: planned in #9 (accepted 2026-12-02), implemented unattended on
-   `agent/add-plan-readiness` (2026-12-02). **Status: implementation PR open, waiting for the
-   morning review.** Process change, no CLI code: capability `workflow` (7 `VERIFY: manual`
-   scenarios, archived to `openspec/specs/workflow/spec.md`), rules in DESIGN §5 "Unattended
-   runs", AGENTS.md pointer, skill PR ditschi/agent-skills#1. Human: merge the skill PR, run the
-   morning review over the decision entries in the archived `tasks.md` handoff, approve and merge.
-5. Then 1b, 1c, mutation job, pilot (`openspec/ROADMAP.md`).
+4. ✅ **`add-plan-readiness` merged (#9, #10, #14, 2026-12-02)** — process change, no CLI code:
+   capability `workflow` (`openspec/specs/workflow/spec.md`), DESIGN §5 "Unattended runs", skill
+   `plan-readiness` (ditschi/agent-skills#1). Morning review: D7–D11 confirmed.
+5. ✅ Mutation testing (ROADMAP 3) merged (#11): `just mutation`, report-only CI job.
+6. **1b `add-junit-matching`**: plan accepted (#12, #13); implementation running unattended on
+   `agent/add-junit-matching` (status: the change's `tasks.md` handoff).
+7. Then 1c `add-pr-rules`, pilot (`openspec/ROADMAP.md`).
 
 ## Open points (not blocking)
 

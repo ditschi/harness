@@ -47,7 +47,7 @@ morning review of the logged decisions with the `grilling` skill. Rules in DESIG
 `openspec/specs/workflow/spec.md` (7 `VERIFY: manual` scenarios), skill `plan-readiness` in
 `ditschi/agent-skills`. No `specward plan check` (decisions in the archived `proposal.md`).
 
-## 3 Mutation testing for the specward — mini
+## 3 Mutation testing for the specward — mini, done (#11, 2026-12-02)
 `just mutation` + nightly/manual CI job running `mutmut` on `src/specward/`, report only;
 threshold gate once stable.
 
