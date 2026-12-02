@@ -82,7 +82,7 @@ last card: none (planning only)
 tests: 95 before this change; planned new tests for S-TRACE-10a–12a
 lines: 544 in `src/specward/`; planned ~655
 gates: `uv run specward check` ok; `--base origin/main` fails with exactly the 8 drafts of this
-  change (05b, 05c, 10a–10d, 11a, 12a) plus any not-yet-archived change, until accepted (expected)
+  change (05b, 05c, 10a–10d, 11a, 12a) until accepted (expected)
 
 readiness probe (by hand, planning agent, 2026-12-02):
 - Example rows: 10c counts 3 = 2 + 1; 11a regex cases checked by hand (`01ab` → malformed,
