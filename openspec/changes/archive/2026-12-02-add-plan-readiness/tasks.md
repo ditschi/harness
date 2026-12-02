@@ -68,7 +68,7 @@ which file and section covers each ID). The real test is the pilot (ROADMAP 4).
   Done: `uv run specward check` ends with `30 spec scenarios (30 accepted), 0 in active changes`.
 - [x] **3.3 Docs.** `openspec/ROADMAP.md` §2 → done (scope as in `proposal.md`); `docs/design/HANDOFF.md`
   step 4 status. Done: `just check` green.
-- [ ] **3.4 Review and PR.** Review `git diff origin/main...HEAD` (code-review skill or careful
+- [x] **3.4 Review and PR.** Review `git diff origin/main...HEAD` (code-review skill or careful
   self-review), fix confirmed findings, then open the implementation PR. The PR body maps each
   S-FLOW ID to the file and section that implements it, links the agent-skills PR, and lists the
   decision entries for the morning review.
