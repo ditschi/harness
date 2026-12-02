@@ -112,3 +112,37 @@ def test_S_TRACE_11a_test_case_names_are_checked_against_known_ids(demo, name, e
     else:
         assert code == 1, out
         assert error in out
+
+
+HOLLOW = "tests/test_demo.py:4: test_S_DEMO_01a_opens asserts nothing"
+
+
+@pytest.mark.parametrize(
+    ("body", "error"),
+    [
+        ("assert valve.open", None),
+        ('with pytest.raises(ValueError):\n        parse("x")', None),
+        ("for v in valves:\n        assert v.open", None),
+        ("pass", HOLLOW),
+        ('"""Opens the valve."""', HOLLOW),
+        ("check_valve(valve)", HOLLOW),
+    ],
+    ids=["assert", "pytest-raises", "assert-in-loop", "pass", "docstring", "helper"],
+)
+def test_S_TRACE_12a_hollow_id_tests_fail(demo, body, error):
+    demo.write_test_file("tests/test_demo.py", f"import pytest\n\n\ndef {OPENS}():\n    {body}\n")
+    demo.write_junit([(OPENS, "passed")])
+    code, out = demo.run("check", "--junit", "build/junit.xml")
+    if error is None:
+        assert code == 0, out
+    else:
+        assert code == 1, out
+        assert error in out
+
+
+def test_unparsable_test_file_fails(demo):
+    demo.write_test_file("tests/test_demo.py", "def test_x(:\n")
+    demo.write_junit([(OPENS, "passed")])
+    code, out = demo.run("check", "--junit", "build/junit.xml")
+    assert code == 1, out
+    assert "tests/test_demo.py: cannot parse" in out
