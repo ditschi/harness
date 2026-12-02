@@ -69,15 +69,15 @@ Test naming as in 1a: `test_S_TRACE_<NNx>_<short_name>`, table rows as
   `openspec/changes/archive/<date>-add-junit-matching/`.
   Done: `just check` green and `uv run specward check` reports every spec scenario accepted and
   0 in active changes from this change.
-- [ ] **2.4 Review and PR.** Review `git diff origin/main...HEAD` (code-review skill or careful
+- [x] **2.4 Review and PR.** Review `git diff origin/main...HEAD` (code-review skill or careful
   self-review), fix confirmed findings (red test first), open the PR; body lists decision entries
   for the morning review and the line count.
 
 ## Handoff
 
 <!-- specward:handoff -->
-status: unattended run in progress (2026-12-02, branch `agent/add-junit-matching`)
-last card: 2.3
+status: unattended run done (2026-12-02, branch `agent/add-junit-matching`); PR open, morning review pending
+last card: 2.4
 tests: 121 (95 before this change)
 lines: 676 in `src/specward/*.py` (~655 planned; proof 117, trace 187, cli 55)
 gates: `just check` green after each card
@@ -160,7 +160,10 @@ decisions (unattended run 2026-12-02, for the morning review):
   `openspec/specs/spec-trace/spec.md` when archiving; intro line now "with `--junit`, match test
   results to scenarios (test proof)"; alternatives: drop the definition; why: R-TRACE-10/11/12
   use the term, and the Terms paragraph is not hashed.
+- D23 [two-way] Review finding: DESIGN §2 and AGENTS.md listed the security core without `proof`,
+  while `tests/test_dependency_rule.py` enforces it — chose to add `proof` to both lists;
+  alternatives: leave the docs; why: planning D1 put `proof` in the core, the docs were stale.
+  AGENTS.md is a protected path, so 1c's `--summary` would flag this edit.
 
 open questions: none.
-Next human steps: review the plan PR, `uv run specward accept add-junit-matching` in a checkout of
-`agent/plan-junit-matching`, commit `openspec/trace.lock`, approve, merge.
+Next human steps: morning review of D6–D23 (plan-readiness skill), approve, merge.

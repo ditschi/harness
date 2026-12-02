@@ -36,9 +36,9 @@ clearly likely, not because it might be useful.** Deferred features are listed i
    the stdlib.
 3. Everything is pinned through `uv.lock` (committed); CI runs `uv sync --locked`. Dev-only tools
    live in the `dev` dependency group.
-4. **Security core** — the modules `paths`, `lock`, `spec` and `trace` (parsing, lock hashing,
-   path checks, `check`/`accept`) — uses only the stdlib plus `git`, so a bug or compromise in a
-   dependency cannot fake an acceptance or a green gate. `tests/test_dependency_rule.py` enforces it.
+4. **Security core** — the modules `paths`, `lock`, `spec`, `trace` and `proof` (parsing, lock
+   hashing, path checks, test proof, `check`/`accept`) — uses only the stdlib plus `git`, so a bug
+   or compromise in a dependency cannot fake an acceptance or a green gate. `tests/test_dependency_rule.py` enforces it.
 
 Record: `tomli-w` (to write `trace.lock`) was not added — its latest release (1.2.0, 2025-01-15)
 fails rule 1, and the lock writer is a few stdlib lines (rule 2). `specward` has no runtime

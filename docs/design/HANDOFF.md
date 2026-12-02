@@ -35,8 +35,8 @@ Conversation in German, repo in English. Read first: `AGENTS.md`, `docs/design/D
    capability `workflow` (`openspec/specs/workflow/spec.md`), DESIGN §5 "Unattended runs", skill
    `plan-readiness` (ditschi/agent-skills#1). Morning review: D7–D11 confirmed.
 5. ✅ Mutation testing (ROADMAP 3) merged (#11): `just mutation`, report-only CI job.
-6. **1b `add-junit-matching`**: plan accepted (#12, #13); implementation running unattended on
-   `agent/add-junit-matching` (status: the change's `tasks.md` handoff).
+6. **1b `add-junit-matching`**: plan accepted (#12, #13); implemented unattended and archived on
+   `agent/add-junit-matching`; next: morning review of D6–D23 (archived `tasks.md` handoff), merge.
 7. Then 1c `add-pr-rules`, pilot (`openspec/ROADMAP.md`).
 
 ## Open points (not blocking)
