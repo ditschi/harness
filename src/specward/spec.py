@@ -14,6 +14,8 @@ SECTION_RE = re.compile(r"## (ADDED|MODIFIED|REMOVED|RENAMED) Requirements")
 VERIFY_RE = re.compile(r"- \*\*VERIFY\*\*: (test|manual)")
 VERIFY_LIKE_RE = re.compile(r"\s*[-*]?\s*\*\*VERIFY\*\*")
 FRONT_RE = re.compile(r"([A-Za-z][\w-]*): (\S.*)")
+HEADING_RE = re.compile(r"#{1,6}(\s|$)")
+FENCE_RE = re.compile(r"\s{0,3}(```|~~~)")
 
 
 @dataclass(frozen=True)
@@ -102,12 +104,15 @@ def parse(text: str, file: str, *, delta: bool = False) -> ParsedFile:
     section: str | None = None
     req: tuple[str, list[str]] | None = None  # (requirement ID, heading + text lines)
     scen: Scenario | None = None
+    fenced = False
     start = _front_matter(lines, out)
     for no, raw in enumerate(lines[start:], start + 1):
         line = raw.rstrip()
         if line.startswith("> OPEN:"):
             out.open_lines.append(no)
-        if line.startswith("#"):
+        if FENCE_RE.match(line):
+            fenced = not fenced
+        if not fenced and (HEADING_RE.match(line) or SUSPICIOUS_RE.match(line)):
             _finish(scen, out)
             scen = None
             if m := SECTION_RE.fullmatch(line):
