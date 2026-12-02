@@ -130,12 +130,8 @@ def check(root: Path, base: str | None = None, junit: Path | None = None) -> Res
     if junit is not None:
         required = sorted(sid for sid, s in in_spec.items() if s.verify == "test")
         manual = sum(s.verify == "manual" for s in in_spec.values())
-        try:
-            missing = proof.unproven(required, proof.read_junit(junit))
-            verified = len(required) - len(missing)
-        except proof.ReportError as exc:
-            missing, verified = [str(exc)], 0
-        errors += missing
+        found, verified = proof.check_report(junit, required, in_spec.keys() | in_delta.keys())
+        errors += found
         accepted += f", {verified} verified, {manual} manual"
     counts = (
         f"{len(in_spec)} spec scenarios ({accepted}), "

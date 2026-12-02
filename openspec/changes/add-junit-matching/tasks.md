@@ -39,7 +39,7 @@ Test naming as in 1a: `test_S_TRACE_<NNx>_<short_name>`, table rows as
   not checked" note when `junit` is given. CLI: `check --junit FILE` (path relative to cwd, like
   any CLI file argument).
   Done: `uv run pytest -k "10a or 10b or 10c or 10d or security_core or 05b or 05c"` green.
-- [ ] **1.2 Unknown and malformed IDs (R-TRACE-11).**
+- [x] **1.2 Unknown and malformed IDs (R-TRACE-11).**
   Red: S-TRACE-11a in `tests/test_proof.py`. Green: known IDs = spec scenarios + ADDED/MODIFIED
   delta scenarios of active changes; name starts with `test_S_` but no well-formed ID → malformed.
   Done: `uv run pytest -k 11a` green.
@@ -77,8 +77,8 @@ Test naming as in 1a: `test_S_TRACE_<NNx>_<short_name>`, table rows as
 
 <!-- specward:handoff -->
 status: unattended run in progress (2026-12-02, branch `agent/add-junit-matching`)
-last card: 1.1
-tests: 108 (95 before this change)
+last card: 1.2
+tests: 114 (95 before this change)
 lines: see `wc -l src/specward/*.py`
 gates: `just check` green after each card
 
@@ -128,6 +128,13 @@ decisions (unattended run 2026-12-02, for the morning review):
   and `chdir`s into the synthetic repo for `--junit build/junit.xml`; alternatives: move the
   fixtures to `conftest.py`, pass absolute paths; why: no duplication, and the error text in
   10d names the path as given.
+- D13 [two-way] Order and granularity of unknown/malformed errors — chose one error per distinct
+  test case name, sorted by name (a parametrized unknown test gives one line per parameter);
+  alternatives: one error per function; why: names are what the report has, `Result` caps the
+  output at 40 lines anyway.
+- D14 [two-way] Where the report logic lives — chose `proof.check_report(junit, required, known)`
+  returning (errors, verified); `trace.check` makes one call; alternatives: the steps inline in
+  `trace.check`; why: keeps `trace.py` small (as planning D1 intended).
 
 open questions: none.
 Next human steps: review the plan PR, `uv run specward accept add-junit-matching` in a checkout of

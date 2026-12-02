@@ -49,3 +49,25 @@ def unproven(required: list[str], cases: list[tuple[str, str]]) -> list[str]:
         elif bad := next((label for _, label in OUTCOMES if label in seen), None):
             errors.append(f"{sid}: not proven ({bad})")
     return errors
+
+
+def bad_names(known: set[str], cases: list[tuple[str, str]]) -> list[str]:
+    """Errors for test cases with a malformed scenario ID or one that no scenario has."""
+    errors = []
+    for name in sorted({name for name, _ in cases}):
+        sid = scenario_id(name)
+        if sid is None and name.startswith("test_S_"):
+            errors.append(f"{name}: malformed scenario ID")
+        elif sid is not None and sid not in known:
+            errors.append(f"{name}: unknown scenario {sid}")
+    return errors
+
+
+def check_report(junit: Path, required: list[str], known: set[str]) -> tuple[list[str], int]:
+    """Errors and the number of verified scenarios (R-TRACE-10, 11)."""
+    try:
+        cases = read_junit(junit)
+    except ReportError as exc:
+        return [str(exc)], 0
+    missing = unproven(required, cases)
+    return missing + bad_names(known, cases), len(required) - len(missing)
