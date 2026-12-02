@@ -89,3 +89,26 @@ def test_S_TRACE_10d_unreadable_report(demo, report, code, lines):
     assert len(out.splitlines()) == lines, out
     if code == 1:
         assert "build/junit.xml: not a JUnit report" in out
+
+
+@pytest.mark.parametrize(
+    ("name", "error"),
+    [
+        (OPENS, None),
+        ("test_S_DEMO_02a_closes[slow]", None),
+        ("test_S_DEMO_09z_opens", "test_S_DEMO_09z_opens: unknown scenario S-DEMO-09z"),
+        ("test_S_DEMO_1a_opens", "test_S_DEMO_1a_opens: malformed scenario ID"),
+        ("test_S_DEMO_01ab_opens", "test_S_DEMO_01ab_opens: malformed scenario ID"),
+        ("test_version_flag", None),
+    ],
+    ids=["spec", "delta", "unknown", "malformed-number", "malformed-letter", "no-id"],
+)
+def test_S_TRACE_11a_test_case_names_are_checked_against_known_ids(demo, name, error):
+    demo.write_delta("add-demo", "demo", DELTA_ADDED)
+    demo.write_junit([(name, "passed"), (OPENS, "passed")])
+    code, out = demo.run("check", "--junit", "build/junit.xml")
+    if error is None:
+        assert code == 0, out
+    else:
+        assert code == 1, out
+        assert error in out
