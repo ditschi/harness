@@ -80,7 +80,7 @@ status: implemented in one run (2026-12-02, branch `agent/rename-decision-review
   archived; implementation PR open, waiting for the decision review
 last card: 3.3 (review: no findings; implementation PR)
 tests: none in this change (`VERIFY: manual`)
-lines: 0 in `src/specward/`; docs +27/−19 outside this folder, skill 1 line
+lines: 0 in `src/specward/`; docs +27/−21 outside this folder, skill 1 line
 gates: `just check` green after each card
 skill PR: https://github.com/ditschi/agent-skills/pull/5 (open for the human to merge)
 
