@@ -7,12 +7,12 @@ Where this file and the archive disagree, this file wins.
 ## 1. Goal
 
 Spec-driven work with AI coding agents for one solo developer. The human plans and accepts specs,
-agents implement unattended (often overnight), and the human can trust that:
+agents implement unattended while the human is away, and the human can trust that:
 
 - (a) accepted spec text was not changed silently,
 - (b) every accepted scenario has a passing proof,
 - (c) agents cannot weaken that by editing tests, specs or gates without it showing up,
-- (d) the result is reviewable in the morning.
+- (d) the result is reviewable when the human comes back to it.
 
 Software first; firmware and homelab projects later, when a real one exists.
 
@@ -66,7 +66,7 @@ but it does not deliberately deceive, forge or hide. Defences are chosen accordi
 |---|---|---|
 | Repo role | admin | collaborator, **write** |
 | Read via `gh`, CI logs, issues | yes | yes |
-| Push `agent/*`, open PRs | yes | yes (CI is done by morning) |
+| Push `agent/*`, open PRs | yes | yes (CI is done before the review) |
 | Approve a PR | yes, also `gh pr review --approve` | not its own PRs (GitHub forbids self-approval) |
 | Merge to `main` | after approval + green `check` | **no** — approval missing |
 | Tags | yes | no |
@@ -128,13 +128,13 @@ job that is green only if the test matrix and the gitleaks job are green.
    finds, then opens the PR. The implementation PR **must not touch
    `openspec/trace.lock`** — so an agent can never accept spec text, and spec plus code are never
    accepted in one merge.
-3. **Morning.** The human reads the CI summary and the diff, then
+3. **Review.** The human reads the CI summary and the diff, then
    `gh pr review N --approve && gh pr merge N`.
 
 ### Unattended runs
 
-The human starts an executor in the evening on an accepted plan and reviews in the morning. The
-exact rules are the accepted `workflow` spec (`openspec/specs/workflow/spec.md`, R-FLOW-01–03);
+The human starts an executor on an accepted plan and reviews once the run is done or has stopped.
+The exact rules are the accepted `workflow` spec (`openspec/specs/workflow/spec.md`, R-FLOW-01–03);
 the skill `plan-readiness` (`ditschi/agent-skills`) carries the procedures.
 
 - **Readiness probe** (R-FLOW-01). Before the plan PR, one subagent sketches a test per scenario,
@@ -151,9 +151,10 @@ the skill `plan-readiness` (`ditschi/agent-skills`) carries the procedures.
 - **Stop** (one-way, or a done command still failing after the third attempt): finish and commit
   the independent cards, write the question with prepared options (or the failing output,
   ≤ 40 lines) into the handoff block, push, and stop without opening a PR.
-- **Morning review** (R-FLOW-03). Before approving, the agent grills the human over the decision
-  entries one at a time (`grilling` skill) and appends ` — confirmed` or ` — changed: <what>`;
-  every change becomes a fix on the branch.
+- **Decision review** (R-FLOW-03). Once the run is done or has stopped, before approving, the
+  agent grills the human over the decision entries one at a time (`grilling` skill) and appends
+  ` — confirmed` or ` — changed: <what>`; every change becomes a fix on the branch, or a follow-up
+  in `openspec/ROADMAP.md` (named in the entry) when the fix needs new accepted spec text.
 
 ## 6. The gate: `specward check`
 

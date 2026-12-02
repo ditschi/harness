@@ -21,12 +21,12 @@ the mutation-testing CI schedule.
 
 ## 0. Setup
 
-- [ ] **0.1 Branch.** `agent/rename-decision-review` from `origin/main` (after this plan PR is
+- [x] **0.1 Branch.** `agent/rename-decision-review` from `origin/main` (after this plan PR is
   merged). Done: `just check` green.
 
 ## 1. Docs in this repo
 
-- [ ] **1.1 DESIGN.** `docs/design/DESIGN.md`:
+- [x] **1.1 DESIGN.** `docs/design/DESIGN.md`:
   - §1: "agents implement unattended (often overnight)" → without the time of day; "(d) the result
     is reviewable in the morning" → reviewable when the human comes back to it.
   - §4 table: "(CI is done by morning)" → "(CI is done before the review)".
@@ -76,12 +76,12 @@ the mutation-testing CI schedule.
 ## Handoff
 
 <!-- specward:handoff -->
-status: planned (2026-12-02, branch `agent/plan-rename-decision-review`); waiting for
-  `specward accept rename-decision-review` and the plan PR merge
-last card: none
+status: accepted and merged (#16); implementation run in progress (2026-12-02, branch
+  `agent/rename-decision-review`)
+last card: 1.1
 tests: none in this change (`VERIFY: manual`)
 lines: 0 in `src/specward/`
-gates: `just check` green on the plan branch
+gates: `just check` green after each card
 
 readiness probe (subagent, 2026-12-02), all findings fixed in the plan:
 - Card 3.1 done grep lacked `-r` (checked nothing) → `grep -rni morning openspec/specs/`.
@@ -100,6 +100,15 @@ decisions (planning session, reversible):
 - D2 [two-way] The plan PR does not touch `docs/design/HANDOFF.md`; card 3.2 does — alternatives:
   update it in the plan PR as in add-plan-readiness D5; why: DESIGN §5 says a plan PR touches only
   `openspec/changes/<id>/**` and `trace.lock`.
+
+decisions (implementation run 2026-12-02, all two-way; for the decision review):
+- D3 [two-way] Card 0.1 changes no file — chose to tick it in card 1.1's commit; alternatives: an
+  empty commit; why: as D7 of add-plan-readiness (confirmed).
+- D4 [two-way] DESIGN §1 wording — chose "agents implement unattended while the human is away"
+  and "(d) the result is reviewable when the human comes back to it"; alternatives: drop the
+  clause; why: keeps the point that nobody watches the run, without a time of day.
+- D5 [two-way] DESIGN §5 step 3 heading — chose "**Review.**"; alternatives: "**Approve.**";
+  why: the step is reading CI summary and diff before approving.
 
 answered by the human in the planning grill (2026-12-02):
 - Q1 S-FLOW-03a allows a follow-up in `openspec/ROADMAP.md` when the fix needs new accepted spec
