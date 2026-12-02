@@ -152,6 +152,16 @@ def test_S_TRACE_04e_active_change_acceptance_uses_its_delta(repo, situation, er
         assert "S-DEMO-01a: text changed since acceptance" in out
 
 
+def test_S_TRACE_04e_summary_counts_accepted_delta_scenarios(repo):
+    repo.write_spec("demo", SPEC)
+    repo.write_delta("add-demo", "demo", DELTA_MODIFIED)
+    repo.write_delta("add-frost", "demo", DELTA_ADDED)
+    repo.write_lock({**accepted(SPEC), **accepted(DELTA_MODIFIED, "add-demo")})
+    code, out = repo.run("check")
+    assert code == 0, out
+    assert "2 spec scenarios (2 accepted), 2 in active changes (1 accepted)" in out
+
+
 @pytest.mark.parametrize(
     ("flags", "code"),
     [((), 0), (("--base", "main"), 1)],
