@@ -26,9 +26,9 @@ which file and section covers each ID). The real test is the pilot (ROADMAP 4).
 
 ## 1. Rules in this repo
 
-- [ ] **1.1 Branch.** `agent/add-plan-readiness` from `origin/main` (after the plan PR is merged).
+- [x] **1.1 Branch.** `agent/add-plan-readiness` from `origin/main` (after the plan PR is merged).
   Done: `just check` green.
-- [ ] **1.2 DESIGN §5.** Replace the sentence "Unattended runs decide by reversibility … details are
+- [x] **1.2 DESIGN §5.** Replace the sentence "Unattended runs decide by reversibility … details are
   the subject of the planning change `add-plan-readiness`." with a short subsection "Unattended
   runs" covering: readiness probe before the plan PR (R-FLOW-01), the one-way list and the
   counterweight rule (R-FLOW-02, table of S-FLOW-02b), decision entry format, stop protocol
