@@ -77,7 +77,7 @@ which file and section covers each ID). The real test is the pilot (ROADMAP 4).
 
 <!-- specward:handoff -->
 status: implemented in an unattended run (2026-12-02, branch `agent/add-plan-readiness`), no stop;
-  archived; waiting for the morning review over D7–D11 and the human merge
+  archived; morning review 2026-12-02: D7–D11 confirmed, no fixes; waiting for the human merge
 last card: 3.4 (review, implementation PR); skill PR https://github.com/ditschi/agent-skills/pull/1
   (open for the human to merge)
 tests: none in this change (all scenarios `VERIFY: manual`)
@@ -115,20 +115,20 @@ decisions (planning session, reversible; human answered the one-way ones in the 
 
 decisions (unattended run 2026-12-02, all two-way; for the morning review):
 - D7 [two-way] Card 1.1 changes no file — chose to tick it in card 1.2's commit; alternatives: an
-  empty commit; why: nothing to commit, the box is the only trace.
+  empty commit; why: nothing to commit, the box is the only trace. — confirmed
 - D8 [two-way] DESIGN §5 names the one-way categories in one sentence although the card says "do
   not restate the scenarios" — chose a compressed list plus a pointer to R-FLOW-02; alternatives:
   pointer only; why: the card also asks to cover the one-way list, and a reader of DESIGN should
-  see it without opening the spec; risk: drift if the spec table changes.
+  see it without opening the spec; risk: drift if the spec table changes. — confirmed
 - D9 [two-way] Skill extras beyond the spec — chose to add "never weaken a test or done command",
   "keep the handoff block current after every card", "record that the probe ran" and a `kiss` hint
   for best guesses; alternatives: spec content only; why: they are existing AGENTS.md rules the
-  generic skill would otherwise lose in other projects.
+  generic skill would otherwise lose in other projects. — confirmed
 - D10 [two-way] Skill length 101 lines against "~120" — chose to stop when all three sections were
-  covered; alternatives: pad with more examples; why: KISS, the kiss skill itself is 61 lines.
+  covered; alternatives: pad with more examples; why: KISS, the kiss skill itself is 61 lines. — confirmed
 - D11 [two-way] Card 3.2's done text expects output ending in `0 in active changes`; the actual line
   ends `0 in active changes (0 accepted)` — chose to treat it as met; alternatives: stop; why: the
-  suffix is the existing output format, counts match.
+  suffix is the existing output format, counts match. — confirmed
 
 for later changes:
 - 1b: `--junit` lists `VERIFY: manual` scenarios; with this change there are 7 permanent workflow
@@ -136,5 +136,4 @@ for later changes:
   the PR.
 
 open questions: none.
-Next human steps: merge ditschi/agent-skills#1; morning review over D7–D11 (`plan-readiness`
-skill); tick the S-FLOW scenarios in the implementation PR; approve and merge.
+Next human steps: tick the S-FLOW scenarios in the implementation PR; approve and merge.
