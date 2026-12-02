@@ -24,7 +24,7 @@ Test naming as in 1a: `test_S_TRACE_<NNx>_<short_name>`, table rows as
 
 ## 1. Gate
 
-- [ ] **1.1 JUnit proof (R-TRACE-10, R-TRACE-05 modified).**
+- [x] **1.1 JUnit proof (R-TRACE-10, R-TRACE-05 modified).**
   Red: `tests/conftest.py` helpers `write_junit(cases)` (list of `(name, outcome)` with outcome
   `passed|failed|skipped|error`, writes pytest-style `testsuites/testsuite/testcase` XML to
   `build/junit.xml` in the synthetic repo; for 10d also raw text) and `write_test_file(rel, text)`;
@@ -76,13 +76,11 @@ Test naming as in 1a: `test_S_TRACE_<NNx>_<short_name>`, table rows as
 ## Handoff
 
 <!-- specward:handoff -->
-status: planned; waiting for the human to accept (`uv run specward accept add-junit-matching`)
-and merge the plan PR
-last card: none (planning only)
-tests: 95 before this change; planned new tests for S-TRACE-10a–12a
-lines: 544 in `src/specward/`; planned ~655
-gates: `uv run specward check` ok; `--base origin/main` fails with exactly the 8 drafts of this
-  change (05b, 05c, 10a–10d, 11a, 12a) until accepted (expected)
+status: unattended run in progress (2026-12-02, branch `agent/add-junit-matching`)
+last card: 1.1
+tests: 108 (95 before this change)
+lines: see `wc -l src/specward/*.py`
+gates: `just check` green after each card
 
 readiness probe (by hand, planning agent, 2026-12-02):
 - Example rows: 10c counts 3 = 2 + 1; 11a regex cases checked by hand (`01ab` → malformed,
@@ -105,6 +103,31 @@ decisions (planning session, reversible):
   `skipped` child decides, in that order.
 - D5 [two-way] `xml.etree` is not hardened against hostile XML; acceptable under the eager-intern
   threat model (DESIGN §3), the report is produced by our own test run.
+
+decisions (unattended run 2026-12-02, for the morning review):
+- D6 [two-way] Card 0.1 changes no file — chose to tick it in card 1.1's red-test commit;
+  alternatives: an empty commit; why: as D7 of add-plan-readiness (confirmed).
+- D7 [two-way] Summary note with `--base` and without `--junit` — chose
+  "verification not checked (no --junit)" instead of "… yet (JUnit matching comes later)";
+  alternatives: keep the old text; why: the old text is false once 1b exists; 05c only needs
+  "verification not checked".
+- D8 [two-way] Usage error text for a missing `--junit` file — chose
+  "--junit <file>: no such file" (also when the path is a directory); alternatives: argparse
+  `FileType`; why: matches the `--base` message style, exit 2 via the existing `UsageError`.
+- D9 [two-way] A report that exists but cannot be read (permissions, I/O) — chose the same error as
+  bad XML, "<file>: not a JUnit report" (exit 1); alternatives: a separate "cannot read" message,
+  or a traceback; why: no extra branch, the spec does not name the case.
+- D10 [two-way] Several non-passing outcomes for one scenario (e.g. one case failed, one skipped) —
+  chose one error per scenario, reason picked in the order failed, error, skipped; alternatives:
+  one error per test case; why: matches D4's order and keeps red output short.
+- D11 [two-way] "verified" in the summary — chose: `VERIFY: test` spec scenarios whose proof
+  passed; 0 when the report is unreadable; alternatives: count every proven ID incl. deltas;
+  why: R-TRACE-10 only proves spec scenarios.
+- D12 [two-way] Test cases are matched by their `name` attribute only (`classname` ignored); test
+  layout: `tests/test_proof.py` imports `SPEC`, `DELTA_ADDED`, `accepted` from `test_check.py`
+  and `chdir`s into the synthetic repo for `--junit build/junit.xml`; alternatives: move the
+  fixtures to `conftest.py`, pass absolute paths; why: no duplication, and the error text in
+  10d names the path as given.
 
 open questions: none.
 Next human steps: review the plan PR, `uv run specward accept add-junit-matching` in a checkout of

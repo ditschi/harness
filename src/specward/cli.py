@@ -21,6 +21,12 @@ def build_parser() -> argparse.ArgumentParser:
 
     check_p = commands.add_parser("check", help="check specs against trace.lock")
     check_p.add_argument("--base", metavar="REF", help="PR mode: everything must be accepted")
+    check_p.add_argument(
+        "--junit",
+        type=Path,
+        metavar="FILE",
+        help="JUnit report: accepted scenarios need passing tests",
+    )
 
     accept_p = commands.add_parser("accept", help="accept a change's scenarios (human only)")
     accept_p.add_argument("change_id")
@@ -41,7 +47,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             root, args.change_id, stdin_isatty=sys.stdin.isatty(), env=os.environ, input_fn=input
         )
     try:
-        result = trace.check(root, args.base)
+        result = trace.check(root, args.base, args.junit)
     except trace.UsageError as exc:
         print(f"specward: error: {exc}", file=sys.stderr)
         return 2

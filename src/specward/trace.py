@@ -7,7 +7,7 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
-from specward import lock, paths, spec
+from specward import lock, paths, proof, spec
 
 MAX_LINES = 40
 ACCEPTABLE = ("ADDED", "MODIFIED")
@@ -73,11 +73,13 @@ def _read_lock(root: Path, errors: list[str]) -> dict[str, lock.Entry]:
     return {}
 
 
-def check(root: Path, base: str | None = None) -> Result:
-    """Default check, or the stricter check against a base commit (R-TRACE-04, 05)."""
+def check(root: Path, base: str | None = None, junit: Path | None = None) -> Result:
+    """Default check, stricter against a base commit, test proof with a JUnit report."""
     require_openspec(root)
     if base is not None:
         require_commit(root, base)
+    if junit is not None and not junit.is_file():
+        raise UsageError(f"--junit {junit.as_posix()}: no such file")
     errors: list[str] = []
     warnings: list[str] = []
     specs = _parse_dir(root, paths.SPECS, errors, delta=False)
@@ -124,12 +126,23 @@ def check(root: Path, base: str | None = None) -> Result:
         for no in pf.open_lines:
             (errors if base is not None else warnings).append(f"{pf.file}:{no}: open question")
 
+    accepted = f"{len(in_spec.keys() & entries.keys())} accepted"
+    if junit is not None:
+        required = sorted(sid for sid, s in in_spec.items() if s.verify == "test")
+        manual = sum(s.verify == "manual" for s in in_spec.values())
+        try:
+            missing = proof.unproven(required, proof.read_junit(junit))
+            verified = len(required) - len(missing)
+        except proof.ReportError as exc:
+            missing, verified = [str(exc)], 0
+        errors += missing
+        accepted += f", {verified} verified, {manual} manual"
     counts = (
-        f"{len(in_spec)} spec scenarios ({len(in_spec.keys() & entries.keys())} accepted), "
+        f"{len(in_spec)} spec scenarios ({accepted}), "
         f"{len(in_delta)} in active changes ({len(in_delta) - len(drafts)} accepted)"
     )
-    if base is not None:
-        counts += "; verification not checked yet (JUnit matching comes later)"
+    if base is not None and junit is None:
+        counts += "; verification not checked (no --junit)"
     status = f"FAIL, {len(errors)} errors" if errors else "ok"
     return Result(errors, warnings, f"check: {status} — {counts}")
 
