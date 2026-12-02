@@ -90,6 +90,8 @@ readiness probe (run by hand by the planning agent, 2026-12-02):
 - Card order: skill (2.1) before the AGENTS.md pointer (3.1); archive (3.2) after every doc card.
 - Finding, grilled: `ditschi-agent` had no push right on `ditschi/agent-skills` → human chose
   write collaborator + `main` ruleset there (card 0.1).
+- Card 0.1 status (2026-12-02): push right granted (`permissions.push` = `true`); `main` on
+  `ditschi/agent-skills` is still unprotected (no ruleset) — human to add it before the run.
 
 decisions (planning session, reversible; human answered the one-way ones in the grill):
 - D1 [two-way] Capability name and area — chose `workflow` / `FLOW`; alternatives:
