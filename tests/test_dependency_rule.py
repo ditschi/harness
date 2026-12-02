@@ -1,4 +1,4 @@
-"""ADR 0001: the security core imports only the stdlib and specward itself."""
+"""DESIGN §2: the security core imports only the stdlib and specward itself."""
 
 import ast
 import sys

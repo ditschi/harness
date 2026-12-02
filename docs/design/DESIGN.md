@@ -21,13 +21,28 @@ Software first; firmware and homelab projects later, when a real one exists.
 Recommend the technically most sensible solution with the least total cost of ownership over its
 lifetime: own code, dependencies, concepts the human must remember, manual steps, and the cost of
 adding it later. Fewest lines is not the goal; an established library that saves real code is
-simpler than hand-written code (ADR 0001; the security core stays stdlib). Extra complexity must
+simpler than hand-written code (dependency rules below). Extra complexity must
 name a concrete, likely failure or cost it prevents. Long-term maintainability is a valid reason.
 For one-way decisions prefer the reversible option. Recommendations already weigh the arguments for
 keeping something; they are the most probably correct decision, not the most minimal one.
 
 Rule for growing the specward: **a feature is added when a real failure has happened or is
 clearly likely, not because it might be useful.** Deferred features are listed in §9.
+
+**Dependencies** (formerly ADR 0001, 2026-11-30):
+1. Established, maintained libraries (latest release ≤ 12 months old, MIT-compatible license)
+   are fine when they noticeably reduce our own code.
+2. Small things (a parser of a few dozen lines, a helper, a format we control) are written with
+   the stdlib.
+3. Everything is pinned through `uv.lock` (committed); CI runs `uv sync --locked`. Dev-only tools
+   live in the `dev` dependency group.
+4. **Security core** — the modules `paths`, `lock`, `spec` and `trace` (parsing, lock hashing,
+   path checks, `check`/`accept`) — uses only the stdlib plus `git`, so a bug or compromise in a
+   dependency cannot fake an acceptance or a green gate. `tests/test_dependency_rule.py` enforces it.
+
+Record: `tomli-w` (to write `trace.lock`) was not added — its latest release (1.2.0, 2025-01-15)
+fails rule 1, and the lock writer is a few stdlib lines (rule 2). `specward` has no runtime
+dependencies; adding one needs a line here with date, package and reason.
 
 ## 3. Threat model
 

@@ -20,7 +20,6 @@ see [`openspec/ROADMAP.md`](openspec/ROADMAP.md) for what follows.
 - [`docs/cli.md`](docs/cli.md) — CLI reference.
 - [`docs/design/kiss-review.md`](docs/design/kiss-review.md) — review record and decisions.
 - [`docs/design/archive/`](docs/design/archive/) — earlier design FINAL v6 (German), background only.
-- [`docs/decisions/`](docs/decisions/) — architecture decision records.
 
 ## Development
 

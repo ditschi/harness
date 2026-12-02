@@ -2,7 +2,7 @@
 
 Framework CLI that enforces a spec-driven workflow for AI coding agents.
 Design source: `docs/design/DESIGN.md` (CLI: `docs/cli.md`). FINAL v6 is archived in `docs/design/archive/`.
-Everything in this repo is English: code, comments, commits, docs, specs, ADRs.
+Everything in this repo is English: code, comments, commits, docs, specs.
 
 ## Commands
 - `just check` — lint + tests (JUnit report in `build/junit.xml`). Must be green before every push.
@@ -39,7 +39,7 @@ Everything in this repo is English: code, comments, commits, docs, specs, ADRs.
   Instead end every agent commit with the trailer `Model: <model-id>` (e.g. `Model: claude-opus-5-5`).
 - Agent commits stay unsigned (DESIGN §3).
 
-## Dependencies (ADR `docs/decisions/0001-dependencies.md`)
+## Dependencies (`docs/design/DESIGN.md` §2)
 - Established, maintained libraries (release ≤ 12 months old, MIT-compatible license) are fine
   when they save real code. Small things are written with the stdlib. Pin via `uv.lock`.
 - Exception: the security core (`paths`, `lock`, `spec`, `trace`: parsing, lock hashing, path
