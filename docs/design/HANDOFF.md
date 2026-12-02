@@ -31,7 +31,7 @@ Conversation in German, repo in English. Read first: `AGENTS.md`, `docs/design/D
    The human first confirms the spec delta changes listed there (accepted-spec rule). Rebase onto
    `main` after step 1. Then the human accepts and merges.
    **Status 2026-12-02: rework done** on `agent/add-spec-trace-core` (main merged in, spec delta
-   confirmed by the human, 93 tests green, 539 lines in `src/specward/`; details in the change's
+   confirmed by the human, 95 tests green, 543 lines in `src/specward/`; details in the change's
    `tasks.md` handoff). CLI and package renamed `harness` → `specward` (`harness` collided with the
    Harness Inc. CLI); the GitHub repo is now `ditschi/specward`. Accepted by the human and archived
    (`openspec/changes/archive/2026-12-02-add-spec-trace-core/`); human: approve and merge the PR.

@@ -138,9 +138,9 @@ Test naming: one test function (or parametrized test) per scenario, named
 <!-- specward:handoff -->
 status: done, accepted and archived; waiting for the human to approve and merge the PR
 last card: 5.2
-tests: 93/93 passed (test_spec 31, test_lock 9, test_check 35, test_accept 11,
+tests: 95/95 passed (test_spec 33, test_lock 9, test_check 35, test_accept 11,
   test_dependency_rule 4, test_cli 3)
-lines: 539 in `src/specward/` (soft budget ~1,000, DESIGN §8): paths 80, spec 141, lock 81,
+lines: 543 in `src/specward/` (soft budget ~1,000, DESIGN §8): paths 80, spec 145, lock 81,
   trace 178, cli 49, `__init__`/`__main__` 10
 gates: `just check` green, ends with `check: ok — 23 spec scenarios (23 accepted), 0 in active
   changes (0 accepted)` after the archive; `specward check --base origin/main` fails with exactly the 23 "draft in active change
@@ -157,6 +157,8 @@ decisions in the rework (reversible, logged here):
   (`git commit --no-verify --no-gpg-sign`, so global hooks or signing config do not interfere).
 - After the rework (human yes): `accept` strips whitespace around the answer (`" yes "` counts),
   and the summary counts accepted scenarios for spec and active changes separately.
+- Code review fix: only real headings (`#{1,6}` + space or end) outside code fences end a
+  scenario; `#note` lines and fenced `# comments` stay in the hashed block.
 - CI keeps running the default `specward check`, not `--base origin/main`: this repo's own delta is
   not accepted yet, and the CI rework (`--base`, `--junit`, `--summary`) belongs to 1b/1c.
 
