@@ -45,7 +45,7 @@ the mutation-testing CI schedule.
 
 ## 2. Skill in `ditschi/agent-skills`
 
-- [ ] **2.1 Follow-up rule in the skill.** Preconditions: read/write access to
+- [x] **2.1 Follow-up rule in the skill.** Preconditions: read/write access to
   `/home/family/documents/DIY/sbx/agent-skills` (outside this worktree) and push access for
   `ditschi-agent` to `ditschi/agent-skills` (granted in add-plan-readiness card 0.1; check with
   `gh api repos/ditschi/agent-skills --jq .permissions.push` → `true`, else skip this card's push
@@ -60,7 +60,7 @@ the mutation-testing CI schedule.
 
 ## 3. Archive, handoff, PR
 
-- [ ] **3.1 Archive.** In `openspec/specs/workflow/spec.md`, replace R-FLOW-03 (heading,
+- [x] **3.1 Archive.** In `openspec/specs/workflow/spec.md`, replace R-FLOW-03 (heading,
   requirement text, S-FLOW-03a) with the MODIFIED version from this change's delta, hash-equal;
   `git mv` the folder to `openspec/changes/archive/<date>-rename-decision-review/`.
   Done: `uv run specward check` ends with `0 in active changes (0 accepted)` and reports every spec
@@ -78,10 +78,11 @@ the mutation-testing CI schedule.
 <!-- specward:handoff -->
 status: accepted and merged (#16); implementation run in progress (2026-12-02, branch
   `agent/rename-decision-review`)
-last card: 1.2
+last card: 3.1
 tests: none in this change (`VERIFY: manual`)
 lines: 0 in `src/specward/`
 gates: `just check` green after each card
+skill PR: https://github.com/ditschi/agent-skills/pull/5 (open for the human to merge)
 
 readiness probe (subagent, 2026-12-02), all findings fixed in the plan:
 - Card 3.1 done grep lacked `-r` (checked nothing) → `grep -rni morning openspec/specs/`.

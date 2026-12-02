@@ -76,13 +76,14 @@ one-way. A decision entry in the handoff block has the form
 - **THEN** the executor stops as in S-FLOW-02b and puts the failing output (≤ 40 lines) into the handoff block
 - **VERIFY**: manual
 
-### Requirement: R-FLOW-03 Morning review of logged decisions
-WHEN the human reviews an unattended run, the agent SHALL walk the human through every decision
-entry in the handoff block before the PR is approved.
+### Requirement: R-FLOW-03 Decision review of logged decisions
+WHEN an unattended run is done or has stopped, the agent SHALL walk the human through every
+decision entry in the handoff block before the run's PR is approved.
 
 #### Scenario: [S-FLOW-03a] Each decision is explained, then confirmed or changed
 - **GIVEN** a handoff block with decision entries
-- **WHEN** the human starts the morning review
+- **WHEN** the human starts the decision review
 - **THEN** the agent grills the human on one entry at a time, explaining question, choice and alternatives
-- **AND** appends ` — confirmed` or ` — changed: <what>` to each entry, and every change becomes a fix on the branch before the PR is approved
+- **AND** appends ` — confirmed` or ` — changed: <what>` to each entry
+- **AND** every change becomes a fix on the branch before the PR is approved, or, when the fix needs new accepted spec text, a follow-up recorded in `openspec/ROADMAP.md` that the entry names
 - **VERIFY**: manual
