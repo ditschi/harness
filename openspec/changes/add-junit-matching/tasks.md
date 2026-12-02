@@ -57,7 +57,7 @@ Test naming as in 1a: `test_S_TRACE_<NNx>_<short_name>`, table rows as
   `.github/workflows/ci.yml` step "Specward check" the same (after `just test`). Do not change the
   required `check` job.
   Done: `just check` green; its last line shows every `VERIFY: test` spec scenario as verified.
-- [ ] **2.2 Docs.** DESIGN §6 `--junit` bullets: manual scenarios are counted; listing the
+- [x] **2.2 Docs.** DESIGN §6 `--junit` bullets: manual scenarios are counted; listing the
   manual scenarios a PR adds or changes moves to `--summary` (1c). `docs/cli.md`: `--junit` row
   and status line. `openspec/ROADMAP.md`: 1b done, 1c gains "list manual scenarios added or
   changed vs. base". Budget: `wc -l src/specward/*.py` ≤ ~655 (simplify first if clearly over;
@@ -77,9 +77,9 @@ Test naming as in 1a: `test_S_TRACE_<NNx>_<short_name>`, table rows as
 
 <!-- specward:handoff -->
 status: unattended run in progress (2026-12-02, branch `agent/add-junit-matching`)
-last card: 2.1
+last card: 2.2
 tests: 121 (95 before this change)
-lines: see `wc -l src/specward/*.py`
+lines: 676 in `src/specward/*.py` (~655 planned; proof 117, trace 187, cli 55)
 gates: `just check` green after each card
 
 readiness probe (by hand, planning agent, 2026-12-02):
@@ -150,6 +150,12 @@ decisions (unattended run 2026-12-02, for the morning review):
 - D19 [two-way] The "cannot parse" error from card 1.3 has no scenario row — chose an extra test
   without ID, `test_unparsable_test_file_fails`; alternatives: no test; why: tested behaviour,
   and an ID-less test is allowed.
+- D20 [two-way] Line budget: 676 lines against ~655 planned (+21, about 3 %) — chose to keep the
+  code as is; alternatives: merge `unproven`/`bad_names` into `check_report`, inline `_outcome`;
+  why: not "clearly over", and the merged version would be harder to read for a few lines.
+- D21 [two-way] DESIGN §6 `--summary` paragraph — chose to change "manual scenarios" to "manual
+  scenarios added or changed (by ID; the human ticks them in the PR)"; alternatives: only edit
+  the `--junit` bullet; why: the ticking step moved with the list, so 1c's input stays complete.
 
 open questions: none.
 Next human steps: review the plan PR, `uv run specward accept add-junit-matching` in a checkout of

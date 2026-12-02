@@ -1,8 +1,8 @@
 # specward CLI
 
 Two commands. Design and rules: [design/DESIGN.md](design/DESIGN.md) §6.
-Status: change 1a implements `check` (default and `--base`, without the plan-PR rule) and
-`accept`; `--junit` follows in 1b, `--summary` and the plan-PR rule in 1c.
+Status: changes 1a and 1b implement `check` (default, `--base` without the plan-PR rule, and
+`--junit`) and `accept`; `--summary` and the plan-PR rule follow in 1c.
 
 ## `specward check`
 
@@ -16,7 +16,7 @@ Checks specs, `openspec/trace.lock` and test results.
 |---|---|
 | (none) | Parse all specs and active change deltas; lock entries must match their scenario's hash; scenarios in `openspec/specs/` must be accepted; unaccepted change scenarios warn. Works offline. |
 | `--base REF` | PR mode: everything must be accepted, `> OPEN:` fails, and a PR that changes `trace.lock` may touch only `openspec/changes/**` (plan PR rule). |
-| `--junit FILE` | Every accepted `VERIFY: test` scenario in `openspec/specs/` needs passing test cases named with its ID; unknown IDs fail; ID tests must assert something. Lists `VERIFY: manual` scenarios. |
+| `--junit FILE` | Every accepted `VERIFY: test` scenario in `openspec/specs/` needs passing test cases named with its ID; unknown IDs fail; ID tests must assert something. Counts `VERIFY: manual` scenarios in the summary line. |
 | `--summary FILE` | Append a markdown summary (protected paths touched, existing tests with deleted lines, new tests with/without ID, manual scenarios, lock changes). Warnings only. |
 | `--root DIR` | Repository root (default: current directory). |
 

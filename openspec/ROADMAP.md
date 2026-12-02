@@ -24,20 +24,20 @@ Branch `agent/add-spec-trace-core`. Changes listed in `kiss-review.md` §5: `har
 `specward accept` (no longer "interim"), VERIFY `test|manual`, `art` out of the examples; CLI and
 package renamed `harness` → `specward`. Spec: `openspec/specs/spec-trace/spec.md`.
 
-## 1b `add-junit-matching`
+## 1b `add-junit-matching` — done (implemented and archived 2026-12-02)
 - `specward check --junit FILE` (stdlib `xml.etree`): accepted `VERIFY: test` scenarios in
   `openspec/specs/` need passing test cases with their ID; skipped/xfail/error/missing = no proof;
   unknown or malformed IDs fail. No freshness stamp (CI runs tests in the same job), no
   example-row count.
 - AST check: a test function carrying a scenario ID must contain `assert` or `pytest.raises`
   and must not be `pass`-only.
-- List `VERIFY: manual` scenarios.
+- Count `VERIFY: manual` scenarios in the summary line (listing them moved to 1c `--summary`).
 
 ## 1c `add-pr-rules`
 - `--base REF`: plan PR rule — a PR that changes `trace.lock` touches only `openspec/changes/**`,
   and changed entries belong to the changes in the PR.
 - `--summary FILE`: protected paths touched, existing test files with deleted lines, new tests
-  with/without ID, manual scenarios, lock changes. Warnings only.
+  with/without ID, manual scenarios added or changed vs. base (by ID), lock changes. Warnings only.
 - CI: `specward check --base origin/main --junit build/junit.xml --summary "$GITHUB_STEP_SUMMARY"`.
 
 ## 2 `add-plan-readiness` — done (implemented and archived 2026-12-02)
