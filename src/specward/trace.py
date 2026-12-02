@@ -131,7 +131,7 @@ def check(root: Path, base: str | None = None, junit: Path | None = None) -> Res
         required = sorted(sid for sid, s in in_spec.items() if s.verify == "test")
         manual = sum(s.verify == "manual" for s in in_spec.values())
         found, verified = proof.check_report(junit, required, in_spec.keys() | in_delta.keys())
-        errors += found
+        errors += found + proof.hollow_tests(root)
         accepted += f", {verified} verified, {manual} manual"
     counts = (
         f"{len(in_spec)} spec scenarios ({accepted}), "

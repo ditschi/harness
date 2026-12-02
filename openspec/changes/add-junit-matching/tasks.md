@@ -43,7 +43,7 @@ Test naming as in 1a: `test_S_TRACE_<NNx>_<short_name>`, table rows as
   Red: S-TRACE-11a in `tests/test_proof.py`. Green: known IDs = spec scenarios + ADDED/MODIFIED
   delta scenarios of active changes; name starts with `test_S_` but no well-formed ID → malformed.
   Done: `uv run pytest -k 11a` green.
-- [ ] **1.3 Assertion check (R-TRACE-12).**
+- [x] **1.3 Assertion check (R-TRACE-12).**
   Red: S-TRACE-12a in `tests/test_proof.py`. Green: in `proof.py`, walk `tests/**/*.py` via
   `paths` (no symlinks, inside root), `ast.parse`, every `FunctionDef`/`AsyncFunctionDef` whose
   name carries an ID needs an `ast.Assert` or a call whose function is attribute `raises` on name
@@ -77,8 +77,8 @@ Test naming as in 1a: `test_S_TRACE_<NNx>_<short_name>`, table rows as
 
 <!-- specward:handoff -->
 status: unattended run in progress (2026-12-02, branch `agent/add-junit-matching`)
-last card: 1.2
-tests: 114 (95 before this change)
+last card: 1.3
+tests: 121 (95 before this change)
 lines: see `wc -l src/specward/*.py`
 gates: `just check` green after each card
 
@@ -135,6 +135,21 @@ decisions (unattended run 2026-12-02, for the morning review):
 - D14 [two-way] Where the report logic lives — chose `proof.check_report(junit, required, known)`
   returning (errors, verified); `trace.check` makes one call; alternatives: the steps inline in
   `trace.check`; why: keeps `trace.py` small (as planning D1 intended).
+- D15 [two-way] Hollow-test error text — chose "<file>:<def line>: <name> asserts nothing";
+  alternatives: name only; why: the spec asks for file, line and that phrase; `file:line` is the
+  format the gate already uses for spec errors.
+- D16 [two-way] Edges of the `tests/` walk — chose: no `tests/` → no check; a symlinked `tests/`
+  or test file, or a non-UTF-8 file, → the existing `paths` error; `rglob` does not follow
+  symlinked folders; alternatives: skip symlinks silently; why: same rule as for spec files.
+- D17 [two-way] What counts as an assertion — chose `assert` or `pytest.raises(...)` anywhere in
+  the function, nested functions included; `from pytest import raises` / `raises(...)` does not
+  count; alternatives: also accept a bare `raises`; why: the card names attribute `raises` on name
+  `pytest`; all tests here use `pytest.raises`.
+- D18 [two-way] The AST check runs even when the report is unreadable — alternatives: skip it;
+  why: independent errors, no extra branch.
+- D19 [two-way] The "cannot parse" error from card 1.3 has no scenario row — chose an extra test
+  without ID, `test_unparsable_test_file_fails`; alternatives: no test; why: tested behaviour,
+  and an ID-less test is allowed.
 
 open questions: none.
 Next human steps: review the plan PR, `uv run specward accept add-junit-matching` in a checkout of

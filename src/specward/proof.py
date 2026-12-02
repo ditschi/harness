@@ -1,10 +1,13 @@
-"""Test proof for accepted scenarios: JUnit report reading (security core: stdlib only)."""
+"""Test proof: JUnit report and assertion check (security core: stdlib only)."""
 
 from __future__ import annotations
 
+import ast
 import re
 import xml.etree.ElementTree as ET
 from pathlib import Path
+
+from specward import paths
 
 # A test case carries `S-AREA-NNx` when its name starts with `test_S_AREA_NNx` + `_`, `[` or end.
 CARRY_RE = re.compile(r"test_(S_[A-Z][A-Z0-9]*_\d{2}[a-z])(?=[_\[]|$)")
@@ -71,3 +74,44 @@ def check_report(junit: Path, required: list[str], known: set[str]) -> tuple[lis
         return [str(exc)], 0
     missing = unproven(required, cases)
     return missing + bad_names(known, cases), len(required) - len(missing)
+
+
+def _asserts(func: ast.AST) -> bool:
+    return any(
+        isinstance(node, ast.Assert)
+        or (
+            isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Attribute)
+            and node.func.attr == "raises"
+            and isinstance(node.func.value, ast.Name)
+            and node.func.value.id == "pytest"
+        )
+        for node in ast.walk(func)
+    )
+
+
+def hollow_tests(root: Path) -> list[str]:
+    """Errors for test functions that carry a scenario ID but assert nothing (R-TRACE-12)."""
+    errors: list[str] = []
+    try:
+        base = paths.safe_path(root, "tests")
+    except paths.PathError as exc:
+        return [str(exc)]
+    for path in sorted(base.rglob("*.py")) if base.is_dir() else []:
+        rel = path.relative_to(root).as_posix()
+        try:
+            tree = ast.parse(paths.read_text(root, rel), rel)
+        except paths.PathError as exc:
+            errors.append(str(exc))
+            continue
+        except SyntaxError:
+            errors.append(f"{rel}: cannot parse")
+            continue
+        errors += [
+            f"{rel}:{node.lineno}: {node.name} asserts nothing"
+            for node in ast.walk(tree)
+            if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef)
+            and scenario_id(node.name)
+            and not _asserts(node)
+        ]
+    return errors
