@@ -60,7 +60,11 @@ def test_S_TRACE_09a_refuses_to_run_without_a_human(demo, capsys, isatty, env):
     assert demo.lock_path.read_bytes() == before
 
 
-@pytest.mark.parametrize("answer", ["yes", "y", "", "no"], ids=["yes", "y", "empty", "no"])
+@pytest.mark.parametrize(
+    "answer",
+    ["yes", " yes ", "y", "", "no"],
+    ids=["yes", "yes-padded", "y", "empty", "no"],
+)
 def test_S_TRACE_09b_only_yes_writes_the_lock(demo, capsys, answer):
     before = demo.lock_path.read_bytes()
     prompts = []
@@ -71,7 +75,7 @@ def test_S_TRACE_09b_only_yes_writes_the_lock(demo, capsys, answer):
 
     trace.accept(demo.root, "add-demo", stdin_isatty=True, env={}, input_fn=answer_fn)
     assert len(prompts) == 1
-    if answer != "yes":
+    if answer.strip() != "yes":
         assert demo.lock_path.read_bytes() == before
         return
     delta_hashes = {s.id: s.text_hash for s in spec.parse(DELTA, "x").scenarios}
