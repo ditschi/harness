@@ -31,7 +31,7 @@ jobs:
       - name: Test
         run: just test
       - name: Specward check
-        run: uv run specward check
+        run: uv run specward check --junit build/junit.xml
       - name: Upload JUnit report
         if: always()
         uses: actions/upload-artifact@v7

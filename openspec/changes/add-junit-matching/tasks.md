@@ -53,7 +53,7 @@ Test naming as in 1a: `test_S_TRACE_<NNx>_<short_name>`, table rows as
 
 ## 2. Wire up, docs, archive, PR
 
-- [ ] **2.1 Wiring.** `justfile` `check`: `uv run specward check --junit build/junit.xml`;
+- [x] **2.1 Wiring.** `justfile` `check`: `uv run specward check --junit build/junit.xml`;
   `.github/workflows/ci.yml` step "Specward check" the same (after `just test`). Do not change the
   required `check` job.
   Done: `just check` green; its last line shows every `VERIFY: test` spec scenario as verified.
@@ -77,7 +77,7 @@ Test naming as in 1a: `test_S_TRACE_<NNx>_<short_name>`, table rows as
 
 <!-- specward:handoff -->
 status: unattended run in progress (2026-12-02, branch `agent/add-junit-matching`)
-last card: 1.3
+last card: 2.1
 tests: 121 (95 before this change)
 lines: see `wc -l src/specward/*.py`
 gates: `just check` green after each card

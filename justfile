@@ -20,9 +20,9 @@ test *args:
     mkdir -p build
     uv run pytest --junitxml=build/junit.xml {{args}}
 
-# Full gate: lint + tests + `specward check` on this repo's own specs
+# Full gate: lint + tests + `specward check --junit` on this repo's own specs
 check: lint test
-    uv run specward check
+    uv run specward check --junit build/junit.xml
 
 # Mutation testing of src/specward/ (report only: survivors never fail the run)
 mutation:
