@@ -122,7 +122,8 @@ job that is green only if the test matrix and the gitleaks job are green.
 2. **Implementation PR.** An agent branches `agent/<id>` from `main` and works card by card: each
    card starts with a red test committed separately (`test: …`), then the implementation (`feat: …`).
    The last card archives the change (delta merged into `openspec/specs/`, folder moved to
-   `openspec/changes/archive/`). The agent opens the PR. The implementation PR **must not touch
+   `openspec/changes/archive/`). The agent reviews the whole branch diff for bugs, fixes what it
+   finds, then opens the PR. The implementation PR **must not touch
    `openspec/trace.lock`** — so an agent can never accept spec text, and spec plus code are never
    accepted in one merge.
 3. **Morning.** The human reads the CI summary and the diff, then

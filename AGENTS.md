@@ -24,6 +24,9 @@ Everything in this repo is English: code, comments, commits, docs, specs.
 - Do not edit accepted spec text or `openspec/trace.lock`, and do not weaken existing tests.
   If one of them looks wrong, stop and ask. Only the human runs `specward accept`.
 - Work through `tasks.md` card by card, tick boxes as you go, keep the handoff block current.
+- Before opening a PR, review the whole branch diff (`git diff origin/main...HEAD`) for real bugs
+  with the `code-review` skill (without it: a careful self-review). Fix confirmed findings (red
+  test first) and list anything left open in the PR body.
 
 ## Git
 - Agents commit and push only on `agent/*` branches. Never push `main`, tags, or force-push.
