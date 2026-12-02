@@ -90,12 +90,12 @@ text_hash = "sha256:7b65cb3998326af82473bdfc6d14fcd537d25469aa0b65fb8755289fac88
 change_id = "add-spec-trace-core"
 
 [scenarios."S-TRACE-05b"]
-text_hash = "sha256:401718bc0c1ea7743e5fdca4b397f4881b75dde38c1d21c6cc089cee544e3523"
-change_id = "add-spec-trace-core"
+text_hash = "sha256:e9bd377d42a29fbe53854d459a7f2880a199bc1385cdf31c15c180c8cd5bbb1d"
+change_id = "add-junit-matching"
 
 [scenarios."S-TRACE-05c"]
-text_hash = "sha256:39c76003c87aeaa835e2602954029d03c6de64d1b3c02c239a58ba7a459f9b82"
-change_id = "add-spec-trace-core"
+text_hash = "sha256:6c0f5ba33d0badc998ecd7423661b1747b9fa08ef5115aac3b196b211e36b559"
+change_id = "add-junit-matching"
 
 [scenarios."S-TRACE-07a"]
 text_hash = "sha256:4874c9f3d87f5694a5cee2166dd34ee41613f03d132a87027fd92c04cfa41ebb"
@@ -120,3 +120,27 @@ change_id = "add-spec-trace-core"
 [scenarios."S-TRACE-09c"]
 text_hash = "sha256:bc744fe1dde3de30579df73a7c65c9cab7c4eed8009197aa45e61c4642b92970"
 change_id = "add-spec-trace-core"
+
+[scenarios."S-TRACE-10a"]
+text_hash = "sha256:37db8e5c56acc16240154b21b59eac04a852f35ac1e8d6d6195711922adb758e"
+change_id = "add-junit-matching"
+
+[scenarios."S-TRACE-10b"]
+text_hash = "sha256:9b40928e919ab7627fbc62923ad25e78c28ff4f43d80e5ec3f2bf1eb91f490f2"
+change_id = "add-junit-matching"
+
+[scenarios."S-TRACE-10c"]
+text_hash = "sha256:9410454ececfe2d3a3cfe2d6fbda56e930ec0afd2f422b94221eea3405002638"
+change_id = "add-junit-matching"
+
+[scenarios."S-TRACE-10d"]
+text_hash = "sha256:6b53fb17f077a85f2ea14f9874858fef07a3ea3849b77c4ff036ad6b61477c52"
+change_id = "add-junit-matching"
+
+[scenarios."S-TRACE-11a"]
+text_hash = "sha256:990452058de163d9028f71aa5a35d9c8ca8ed2fe24e533b584191db4fe64e695"
+change_id = "add-junit-matching"
+
+[scenarios."S-TRACE-12a"]
+text_hash = "sha256:a73c83589c64d4e6fae27c99dd58fc467ac67cf0860d650099259139940d6859"
+change_id = "add-junit-matching"
