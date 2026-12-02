@@ -66,7 +66,7 @@ the mutation-testing CI schedule.
   Done: `uv run specward check` ends with `0 in active changes (0 accepted)` and reports every spec
   scenario accepted; `trace.lock` unchanged by this card; `grep -rni morning openspec/specs/`
   prints nothing.
-- [ ] **3.2 HANDOFF.** `docs/design/HANDOFF.md` "Next steps": add a step for this change
+- [x] **3.2 HANDOFF.** `docs/design/HANDOFF.md` "Next steps": add a step for this change
   (renamed, archived, waiting for merge) and keep history lines as they are.
   Done: `just check` green.
 - [ ] **3.3 Review and PR.** Review `git diff origin/main...HEAD` (code-review skill or careful
@@ -78,7 +78,7 @@ the mutation-testing CI schedule.
 <!-- specward:handoff -->
 status: accepted and merged (#16); implementation run in progress (2026-12-02, branch
   `agent/rename-decision-review`)
-last card: 3.1
+last card: 3.2
 tests: none in this change (`VERIFY: manual`)
 lines: 0 in `src/specward/`
 gates: `just check` green after each card
@@ -110,6 +110,9 @@ decisions (implementation run 2026-12-02, all two-way; for the decision review):
   clause; why: keeps the point that nobody watches the run, without a time of day.
 - D5 [two-way] DESIGN §5 step 3 heading — chose "**Review.**"; alternatives: "**Approve.**";
   why: the step is reading CI summary and diff before approving.
+- D6 [two-way] HANDOFF step 6 still said "next: approve and merge #15" although #15 is merged —
+  chose to mark it done while adding step 7; alternatives: add step 7 only; why: the file is the
+  cross-session pointer, a stale step misleads the next session.
 
 answered by the human in the planning grill (2026-12-02):
 - Q1 S-FLOW-03a allows a follow-up in `openspec/ROADMAP.md` when the fix needs new accepted spec
