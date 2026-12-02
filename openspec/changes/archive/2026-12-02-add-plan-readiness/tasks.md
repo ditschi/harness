@@ -62,7 +62,7 @@ which file and section covers each ID). The real test is the pilot (ROADMAP 4).
   a plan PR, in unattended runs and for the morning review (DESIGN §5)", with the same install hint
   as the `kiss` bullet. Budget ≤ 5 lines.
   Done: `just check` green.
-- [ ] **3.2 Archive.** Copy the delta to `openspec/specs/workflow/spec.md` without the
+- [x] **3.2 Archive.** Copy the delta to `openspec/specs/workflow/spec.md` without the
   `## ADDED Requirements` line (hash-equal, lock unchanged); `git mv` the folder to
   `openspec/changes/archive/<date>-add-plan-readiness/`.
   Done: `uv run specward check` ends with `30 spec scenarios (30 accepted), 0 in active changes`.
