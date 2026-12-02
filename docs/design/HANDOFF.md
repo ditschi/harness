@@ -31,13 +31,12 @@ Conversation in German, repo in English. Read first: `AGENTS.md`, `docs/design/D
    accepted by the human, archived to `openspec/specs/spec-trace/spec.md`; 95 tests, 544 lines in
    `src/specward/`. CLI and package renamed `harness` → `specward` (collided with the Harness Inc.
    CLI); repo is `ditschi/specward`. Details: the archived change's `tasks.md` handoff.
-4. **Planning session `add-plan-readiness`** on `agent/plan-readiness` (main merged in).
-   **Status 2026-12-02: planned** (PR #9). Process change, no CLI code: readiness probe,
-   reversibility rules and morning review as capability `workflow` (7 `VERIFY: manual`
-   scenarios), rules in DESIGN §5, skill `plan-readiness` in `ditschi/agent-skills`;
-   `specward plan check` dropped (decisions in the change's `proposal.md` and `tasks.md` handoff).
-   Card 0.1 done (`ditschi-agent` write + `main` ruleset on `ditschi/agent-skills`).
-   Human: accept and merge the plan PR; then the unattended run can start.
+4. **`add-plan-readiness`**: planned in #9 (accepted 2026-12-02), implemented unattended on
+   `agent/add-plan-readiness` (2026-12-02). **Status: implementation PR open, waiting for the
+   morning review.** Process change, no CLI code: capability `workflow` (7 `VERIFY: manual`
+   scenarios, archived to `openspec/specs/workflow/spec.md`), rules in DESIGN §5 "Unattended
+   runs", AGENTS.md pointer, skill PR ditschi/agent-skills#1. Human: merge the skill PR, run the
+   morning review over the decision entries in the archived `tasks.md` handoff, approve and merge.
 5. Then 1b, 1c, mutation job, pilot (`openspec/ROADMAP.md`).
 
 ## Open points (not blocking)
