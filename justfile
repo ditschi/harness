@@ -24,6 +24,13 @@ test *args:
 check: lint test
     uv run specward check
 
+# Mutation testing of src/specward/ (report only: survivors never fail the run)
+mutation:
+    uv run mutmut run | tr '\r' '\n' | tail -n 1
+    uv run mutmut export-cicd-stats >/dev/null
+    python3 -c "import json; s = json.load(open('mutants/mutmut-cicd-stats.json')); print(f\"mutation score: {s['killed']}/{s['total']} killed, {s['survived']} survived, {s['suspicious']} suspicious\")"
+    uv run mutmut results
+
 # Human only (needs an admin token): apply .github/rulesets/*.json and invite the agent account
 ruleset repo="ditschi/specward" agent="ditschi-agent":
     for f in .github/rulesets/*.json; do \

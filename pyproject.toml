@@ -19,6 +19,7 @@ build-backend = "uv_build"
 [dependency-groups]
 dev = [
     "hypothesis>=6",
+    "mutmut>=3.9.0",
     "pre-commit>=4.7.0",
     "pytest>=8",
     "ruff>=0.14",
@@ -32,7 +33,15 @@ addopts = ["-ra", "--strict-markers"]
 line-length = 100
 target-version = "py312"
 # Design documents are kept verbatim; do not format code blocks inside them.
-extend-exclude = ["docs/design"]
+extend-exclude = ["docs/design", "mutants"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+
+[tool.mutmut]
+source_paths = ["src/specward/"]
+# Tests read the repo's own specs; copy what they need into mutmut's sandbox.
+also_copy = ["openspec/", "docs/", "pyproject.toml"]
+# Mutated modules import mutmut's trampoline, which the stdlib-only check rightly rejects.
+pytest_add_cli_args = ["--deselect", "tests/test_dependency_rule.py"]
+pytest_add_cli_args_test_selection = ["tests/"]

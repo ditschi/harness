@@ -43,6 +43,8 @@ clearly likely, not because it might be useful.** Deferred features are listed i
 Record: `tomli-w` (to write `trace.lock`) was not added — its latest release (1.2.0, 2025-01-15)
 fails rule 1, and the lock writer is a few stdlib lines (rule 2). `specward` has no runtime
 dependencies; adding one needs a line here with date, package and reason.
+Record: 2026-12-02, `mutmut` 3.9.0 (released 2026-11-28, BSD-3-Clause) added to the `dev` group
+for the nightly mutation-testing job (§8).
 
 ## 3. Threat model
 
