@@ -13,7 +13,7 @@ Conversation in German, repo in English. Read first: `AGENTS.md`, `docs/design/D
   the specward; push protection + gitleaks; machine account `ditschi-agent` + stricter `main` ruleset.
 - **Not done here** (planning only): no code, no spec delta, no GitHub settings changed.
 - `agent/kiss-review` is for the human to merge to `main` (no PR opened, as instructed).
-- `agent/add-spec-trace-core` and `agent/plan-readiness` are untouched.
+- Later sessions update the steps below; this file is the cross-session pointer.
 - A separate session builds the `kiss` skill in `/home/family/documents/DIY/sbx/agent-skills`
   (local repo, no GitHub remote yet).
 
@@ -27,17 +27,14 @@ Conversation in German, repo in English. Read first: `AGENTS.md`, `docs/design/D
    (`GH_CONFIG_DIR`). Note for the human: run admin commands (`just ruleset`) in a normal
    terminal, never via `!` in Claude, and with `env -u GH_TOKEN -u GITHUB_TOKEN` (a dotfiles
    `GITHUB_TOKEN` fine-grained PAT overrides the keyring login).
-3. **Execution session — rework 1a** on `agent/add-spec-trace-core` per `kiss-review.md` §5.
-   The human first confirms the spec delta changes listed there (accepted-spec rule). Rebase onto
-   `main` after step 1. Then the human accepts and merges.
-   **Status 2026-12-02: rework done** on `agent/add-spec-trace-core` (main merged in, spec delta
-   confirmed by the human, 95 tests green, 544 lines in `src/specward/`; details in the change's
-   `tasks.md` handoff). CLI and package renamed `harness` → `specward` (`harness` collided with the
-   Harness Inc. CLI); the GitHub repo is now `ditschi/specward`. Accepted by the human and archived
-   (`openspec/changes/archive/2026-12-02-add-spec-trace-core/`); human: approve and merge the PR.
-4. **Planning session — `add-plan-readiness`**: start from
-   `openspec/changes/add-plan-readiness/HANDOFF.md` on `agent/plan-readiness`, apply
-   `kiss-review.md` §6 and the `kiss` skill (if ready).
+3. ✅ **1a `add-spec-trace-core` merged (#7, 2026-12-02)** — reworked per `kiss-review.md` §5,
+   accepted by the human, archived to `openspec/specs/spec-trace/spec.md`; 95 tests, 544 lines in
+   `src/specward/`. CLI and package renamed `harness` → `specward` (collided with the Harness Inc.
+   CLI); repo is `ditschi/specward`. Details: the archived change's `tasks.md` handoff.
+4. **Next — planning session `add-plan-readiness`**: start from
+   `openspec/changes/add-plan-readiness/HANDOFF.md` on `agent/plan-readiness`. First merge `main`
+   into that branch (57 commits behind, incl. the `specward` rename; merge, no force push), then
+   apply `kiss-review.md` §6 and the `kiss` skill.
 5. Then 1b, 1c, mutation job, pilot (`openspec/ROADMAP.md`).
 
 ## Open points (not blocking)
