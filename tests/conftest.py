@@ -11,6 +11,14 @@ import pytest
 from specward import spec
 from specward.cli import main
 
+# Child element of a JUnit `testcase` per outcome, as pytest writes them.
+JUNIT_CHILD = {
+    "passed": "",
+    "failed": '<failure message="assert False">trace</failure>',
+    "skipped": '<skipped type="pytest.skip" message="skipped" />',
+    "error": '<error message="fixture failed">trace</error>',
+}
+
 
 @dataclass
 class Repo:
@@ -51,6 +59,25 @@ class Repo:
         subprocess.run([*git, "add", "-A"], cwd=self.root, check=True)
         commit = ["commit", "-q", "--no-verify", "--no-gpg-sign", "--allow-empty", "-m", "init"]
         subprocess.run([*git, *commit], cwd=self.root, check=True)
+
+    def write_junit(self, cases: list[tuple[str, str]] | str) -> Path:
+        """Write `build/junit.xml` from (name, outcome) pairs in pytest's layout, or raw text."""
+        if isinstance(cases, str):
+            text = cases
+        else:
+            body = "".join(
+                f'<testcase classname="tests.test_demo" name="{name}" time="0.001">'
+                f"{JUNIT_CHILD[outcome]}</testcase>"
+                for name, outcome in cases
+            )
+            text = (
+                '<?xml version="1.0" encoding="utf-8"?><testsuites>'
+                f'<testsuite name="pytest" tests="{len(cases)}">{body}</testsuite></testsuites>'
+            )
+        return self._write(self.root / "build" / "junit.xml", text)
+
+    def write_test_file(self, rel: str, text: str) -> Path:
+        return self._write(self.root / rel, text)
 
     @property
     def lock_path(self) -> Path:

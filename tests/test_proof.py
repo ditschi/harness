@@ -1,0 +1,148 @@
+"""`specward check --junit`: S-TRACE-10a…12a."""
+
+import pytest
+from test_check import DELTA_ADDED, SPEC, accepted
+
+OPENS = "test_S_DEMO_01a_opens"
+
+
+@pytest.fixture(autouse=True)
+def in_repo(repo, monkeypatch):
+    """`--junit` paths are relative to the current directory, like any CLI file argument."""
+    monkeypatch.chdir(repo.root)
+
+
+@pytest.fixture
+def demo(repo):
+    repo.write_spec("demo", SPEC)
+    repo.write_lock(accepted(SPEC))
+    return repo
+
+
+@pytest.mark.parametrize(
+    ("cases", "error"),
+    [
+        ([(OPENS, "passed")], None),
+        ([(f"{OPENS}[low]", "passed"), (f"{OPENS}[high]", "passed")], None),
+        ([(f"{OPENS}[low]", "passed"), (f"{OPENS}[high]", "failed")], "failed"),
+        ([(OPENS, "skipped")], "skipped"),
+        ([(OPENS, "error")], "error"),
+        ([], "no test"),
+    ],
+    ids=["passed", "all-params-passed", "one-param-failed", "skipped", "error", "no-test"],
+)
+def test_S_TRACE_10a_test_case_outcomes_decide_the_proof(demo, cases, error):
+    demo.write_junit(cases)
+    code, out = demo.run("check", "--junit", "build/junit.xml")
+    if error is None:
+        assert code == 0, out
+        assert "S-DEMO-01a" not in out
+    else:
+        assert code == 1, out
+        assert f"S-DEMO-01a: not proven ({error})" in out
+
+
+def test_S_TRACE_10b_manual_and_delta_scenarios_need_no_test_case(demo):
+    demo.write_delta("add-demo", "demo", DELTA_ADDED)
+    demo.write_junit([(OPENS, "passed")])
+    code, out = demo.run("check", "--junit", "build/junit.xml")
+    assert code == 0, out
+    assert "S-DEMO-01b" not in out
+    assert "S-DEMO-02a" not in out
+
+
+THREE = SPEC.replace(
+    "#### Scenario: [S-DEMO-01b]",
+    "#### Scenario: [S-DEMO-01c] Valve closes above band\n"
+    "- **GIVEN** valve open\n- **WHEN** temperature rises to 21.4\n"
+    "- **THEN** the valve closes\n- **VERIFY**: test\n\n#### Scenario: [S-DEMO-01b]",
+)
+
+
+@pytest.mark.parametrize("flags", [(), ("--base", "main")], ids=["default", "base"])
+def test_S_TRACE_10c_summary_counts_verified_and_manual_scenarios(repo, flags):
+    repo.write_spec("demo", THREE)
+    repo.write_lock(accepted(THREE))
+    repo.write_junit([(OPENS, "passed"), ("test_S_DEMO_01c_closes", "passed")])
+    repo.git_commit()
+    code, out = repo.run("check", "--junit", "build/junit.xml", *flags)
+    assert code == 0, out
+    assert out.count("\n") == 1, out
+    assert "3 spec scenarios (3 accepted, 2 verified, 1 manual)" in out
+    assert "verification not checked" not in out
+
+
+@pytest.mark.parametrize(
+    ("report", "code", "lines"),
+    [
+        (None, 2, 1),
+        ("<testsuites><testsuite>", 1, 2),
+        ("<html><body/></html>", 1, 2),
+    ],
+    ids=["missing", "not-xml", "wrong-root"],
+)
+def test_S_TRACE_10d_unreadable_report(demo, report, code, lines):
+    if report is not None:
+        demo.write_junit(report)
+    got, out = demo.run("check", "--junit", "build/junit.xml")
+    assert got == code, out
+    assert len(out.splitlines()) == lines, out
+    if code == 1:
+        assert "build/junit.xml: not a JUnit report" in out
+
+
+@pytest.mark.parametrize(
+    ("name", "error"),
+    [
+        (OPENS, None),
+        ("test_S_DEMO_02a_closes[slow]", None),
+        ("test_S_DEMO_09z_opens", "test_S_DEMO_09z_opens: unknown scenario S-DEMO-09z"),
+        ("test_S_DEMO_1a_opens", "test_S_DEMO_1a_opens: malformed scenario ID"),
+        ("test_S_DEMO_01ab_opens", "test_S_DEMO_01ab_opens: malformed scenario ID"),
+        ("test_version_flag", None),
+    ],
+    ids=["spec", "delta", "unknown", "malformed-number", "malformed-letter", "no-id"],
+)
+def test_S_TRACE_11a_test_case_names_are_checked_against_known_ids(demo, name, error):
+    demo.write_delta("add-demo", "demo", DELTA_ADDED)
+    demo.write_junit([(name, "passed"), (OPENS, "passed")])
+    code, out = demo.run("check", "--junit", "build/junit.xml")
+    if error is None:
+        assert code == 0, out
+    else:
+        assert code == 1, out
+        assert error in out
+
+
+HOLLOW = "tests/test_demo.py:4: test_S_DEMO_01a_opens asserts nothing"
+
+
+@pytest.mark.parametrize(
+    ("body", "error"),
+    [
+        ("assert valve.open", None),
+        ('with pytest.raises(ValueError):\n        parse("x")', None),
+        ("for v in valves:\n        assert v.open", None),
+        ("pass", HOLLOW),
+        ('"""Opens the valve."""', HOLLOW),
+        ("check_valve(valve)", HOLLOW),
+    ],
+    ids=["assert", "pytest-raises", "assert-in-loop", "pass", "docstring", "helper"],
+)
+def test_S_TRACE_12a_hollow_id_tests_fail(demo, body, error):
+    demo.write_test_file("tests/test_demo.py", f"import pytest\n\n\ndef {OPENS}():\n    {body}\n")
+    demo.write_junit([(OPENS, "passed")])
+    code, out = demo.run("check", "--junit", "build/junit.xml")
+    if error is None:
+        assert code == 0, out
+    else:
+        assert code == 1, out
+        assert error in out
+
+
+def test_unparsable_test_file_fails(demo):
+    demo.write_test_file("tests/test_demo.py", "def test_x(:\n")
+    demo.write_junit([(OPENS, "passed")])
+    code, out = demo.run("check", "--junit", "build/junit.xml")
+    assert code == 1, out
+    assert "tests/test_demo.py: cannot parse" in out

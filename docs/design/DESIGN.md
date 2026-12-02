@@ -36,9 +36,9 @@ clearly likely, not because it might be useful.** Deferred features are listed i
    the stdlib.
 3. Everything is pinned through `uv.lock` (committed); CI runs `uv sync --locked`. Dev-only tools
    live in the `dev` dependency group.
-4. **Security core** — the modules `paths`, `lock`, `spec` and `trace` (parsing, lock hashing,
-   path checks, `check`/`accept`) — uses only the stdlib plus `git`, so a bug or compromise in a
-   dependency cannot fake an acceptance or a green gate. `tests/test_dependency_rule.py` enforces it.
+4. **Security core** — the modules `paths`, `lock`, `spec`, `trace` and `proof` (parsing, lock
+   hashing, path checks, test proof, `check`/`accept`) — uses only the stdlib plus `git`, so a bug
+   or compromise in a dependency cannot fake an acceptance or a green gate. `tests/test_dependency_rule.py` enforces it.
 
 Record: `tomli-w` (to write `trace.lock`) was not added — its latest release (1.2.0, 2025-01-15)
 fails rule 1, and the lock writer is a few stdlib lines (rule 2). `specward` has no runtime
@@ -185,12 +185,13 @@ scenario between files (archive) does not change its entry.
 - a test case with an unknown or malformed scenario ID fails;
 - every test function carrying a scenario ID contains an `assert` or `pytest.raises` and is not
   `pass`-only (AST check — the cheap guard against hollow tests);
-- `VERIFY: manual` scenarios are listed by ID; the human ticks them in the PR.
+- `VERIFY: manual` scenarios are counted in the summary line (`N verified, M manual`); listing
+  the ones a PR adds or changes is the job of `--summary`.
 
 **Summary** (`--summary FILE`, CI passes `$GITHUB_STEP_SUMMARY`; warnings only): protected paths
 touched (`openspec/specs/**`, `openspec/trace.lock`, `.github/**`, `justfile`, `pyproject.toml`,
 `.pre-commit-config.yaml`, `AGENTS.md`, `.claude/**`), existing test files with deleted lines, new tests with/without an ID,
-manual scenarios, lock entries added/changed.
+manual scenarios added or changed (by ID; the human ticks them in the PR), lock entries added/changed.
 
 Output: green = 1 line, red ≤ 40 lines. Exit codes 0 ok, 1 gate failed, 2 usage error.
 

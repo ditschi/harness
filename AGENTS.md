@@ -48,8 +48,8 @@ Everything in this repo is English: code, comments, commits, docs, specs.
 ## Dependencies (`docs/design/DESIGN.md` §2)
 - Established, maintained libraries (release ≤ 12 months old, MIT-compatible license) are fine
   when they save real code. Small things are written with the stdlib. Pin via `uv.lock`.
-- Exception: the security core (`paths`, `lock`, `spec`, `trace`: parsing, lock hashing, path
-  checks, `check`/`accept`) uses only the stdlib plus `git`; `tests/test_dependency_rule.py` enforces it.
+- Exception: the security core (`paths`, `lock`, `spec`, `trace`, `proof`: parsing, lock hashing,
+  path checks, test proof, `check`/`accept`) uses only the stdlib plus `git`; `tests/test_dependency_rule.py` enforces it.
 
 ## Code
 - Python ≥ 3.12, `src/specward/`, `argparse`, type hints, no global state.

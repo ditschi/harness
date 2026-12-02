@@ -1,0 +1,117 @@
+"""Test proof: JUnit report and assertion check (security core: stdlib only)."""
+
+from __future__ import annotations
+
+import ast
+import re
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+from specward import paths
+
+# A test case carries `S-AREA-NNx` when its name starts with `test_S_AREA_NNx` + `_`, `[` or end.
+CARRY_RE = re.compile(r"test_(S_[A-Z][A-Z0-9]*_\d{2}[a-z])(?=[_\[]|$)")
+OUTCOMES = (("failure", "failed"), ("error", "error"), ("skipped", "skipped"))
+
+
+class ReportError(Exception):
+    """The `--junit` file is not a JUnit report."""
+
+
+def scenario_id(name: str) -> str | None:
+    m = CARRY_RE.match(name)
+    return m[1].replace("_", "-") if m else None
+
+
+def _outcome(case: ET.Element) -> str:
+    return next((label for tag, label in OUTCOMES if case.find(tag) is not None), "passed")
+
+
+def read_junit(path: Path) -> list[tuple[str, str]]:
+    """(test case name, outcome) for every test case in the report."""
+    try:
+        root = ET.parse(path).getroot()
+    except (ET.ParseError, OSError) as exc:
+        raise ReportError(f"{path.as_posix()}: not a JUnit report") from exc
+    if root.tag not in ("testsuites", "testsuite"):
+        raise ReportError(f"{path.as_posix()}: not a JUnit report")
+    return [(case.get("name", ""), _outcome(case)) for case in root.iter("testcase")]
+
+
+def unproven(required: list[str], cases: list[tuple[str, str]]) -> list[str]:
+    """Errors for required scenario IDs without a test case, or with one that did not pass."""
+    outcomes: dict[str, set[str]] = {}
+    for name, outcome in cases:
+        if sid := scenario_id(name):
+            outcomes.setdefault(sid, set()).add(outcome)
+    errors = []
+    for sid in required:
+        seen = outcomes.get(sid)
+        if not seen:
+            errors.append(f"{sid}: not proven (no test)")
+        elif bad := next((label for _, label in OUTCOMES if label in seen), None):
+            errors.append(f"{sid}: not proven ({bad})")
+    return errors
+
+
+def bad_names(known: set[str], cases: list[tuple[str, str]]) -> list[str]:
+    """Errors for test cases with a malformed scenario ID or one that no scenario has."""
+    errors = []
+    for name in sorted({name for name, _ in cases}):
+        sid = scenario_id(name)
+        if sid is None and name.startswith("test_S_"):
+            errors.append(f"{name}: malformed scenario ID")
+        elif sid is not None and sid not in known:
+            errors.append(f"{name}: unknown scenario {sid}")
+    return errors
+
+
+def check_report(junit: Path, required: list[str], known: set[str]) -> tuple[list[str], int]:
+    """Errors and the number of verified scenarios (R-TRACE-10, 11)."""
+    try:
+        cases = read_junit(junit)
+    except ReportError as exc:
+        return [str(exc)], 0
+    missing = unproven(required, cases)
+    return missing + bad_names(known, cases), len(required) - len(missing)
+
+
+def _asserts(func: ast.AST) -> bool:
+    return any(
+        isinstance(node, ast.Assert)
+        or (
+            isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Attribute)
+            and node.func.attr == "raises"
+            and isinstance(node.func.value, ast.Name)
+            and node.func.value.id == "pytest"
+        )
+        for node in ast.walk(func)
+    )
+
+
+def hollow_tests(root: Path) -> list[str]:
+    """Errors for test functions that carry a scenario ID but assert nothing (R-TRACE-12)."""
+    errors: list[str] = []
+    try:
+        base = paths.safe_path(root, "tests")
+    except paths.PathError as exc:
+        return [str(exc)]
+    for path in sorted(base.rglob("*.py")) if base.is_dir() else []:
+        rel = path.relative_to(root).as_posix()
+        try:
+            tree = ast.parse(paths.read_text(root, rel), rel)
+        except paths.PathError as exc:
+            errors.append(str(exc))
+            continue
+        except SyntaxError:
+            errors.append(f"{rel}: cannot parse")
+            continue
+        errors += [
+            f"{rel}:{node.lineno}: {node.name} asserts nothing"
+            for node in ast.walk(tree)
+            if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef)
+            and scenario_id(node.name)
+            and not _asserts(node)
+        ]
+    return errors

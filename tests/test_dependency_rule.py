@@ -8,7 +8,7 @@ import pytest
 
 import specward
 
-CORE = ["paths.py", "lock.py", "spec.py", "trace.py"]
+CORE = ["paths.py", "lock.py", "spec.py", "trace.py", "proof.py"]
 
 
 def imported_modules(path: Path) -> set[str]:
