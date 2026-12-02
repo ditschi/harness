@@ -18,11 +18,11 @@ Before this, agents ran with the human's `gh` token and SSH key, and the `main` 
 - AGENTS.md: "agents never merge or push `main`, never approve"; push via the agent account.
 - Rename the CI job to `check` (it is the required status check).
 
-## 1a `add-spec-trace-core` — reworked (2026-12-02), waiting for acceptance
+## 1a `add-spec-trace-core` — done (accepted and archived 2026-12-02)
 Branch `agent/add-spec-trace-core`. Changes listed in `kiss-review.md` §5: `harness trace check`
 → `specward check` (modes `--main`/`--strict` → `--base REF`), `harness trace accept` →
 `specward accept` (no longer "interim"), VERIFY `test|manual`, `art` out of the examples; CLI and
-package renamed `harness` → `specward`. Then accept and merge.
+package renamed `harness` → `specward`. Spec: `openspec/specs/spec-trace/spec.md`.
 
 ## 1b `add-junit-matching`
 - `specward check --junit FILE` (stdlib `xml.etree`): accepted `VERIFY: test` scenarios in

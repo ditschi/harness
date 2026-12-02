@@ -10,8 +10,8 @@ gate `specward check` is only green when every accepted scenario is unchanged si
 a passing test in *this* run. Merging to `main` stays a human action.
 
 **Status:** early bootstrap (v0.1.0). The first feature, the static `specward check` and
-`specward accept`, is in
-[`openspec/changes/add-spec-trace-core`](openspec/changes/add-spec-trace-core/proposal.md);
+`specward accept`, is specified in
+[`openspec/specs/spec-trace/spec.md`](openspec/specs/spec-trace/spec.md);
 see [`openspec/ROADMAP.md`](openspec/ROADMAP.md) for what follows.
 
 ## Design

@@ -33,7 +33,8 @@ Conversation in German, repo in English. Read first: `AGENTS.md`, `docs/design/D
    **Status 2026-12-02: rework done** on `agent/add-spec-trace-core` (main merged in, spec delta
    confirmed by the human, 93 tests green, 539 lines in `src/specward/`; details in the change's
    `tasks.md` handoff). CLI and package renamed `harness` → `specward` (`harness` collided with the
-   Harness Inc. CLI); the GitHub repo is now `ditschi/specward`. Human: `uv run specward accept add-spec-trace-core`, commit `openspec/trace.lock`, merge.
+   Harness Inc. CLI); the GitHub repo is now `ditschi/specward`. Accepted by the human and archived
+   (`openspec/changes/archive/2026-12-02-add-spec-trace-core/`); human: approve and merge the PR.
 4. **Planning session — `add-plan-readiness`**: start from
    `openspec/changes/add-plan-readiness/HANDOFF.md` on `agent/plan-readiness`, apply
    `kiss-review.md` §6 and the `kiss` skill (if ready).
@@ -46,4 +47,4 @@ Conversation in German, repo in English. Read first: `AGENTS.md`, `docs/design/D
   without approval (and skips `check`); tag "restrict creations" blocks write collaborators, also
   for releases. Residual risk: the agent account can approve human-authored PRs (DESIGN §4).
 - Whether `specward check --base` should also run on pushes to `main` (probably: default mode only).
-- 1a module rename `trace.py` → `check.py`: decided against (see the change's `tasks.md` handoff).
+- 1a module rename `trace.py` → `check.py`: decided against (see the archived change's `tasks.md` handoff).

@@ -124,17 +124,26 @@ Test naming: one test function (or parametrized test) per scenario, named
   Harness Inc. CLI). The human renamed the GitHub repo to `ditschi/specward`. Not renamed:
   `docs/design/archive/`, the record `docs/design/kiss-review.md`.
 
+## 5. Acceptance and archive
+
+- [x] **5.1 Acceptance** (human, 2026-12-02): `specward accept add-spec-trace-core`, 23 scenarios
+  in `openspec/trace.lock`.
+- [x] **5.2 Archive.** Delta copied to `openspec/specs/spec-trace/spec.md` without the
+  `## ADDED Requirements` line (hash-equal, lock unchanged); folder moved to
+  `openspec/changes/archive/2026-12-02-add-spec-trace-core/`.
+  Done: `specward check` ends with `23 spec scenarios (23 accepted)`.
+
 ## Handoff
 
 <!-- specward:handoff -->
-status: done (KISS rework), waiting for the human: `specward accept add-spec-trace-core`, merge
-last card: 4.6
+status: done, accepted and archived; waiting for the human to approve and merge the PR
+last card: 5.2
 tests: 93/93 passed (test_spec 31, test_lock 9, test_check 35, test_accept 11,
   test_dependency_rule 4, test_cli 3)
 lines: 539 in `src/specward/` (soft budget ~1,000, DESIGN §8): paths 80, spec 141, lock 81,
   trace 178, cli 49, `__init__`/`__main__` 10
-gates: `just check` green, ends with `check: ok — 0 spec scenarios (0 accepted), 23 in active
-  changes (0 accepted)` before acceptance; `specward check --base origin/main` fails with exactly the 23 "draft in active change
+gates: `just check` green, ends with `check: ok — 23 spec scenarios (23 accepted), 0 in active
+  changes (0 accepted)` after the archive; `specward check --base origin/main` fails with exactly the 23 "draft in active change
   add-spec-trace-core" errors (proves the delta parses cleanly)
 
 decisions in the rework (reversible, logged here):
