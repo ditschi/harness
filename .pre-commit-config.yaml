@@ -1,7 +1,18 @@
 # Install once per clone: `uv run pre-commit install` (hooks are shared by all worktrees).
+# The code health gate runs on push only, so red test-first commits are not blocked.
+default_install_hook_types: [pre-commit, pre-push]
 # CI runs the same gitleaks version over the full history (.github/workflows/ci.yml).
 repos:
   - repo: https://github.com/gitleaks/gitleaks
     rev: v8.30.1
     hooks:
       - id: gitleaks
+  - repo: local
+    hooks:
+      - id: health-gate
+        name: Code health gate (tools/health_gate.py)
+        entry: uv run python tools/health_gate.py
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
