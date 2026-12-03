@@ -110,7 +110,7 @@ with the reason.
     text, not hashed).
   Done: `grep -c "Test_S_" AGENTS.md docs/cli.md docs/design/DESIGN.md` is ≥ 1 for each file;
   `just check` green.
-- [ ] **2.2 Archive.** In `openspec/specs/spec-trace/spec.md` replace R-TRACE-10, -11, -12 (text
+- [x] **2.2 Archive.** In `openspec/specs/spec-trace/spec.md` replace R-TRACE-10, -11, -12 (text
   and scenarios) with the MODIFIED versions incl. 10e, 11b, 12b–12d, append R-TRACE-16, all
   hash-equal to the delta; update the "carries" term in the header to the delta's definition;
   `git mv` the folder to `openspec/changes/archive/<date>-generalize-test-proof/`.
@@ -124,10 +124,10 @@ with the reason.
 
 <!-- specward:handoff -->
 status: in progress (2026-12-03), unattended executor run
-last card: 2.1
+last card: 2.2
 tests: `just test -k S_TRACE_1` green
 lines: 1006 in `src/specward/` at start, 1158 after card 1.5 (+152, see D7, D14)
-gates: `just check` green
+gates: `just check` green; `uv run specward check`: 47 spec scenarios (47 accepted), 0 in active changes
 
 decisions (planning session, reversible):
 - D1 [two-way] One change, MODIFIED R-TRACE-10/11/12 plus ADDED R-TRACE-16 — alternatives: one
