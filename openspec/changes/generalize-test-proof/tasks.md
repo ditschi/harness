@@ -96,7 +96,7 @@ with the reason.
 
 ## 2. Docs, archive, PR
 
-- [ ] **2.1 Docs.**
+- [x] **2.1 Docs.**
   - DESIGN §6/§7: test proof is language-generic (naming rule incl. `Test_S_` for Go, brace rule
     and its limits from `proposal.md` plus "an ID token with no later `{` fails the file",
     `--junit` directory; `*.xml` is case-sensitive and every XML file under the directory must be
@@ -124,7 +124,7 @@ with the reason.
 
 <!-- specward:handoff -->
 status: in progress (2026-12-03), unattended executor run
-last card: 1.5
+last card: 2.1
 tests: `just test -k S_TRACE_1` green
 lines: 1006 in `src/specward/` at start, 1158 after card 1.5 (+152, see D7, D14)
 gates: `just check` green

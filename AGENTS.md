@@ -21,7 +21,9 @@ Everything in this repo is English: code, comments, commits, docs, specs.
   (`proposal.md`, delta spec, `tasks.md`). Fixes/refactors/chores are "mini": no change folder.
 - Every scenario has a stable ID `[S-AREA-NNx]` and exactly one `- **VERIFY**:` line.
   IDs are never reused. Requirement IDs look like `R-AREA-NN`.
-- Tests carry the scenario ID in their name: `test_S_TRACE_01a_<what>()`.
+- Tests carry the scenario ID in their name: `test_S_TRACE_01a_<what>()`. The token
+  `test_S_AREA_NNx` (`Test_S_AREA_NNx` for Go) may stand anywhere in the test case name, with word
+  boundaries (`tests::test_S_…`, `test_S_DEMO_01a opens`).
 - Work card by card: each card starts with a failing test, committed separately (`test: ...`),
   then the implementation.
 - Do not edit accepted spec text or `openspec/trace.lock`, and do not weaken existing tests.
