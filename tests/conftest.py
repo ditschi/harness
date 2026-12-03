@@ -60,6 +60,14 @@ class Repo:
         commit = ["commit", "-q", "--no-verify", "--no-gpg-sign", "--allow-empty", "-m", "init"]
         subprocess.run([*git, *commit], cwd=self.root, check=True)
 
+    def git_branch_commit(self, branch: str) -> None:
+        """Commit the current tree (deletions included) on a new branch off the current one."""
+        git = ["git", "-c", "user.name=t", "-c", "user.email=t@example.invalid"]
+        subprocess.run([*git, "checkout", "-q", "-b", branch], cwd=self.root, check=True)
+        subprocess.run([*git, "add", "-A"], cwd=self.root, check=True)
+        commit = ["commit", "-q", "--no-verify", "--no-gpg-sign", "--allow-empty", "-m", branch]
+        subprocess.run([*git, *commit], cwd=self.root, check=True)
+
     def write_junit(self, cases: list[tuple[str, str]] | str) -> Path:
         """Write `build/junit.xml` from (name, outcome) pairs in pytest's layout, or raw text."""
         if isinstance(cases, str):
