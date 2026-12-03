@@ -202,12 +202,11 @@ change folder `openspec/changes/generalize-test-proof/` (decisions and grill ans
 - Runs before 5b: both touch `proof.py` and `trace.py`, and 5b should refactor the generalized
   code, not the old one. Pilot #4 continues in parallel on `v0.2.0`.
 
-## 7 Rust pilot — after `v0.3.0`
-Session input: `../piiscan/HANDOFF.md`. Phase 0: the human evaluates the existing tool `cloakrs`
-(static review: IBAN and Steuer-ID checksums yes, pre-commit hook yes, no inline suppression, no
-German phone/plate/RVNR detectors). If it fits, it is used and another Rust pilot is chosen;
-otherwise `piiscan` (German PII pre-commit scanner, public, MIT) is built like pilot #4, with
-change 1 `add-checksum-detectors`. Findings to `docs/pilot/piiscan.md`.
+## 7 Rust pilot — after `v0.3.0`, project still open
+A second pilot in Rust to test specward outside Python (nextest, inline tests in `src/`, cargo
+lints); built like pilot #4 from its own `HANDOFF.md`. `piiscan` (German PII pre-commit scanner)
+was dropped 2026-12-03 because `cloakrs` covers the core (see "Later"); lockdiff and a gitcache
+port were dropped earlier (existing tools). The project is chosen in a planning grill.
 
 ## Language packs — minis, after each pilot scaffold
 `packs/<lang>/` and `packs/common/` here: AGENTS snippet (test naming, brace-rule conventions),
@@ -218,6 +217,16 @@ pack updates went wrong twice (DESIGN §9).
 ## Later
 - GuardedSleep (Rust workspace, Android Kotlin, web TS) adopts specward; needs its own migration
   plan (it already has `openspec/`).
+- `cloakrs` (Rust, MIT, `cloakrs-cli` 0.4.0) as a PII pre-commit hook in the agent repos, after
+  the human's check. Static review 2026-12-03: IBAN (country length + mod-97) and Steuer-ID
+  (MOD 11,10 + digit rule, only with `--locale de`) drop invalid values; hook `cloakrs-scan`
+  (`language: system`, exit 0/1/2) prints counts per file, `scan` prints raw values; no inline
+  suppression (only `allow_list` in `.cloakrs.toml`); no German phone, plate or RVNR detectors;
+  one main author. Check: `cargo install cloakrs-cli --version 0.4.0 --locked`, then
+  `cloakrs scan t.txt --locale de` on synthetic values — expected hits: `DE89 3704 0044 0532 0130
+  00` and `DE89370400440532013000` (ISO example), `65929970489` (published example); expected
+  misses: `DE88 3704 0044 0532 0130 00`, `65929970480` (bad check digit), `12345678903` (valid
+  check digit, fails the digit rule). Pin the version in `.pre-commit-config.yaml`.
 - `lockvet` + `actions/dependency-review-action` (allow-licenses) in specward CI and the pilots
   once an agent PR adds a dependency; pin by SHA.
 
