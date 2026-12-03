@@ -71,6 +71,11 @@ def test_suppression_in_string_literal_is_green(root):
     assert evaluate(_scan(), [], root) == []
 
 
+def test_untokenizable_python_is_scanned_line_by_line(root):
+    (root / "src/a.py").write_text(f'x = """open\ny = 2  {SUPPRESS}\n', encoding="utf-8")
+    assert evaluate(_scan(), [], root) == ["src/a.py:2: suppression comment"]
+
+
 def test_suppression_comment_in_other_language_is_red(root):
     (root / "src/b.sh").write_text(f"echo hi {SUPPRESS}\n", encoding="utf-8")
     assert evaluate(_scan(_file("src/b.sh")), [], root) == ["src/b.sh:1: suppression comment"]
