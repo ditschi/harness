@@ -19,13 +19,13 @@ with the reason.
 
 ## 0. Setup
 
-- [ ] **0.1 Branch.** `agent/add-pr-rules` from `origin/main` (after this plan PR is merged and
+- [x] **0.1 Branch.** `agent/add-pr-rules` from `origin/main` (after this plan PR is merged and
   the lock commit is on `main`). Done: `just check` green and it reports the 7 scenarios of this
   change as accepted.
 
 ## 1. Code (red test first, each)
 
-- [ ] **1.1 S-TRACE-12b.** Rename `tests/test_proof.py::test_unparsable_test_file_fails` to
+- [x] **1.1 S-TRACE-12b.** Rename `tests/test_proof.py::test_unparsable_test_file_fails` to
   `test_S_TRACE_12b_unparsable_test_file_fails`; make it assert the exact message
   "tests/test_demo.py: cannot parse" (strengthening is allowed, weakening is not). No code change
   expected; this card has no red commit (the behaviour exists, D19 of 1b).

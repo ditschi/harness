@@ -140,7 +140,7 @@ def test_S_TRACE_12a_hollow_id_tests_fail(demo, body, error):
         assert error in out
 
 
-def test_unparsable_test_file_fails(demo):
+def test_S_TRACE_12b_unparsable_test_file_fails(demo):
     demo.write_test_file("tests/test_demo.py", "def test_x(:\n")
     demo.write_junit([(OPENS, "passed")])
     code, out = demo.run("check", "--junit", "build/junit.xml")
