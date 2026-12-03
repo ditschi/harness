@@ -38,12 +38,17 @@ def read_junit(path: Path) -> list[tuple[str, str]]:
     return [(case.get("name", ""), _outcome(case)) for case in root.iter("testcase")]
 
 
-def unproven(required: list[str], cases: list[tuple[str, str]]) -> list[str]:
-    """Errors for required scenario IDs without a test case, or with one that did not pass."""
+def _outcomes_by_id(cases: list[tuple[str, str]]) -> dict[str, set[str]]:
     outcomes: dict[str, set[str]] = {}
     for name, outcome in cases:
         if sid := scenario_id(name):
             outcomes.setdefault(sid, set()).add(outcome)
+    return outcomes
+
+
+def unproven(required: list[str], cases: list[tuple[str, str]]) -> list[str]:
+    """Errors for required scenario IDs without a test case, or with one that did not pass."""
+    outcomes = _outcomes_by_id(cases)
     errors = []
     for sid in required:
         seen = outcomes.get(sid)
@@ -99,28 +104,36 @@ def _asserts(func: ast.AST) -> bool:
     )
 
 
+def _is_hollow(node: ast.AST) -> bool:
+    if not isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef):
+        return False
+    return scenario_id(node.name) is not None and not _asserts(node)
+
+
+def _hollow_in_file(root: Path, rel: str) -> list[str]:
+    try:
+        tree = ast.parse(paths.read_text(root, rel), rel)
+    except paths.PathError as exc:
+        return [str(exc)]
+    except SyntaxError:
+        return [f"{rel}: cannot parse"]
+    return [
+        f"{rel}:{node.lineno}: {node.name} asserts nothing"
+        for node in ast.walk(tree)
+        if _is_hollow(node)
+    ]
+
+
 def hollow_tests(root: Path) -> list[str]:
     """Errors for test functions that carry a scenario ID but assert nothing (R-TRACE-12)."""
-    errors: list[str] = []
     try:
         base = paths.safe_path(root, "tests")
     except paths.PathError as exc:
         return [str(exc)]
-    for path in sorted(base.rglob("*.py")) if base.is_dir() else []:
-        rel = path.relative_to(root).as_posix()
-        try:
-            tree = ast.parse(paths.read_text(root, rel), rel)
-        except paths.PathError as exc:
-            errors.append(str(exc))
-            continue
-        except SyntaxError:
-            errors.append(f"{rel}: cannot parse")
-            continue
-        errors += [
-            f"{rel}:{node.lineno}: {node.name} asserts nothing"
-            for node in ast.walk(tree)
-            if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef)
-            and scenario_id(node.name)
-            and not _asserts(node)
-        ]
-    return errors
+    if not base.is_dir():
+        return []
+    return [
+        error
+        for path in sorted(base.rglob("*.py"))
+        for error in _hollow_in_file(root, path.relative_to(root).as_posix())
+    ]
