@@ -10,8 +10,11 @@ from pathlib import Path
 
 from specward import paths
 
-# A test case carries `S-AREA-NNx` when its name starts with `test_S_AREA_NNx` + `_`, `[` or end.
-CARRY_RE = re.compile(r"test_(S_[A-Z][A-Z0-9]*_\d{2}[a-z])(?=[_\[]|$)")
+# R-TRACE-11: an ID token is `test_S_AREA_NNx` or `Test_S_AREA_NNx` after a non-word character
+# (or at the start), followed by the end or a character that is not a letter or digit.
+START_RE = re.compile(r"(?<![A-Za-z0-9_])(?:test|Test)_(?=S_)")
+ID_RE = re.compile(r"S_[A-Z][A-Z0-9]*_\d{2}[a-z](?![A-Za-z0-9])")
+NAME_RE = re.compile(r"[A-Za-z0-9_]+")
 OUTCOMES = (("failure", "failed"), ("error", "error"), ("skipped", "skipped"))
 
 
@@ -26,8 +29,16 @@ class Case:
 
 
 def scenario_id(name: str) -> str | None:
-    m = CARRY_RE.match(name)
-    return m[1].replace("_", "-") if m else None
+    """The scenario ID the first ID token start in `name` carries, if well-formed."""
+    start = START_RE.search(name)
+    m = ID_RE.match(name, start.end()) if start else None
+    return m[0].replace("_", "-") if m else None
+
+
+def test_name(text: str) -> str | None:
+    """The run of letters, digits and `_` from the first ID token start (R-TRACE-16)."""
+    start = START_RE.search(text)
+    return NAME_RE.findall(text, start.start())[0] if start else None
 
 
 def _outcome(case: ET.Element) -> str:
@@ -71,7 +82,7 @@ def bad_names(known: set[str], cases: list[Case]) -> list[str]:
     errors = []
     for name in sorted({case.name for case in cases}):
         sid = scenario_id(name)
-        if sid is None and name.startswith("test_S_"):
+        if sid is None and START_RE.search(name):
             errors.append(f"{name}: malformed scenario ID")
         elif sid is not None and sid not in known:
             errors.append(f"{name}: unknown scenario {sid}")

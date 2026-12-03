@@ -25,13 +25,13 @@ with the reason.
 
 ## 0. Setup
 
-- [ ] **0.1 Branch.** `agent/generalize-test-proof` from `origin/main` (after this plan PR is
+- [x] **0.1 Branch.** `agent/generalize-test-proof` from `origin/main` (after this plan PR is
   merged and the lock commit is on `main`). Done: `just check` green and it reports the 12
   scenarios of this change as accepted.
 
 ## 1. Code (red test first, each)
 
-- [ ] **1.1 S-TRACE-11b name matching.** Red: `test_S_TRACE_11b_*` covering every row
+- [x] **1.1 S-TRACE-11b name matching.** Red: `test_S_TRACE_11b_*` covering every row
   (parametrize is fine). Then replace `CARRY_RE`/`scenario_id` in `proof.py`: find the first
   `test_S_` or `Test_S_` whose preceding character is absent or not `[A-Za-z0-9_]`
   (`(?<![A-Za-z0-9_])(?:test|Test)_S_`); a well-formed ID there must be followed by the end of the
@@ -123,11 +123,11 @@ with the reason.
 ## Handoff
 
 <!-- specward:handoff -->
-status: planned (2026-12-03), not started
-last card: —
-tests: —
-lines: 842 in `src/specward/` (budget about 945)
-gates: —
+status: in progress (2026-12-03), unattended executor run
+last card: 1.1
+tests: `just test -k S_TRACE_1` green
+lines: 1006 in `src/specward/` at start (see D7)
+gates: `just check` green
 
 decisions (planning session, reversible):
 - D1 [two-way] One change, MODIFIED R-TRACE-10/11/12 plus ADDED R-TRACE-16 — alternatives: one
