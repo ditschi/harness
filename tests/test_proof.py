@@ -1,6 +1,7 @@
 """`specward check --junit`: S-TRACE-10a…12b, 14a."""
 
 import shutil
+import subprocess
 
 import pytest
 from test_check import DELTA_ADDED, SPEC, accepted
@@ -227,6 +228,94 @@ def test_S_TRACE_12b_unparsable_files_without_id_tokens_are_not_scanned(demo):
 
 
 HOLLOW_RS = f"fn {OPENS}() {{ open(); }}\n"
+CATCH2 = "test_S_DEMO_01a opens"
+
+
+def git_add(repo, rel):
+    subprocess.run(["git", "add", rel], cwd=repo.root, check=True)
+
+
+def test_S_TRACE_12b_unmatched_brace_fails_the_file(demo):
+    demo.write_test_file("src/lib.rs", f"fn {OPENS}() {{\n    assert!(open());\n")
+    git_add(demo, "src/lib.rs")
+    demo.write_junit([(OPENS, "passed")])
+    code, out = demo.run("check", "--junit", "build/junit.xml")
+    assert code == 1, out
+    assert "src/lib.rs: cannot parse" in out
+
+
+@pytest.mark.parametrize(
+    ("rel", "line", "case", "error"),
+    [
+        ("tests/cli.rs", f"fn {OPENS}() {{ assert_eq!(open(), 1); }}", OPENS, None),
+        ("src/lib.rs", f"fn {OPENS}() {{ let _ = open(); }}", OPENS, f"src/lib.rs:1: {OPENS}"),
+        (
+            "src/lib.rs",
+            f'fn {OPENS}() {{ println!("assert {{}}", open()); }}',
+            OPENS,
+            f"src/lib.rs:1: {OPENS}",
+        ),
+        (
+            "src/lib.rs",
+            f"fn {OPENS}() {{ open(); /* assert later */ }}",
+            OPENS,
+            f"src/lib.rs:1: {OPENS}",
+        ),
+        ("test/valve_test.cpp", f"TEST(Valve, {OPENS}) {{ EXPECT_TRUE(open()); }}", OPENS, None),
+        ("test/valve_test.cpp", f'TEST_CASE("{CATCH2}") {{ REQUIRE(open()); }}', CATCH2, None),
+        (
+            "test/valve_test.cpp",
+            f'TEST_CASE("{CATCH2}") {{ open(); }}',
+            CATCH2,
+            "test/valve_test.cpp:1: test_S_DEMO_01a",
+        ),
+        (
+            "valve_test.go",
+            'func Test_S_DEMO_01a_opens(t *testing.T) { if !open() { t.Fatal("closed") } }',
+            "Test_S_DEMO_01a_opens",
+            None,
+        ),
+        ("valve.test.ts", f'test("{CATCH2}", () => {{ expect(open()).toBe(true) }})', CATCH2, None),
+        ("ValveTest.kt", f"fun {OPENS}() {{ assertTrue(open()) }}", OPENS, None),
+        ("ValveTest.java", f"void {OPENS}() {{ open(); }}", OPENS, f"ValveTest.java:1: {OPENS}"),
+    ],
+    ids=[
+        "rust-assert",
+        "rust-hollow",
+        "rust-assert-in-string",
+        "rust-assert-in-comment",
+        "gtest",
+        "catch2",
+        "catch2-hollow",
+        "go",
+        "jest",
+        "kotlin",
+        "java-hollow",
+    ],
+)
+def test_S_TRACE_12c_hollow_id_tests_fail_in_brace_languages(demo, rel, line, case, error):
+    demo.write_test_file(rel, line + "\n")
+    git_add(demo, rel)
+    demo.write_junit([(case, "passed")])
+    code, out = demo.run("check", "--junit", "build/junit.xml")
+    if error is None:
+        assert code == 0, out
+        assert "FAIL" not in out
+    else:
+        assert code == 1, out
+        assert f"{error} asserts nothing" in out
+
+
+@pytest.mark.parametrize("tracked", [True, False], ids=["tracked", "untracked"])
+def test_S_TRACE_12d_tracked_and_untracked_files_are_scanned(demo, tracked):
+    rel = "src/lib.rs" if tracked else "scratch/demo.rs"
+    demo.write_test_file(rel, HOLLOW_RS)
+    if tracked:
+        git_add(demo, rel)
+    demo.write_junit([(OPENS, "passed")])
+    code, out = demo.run("check", "--junit", "build/junit.xml")
+    assert code == 1, out
+    assert f"{rel}:1: {OPENS} asserts nothing" in out
 
 
 @pytest.mark.parametrize(
