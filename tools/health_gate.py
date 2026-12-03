@@ -50,12 +50,15 @@ def parse_allowlist(text: str) -> list[Allowed]:
 
 
 def _comments(path: Path) -> list[tuple[int, str]]:
-    """(line, comment text); for non-Python files every line counts as a comment."""
+    """(line, comment text); outside parsable Python every line counts as a comment."""
     text = path.read_text(encoding="utf-8", errors="replace")
-    if path.suffix != ".py":
-        return list(enumerate(text.splitlines(), 1))
-    tokens = tokenize.generate_tokens(io.StringIO(text).readline)
-    return [(t.start[0], t.string) for t in tokens if t.type == tokenize.COMMENT]
+    if path.suffix == ".py":
+        try:
+            tokens = list(tokenize.generate_tokens(io.StringIO(text).readline))
+            return [(t.start[0], t.string) for t in tokens if t.type == tokenize.COMMENT]
+        except (tokenize.TokenError, SyntaxError):
+            pass  # unparsable: fall back to every line, like other languages
+    return list(enumerate(text.splitlines(), 1))
 
 
 def _suppressions(root: Path, rel: str) -> list[str]:
