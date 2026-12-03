@@ -90,7 +90,7 @@ with the reason.
   step for this change and resolve the open point "should `--base` also run on pushes to main"
   (yes, same command).
   Done: `grep -rn "1c" docs/cli.md` shows no "follows" note; `just check` green.
-- [ ] **2.3 Archive.** In `openspec/specs/spec-trace/spec.md` replace R-TRACE-12 (text, 12a) with
+- [x] **2.3 Archive.** In `openspec/specs/spec-trace/spec.md` replace R-TRACE-12 (text, 12a) with
   the MODIFIED version incl. S-TRACE-12b, and insert R-TRACE-13, 14, 15 after it, all hash-equal
   to the delta; `git mv` the folder to `openspec/changes/archive/<date>-add-pr-rules/`.
   Done: `uv run specward check` ends with `0 in active changes (0 accepted)` and reports every spec
