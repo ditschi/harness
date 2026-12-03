@@ -42,12 +42,12 @@ Conversation in German, repo in English. Read first: `AGENTS.md`, `docs/design/D
    a fix needs accepted spec text), DESIGN, AGENTS.md, ROADMAP; skill ditschi/agent-skills#5;
    implemented and archived on `agent/rename-decision-review` (#17); decision review: D3–D6
    confirmed; agent-skills#5 and #17 merged.
-8. **1c `add-pr-rules`**: plan accepted and merged (#18); plan PR rule (R-TRACE-13), skipped
+8. ✅ **1c `add-pr-rules`**: plan accepted and merged (#18); plan PR rule (R-TRACE-13), skipped
    delta tests fail (R-TRACE-14), `--summary` (R-TRACE-15, new module `summary.py`), S-TRACE-12b;
    CI runs `--base origin/main --junit … --summary …` with full history on every event;
    implemented and archived on `agent/add-pr-rules` (#20); decision review: D7–D11 confirmed;
-   next: merge #20.
-9. Then the pilot (`openspec/ROADMAP.md`).
+   merged (#20); CI runs once per PR push since #21.
+9. Pilot planned (#19); after 1c: tag `v0.2.0` and `--summary` from the start (ROADMAP 4).
 
 ## Open points (not blocking)
 

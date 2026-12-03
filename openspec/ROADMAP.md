@@ -67,9 +67,9 @@ Planned 2026-12-03 (grill + KISS); session input: `../paperless-deadlines/HANDOF
   `.gitignore`, `.env.example`, `mise.toml`; deny `.env` and `data/**`. No ROADMAP, no
   `project.md`, no mutation job. The old pilot handoff (FINAL era) is superseded; only goal,
   privacy rules and open points carry over.
-- CI pins `specward` to tag `v0.1.0` (human sets it) and runs
-  `specward check --base origin/main --junit build/junit.xml`; after 1c: bump the tag, add `--summary`.
-  Until then the human checks the plan-PR rule in review.
+- CI pins `specward` to tag `v0.2.0` (1c included; the human sets it) and runs
+  `specward check --base origin/main --junit build/junit.xml --summary "$GITHUB_STEP_SUMMARY"`,
+  so the plan-PR rule is enforced from the first PR (updated 2026-12-03 after 1c was merged).
 - Human steps: tag, `gh repo create --public`, bootstrap push, `just ruleset`, accept the
   invitation as `ditschi-agent`, `specward accept`, merges.
 - Change 1: `add-deadline-calculation` (date logic only, lead times are the only open input).
