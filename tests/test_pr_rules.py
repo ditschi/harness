@@ -3,6 +3,9 @@
 import pytest
 from test_check import DELTA_ADDED, SPEC, accepted
 
+from specward import summary
+from specward.lock import Entry
+
 DELTA = "openspec/changes/add-demo/specs/demo/spec.md"
 
 
@@ -178,3 +181,16 @@ def test_S_TRACE_15b_summary_needs_base(based):
     code, out = based.run("check", "--summary", "build/summary.md")
     assert code == 2
     assert out.strip().splitlines() == ["specward: error: --summary needs --base"]
+
+
+def test_S_TRACE_15a_lock_line_groups_ids_by_kind():
+    old = {"S-A-01a": Entry("h1", "c"), "S-A-01b": Entry("h2", "c"), "S-A-01c": Entry("h3", "c")}
+    new = {"S-A-01a": Entry("h9", "c"), "S-A-01b": Entry("h8", "c"), "S-A-02a": Entry("h4", "c")}
+    line = summary._lock_line(old, new)
+    assert line == "added S-A-02a; changed S-A-01a, S-A-01b; removed S-A-01c"
+
+
+@pytest.mark.parametrize(("count", "deleted"), [("3", True), ("0", False), ("-", False)])
+def test_S_TRACE_15a_numstat_count_with_deletions(count, deleted):
+    """`git diff --numstat` prints `-` for binary files."""
+    assert summary._has_deletions(count) is deleted
