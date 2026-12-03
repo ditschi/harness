@@ -184,8 +184,8 @@ The security core is on the one-way list (DESIGN §5), so these PRs run attended
   bootstrap lines appear for `.aihealth-allow`).
 - Residual risk (DESIGN §4): a PR still controls `tools/health_gate.py` and `ci.yml`; the human
   reads those diffs.
-- Upstream drafts for the human to file: generated marker matched inside string literals and no
-  opt-out (lock.py as the example); duplication with renamed identifiers not detected.
+- Upstream issues filed: epatel/ai-health#11 (generated marker matched inside string literals,
+  no opt-out; lock.py as the example) and #12 (duplication with renamed identifiers not detected).
 - Budget (soft): ~100 lines gate, ~200 lines tests, 2 recipes, 1 CI step, 1 hook, ~10 AGENTS
   lines. Readiness probe ran twice on 2026-12-03; all findings are fixed in this text.
 
