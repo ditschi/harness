@@ -1,5 +1,7 @@
 """`specward check --junit`: S-TRACE-10a…12b, 14a."""
 
+import shutil
+
 import pytest
 from test_check import DELTA_ADDED, SPEC, accepted
 
@@ -209,11 +211,49 @@ def test_S_TRACE_12a_hollow_id_tests_fail(demo, body, error):
 
 
 def test_S_TRACE_12b_unparsable_test_file_fails(demo):
-    demo.write_test_file("tests/test_demo.py", "def test_x(:\n")
+    demo.write_test_file("tests/test_demo.py", f"def {OPENS}(:\n")
     demo.write_junit([(OPENS, "passed")])
     code, out = demo.run("check", "--junit", "build/junit.xml")
     assert code == 1, out
     assert "tests/test_demo.py: cannot parse" in out
+
+
+def test_S_TRACE_12b_unparsable_files_without_id_tokens_are_not_scanned(demo):
+    demo.write_test_file("tests/data/broken.py", "def broken(:\n")
+    demo.write_junit([(OPENS, "passed")])
+    code, out = demo.run("check", "--junit", "build/junit.xml")
+    assert code == 0, out
+    assert "FAIL" not in out
+
+
+HOLLOW_RS = f"fn {OPENS}() {{ open(); }}\n"
+
+
+@pytest.mark.parametrize(
+    ("rel", "text"),
+    [
+        ("target/demo.rs", HOLLOW_RS),
+        ("Tests/Valve.swift", f"func {OPENS}() {{ open() }}\n"),
+    ],
+    ids=["ignored", "unknown-extension"],
+)
+def test_S_TRACE_12d_files_that_are_not_scanned(demo, rel, text):
+    demo.write_test_file(".gitignore", "target/\n")
+    demo.write_test_file(rel, text)
+    demo.write_junit([(OPENS, "passed")])
+    code, out = demo.run("check", "--junit", "build/junit.xml")
+    assert code == 0, out
+    assert "FAIL" not in out
+
+
+def test_S_TRACE_12d_junit_outside_a_git_repository_is_a_usage_error(demo):
+    demo.write_test_file("src/lib.rs", HOLLOW_RS)
+    demo.write_junit([(OPENS, "passed")])
+    shutil.rmtree(demo.root / ".git")
+    code, out = demo.run("check", "--junit", "build/junit.xml")
+    assert code == 2, out
+    assert len(out.splitlines()) == 1, out
+    assert "--junit needs a git repository" in out
 
 
 FROST = "test_S_DEMO_02a_closes"
