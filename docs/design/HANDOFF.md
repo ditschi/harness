@@ -37,12 +37,16 @@ Conversation in German, repo in English. Read first: `AGENTS.md`, `docs/design/D
 5. ✅ Mutation testing (ROADMAP 3) merged (#11): `just mutation`, report-only CI job.
 6. ✅ **1b `add-junit-matching` merged (#12, #13, #15, 2026-12-02)** — implemented unattended and
    archived; decision review of D6–D23 done (D19 → 1c).
-7. **`rename-decision-review`** (process change, no CLI code): plan accepted and merged (#16);
+7. ✅ **`rename-decision-review`** (process change, no CLI code): plan accepted and merged (#16);
    "morning review" → "decision review" in R-FLOW-03 (S-FLOW-03a allows a roadmap follow-up when
    a fix needs accepted spec text), DESIGN, AGENTS.md, ROADMAP; skill ditschi/agent-skills#5;
    implemented and archived on `agent/rename-decision-review` (#17); decision review: D3–D6
-   confirmed; next: merge agent-skills#5, then #17.
-8. Then 1c `add-pr-rules`, pilot (`openspec/ROADMAP.md`).
+   confirmed; agent-skills#5 and #17 merged.
+8. **1c `add-pr-rules`**: plan accepted and merged (#18); plan PR rule (R-TRACE-13), skipped
+   delta tests fail (R-TRACE-14), `--summary` (R-TRACE-15, new module `summary.py`), S-TRACE-12b;
+   CI runs `--base origin/main --junit … --summary …` with full history on every event;
+   implemented and archived on `agent/add-pr-rules`; next: decision review, then merge.
+9. Then the pilot (`openspec/ROADMAP.md`).
 
 ## Open points (not blocking)
 
@@ -50,5 +54,4 @@ Conversation in German, repo in English. Read first: `AGENTS.md`, `docs/design/D
   last-push approval needs an approver other than the last pusher; admin bypass in PR mode merges
   without approval (and skips `check`); tag "restrict creations" blocks write collaborators, also
   for releases. Residual risk: the agent account can approve human-authored PRs (DESIGN §4).
-- Whether `specward check --base` should also run on pushes to `main` (probably: default mode only).
 - 1a module rename `trace.py` → `check.py`: decided against (see the archived change's `tasks.md` handoff).

@@ -33,16 +33,17 @@ package renamed `harness` → `specward`. Spec: `openspec/specs/spec-trace/spec.
   and must not be `pass`-only.
 - Count `VERIFY: manual` scenarios in the summary line (listing them moved to 1c `--summary`).
 
-## 1c `add-pr-rules`
+## 1c `add-pr-rules` — done (implemented and archived 2026-12-03)
 - `--base REF`: plan PR rule — a PR that changes `trace.lock` touches only `openspec/changes/**`,
   and changed entries belong to the changes in the PR.
-- `--base REF` with `--junit`: a skipped test case (incl. xfail) carrying any known scenario ID is
-  an error, also for delta scenarios (MODIFIED R-TRACE-10). Closes the gap that an active
-  change could merge with its tests skipped; red and missing tests stay allowed for deltas.
+- `--junit`: a skipped test case (incl. xfail) carrying the ID of a delta-only scenario is an
+  error (ADDED R-TRACE-14; spec scenarios were already covered by R-TRACE-10). Closes the gap
+  that an active change could merge with its tests skipped; red and missing tests stay allowed.
 - ADDED S-TRACE-12b: an unparsable file under `tests/` fails ("<file>: cannot parse"); rename
   `test_unparsable_test_file_fails` to `test_S_TRACE_12b_…` (D19 of 1b).
-- `--summary FILE`: protected paths touched, existing test files with deleted lines, new tests
-  with/without ID, manual scenarios added or changed vs. base (by ID), lock changes. Warnings only.
+- `--summary FILE`: protected paths touched, existing test files with deleted lines, manual
+  scenarios of the touched changes (by lock `change_id`), lock changes. Warnings only. "New tests
+  with/without ID" was dropped (R-TRACE-10/11 cover ID tests).
 - CI: `specward check --base origin/main --junit build/junit.xml --summary "$GITHUB_STEP_SUMMARY"`.
 
 ## 2 `add-plan-readiness` — done (implemented and archived 2026-12-02)

@@ -83,7 +83,7 @@ with the reason.
   `origin/main` is HEAD: no changed files, rule trivially green). Every matrix leg runs the same
   command; each job has its own summary.
   Done: `just check` green; the PR's CI run is green and its job summary shows the four lines.
-- [ ] **2.2 Docs.** DESIGN §6: summary items as built (drop "new tests with/without ID", Q3);
+- [x] **2.2 Docs.** DESIGN §6: summary items as built (drop "new tests with/without ID", Q3);
   §7 command matches ci.yml. `docs/cli.md`: `--base` (plan PR rule), `--summary`, skip rule;
   remove the "follows in 1c" note. `openspec/ROADMAP.md`: 1c done; correct the skip item to what
   was built (`--junit` alone, delta-only scenarios; D1, Q1). `docs/design/HANDOFF.md`: add a
