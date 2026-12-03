@@ -19,23 +19,23 @@ with the reason.
 
 ## 0. Setup
 
-- [ ] **0.1 Branch.** `agent/add-pr-rules` from `origin/main` (after this plan PR is merged and
+- [x] **0.1 Branch.** `agent/add-pr-rules` from `origin/main` (after this plan PR is merged and
   the lock commit is on `main`). Done: `just check` green and it reports the 7 scenarios of this
   change as accepted.
 
 ## 1. Code (red test first, each)
 
-- [ ] **1.1 S-TRACE-12b.** Rename `tests/test_proof.py::test_unparsable_test_file_fails` to
+- [x] **1.1 S-TRACE-12b.** Rename `tests/test_proof.py::test_unparsable_test_file_fails` to
   `test_S_TRACE_12b_unparsable_test_file_fails`; make it assert the exact message
   "tests/test_demo.py: cannot parse" (strengthening is allowed, weakening is not). No code change
   expected; this card has no red commit (the behaviour exists, D19 of 1b).
   Done: `just test -k S_TRACE_12b` green; `just check` green.
-- [ ] **1.2 R-TRACE-14 skipped delta tests.** Red: `test_S_TRACE_14a_*` covering every row of
+- [x] **1.2 R-TRACE-14 skipped delta tests.** Red: `test_S_TRACE_14a_*` covering every row of
   S-TRACE-14a (parametrize is fine). Then in `proof.py` add a check over the report for scenarios
   that are in an active delta but not in `openspec/specs/` (`trace.check` already has both sets),
   error "<ID>: test skipped" once per scenario. Spec scenarios stay with R-TRACE-10.
   Done: `just test -k S_TRACE_14` green; `just check` green.
-- [ ] **1.3 R-TRACE-13 plan PR rule.** Red: `test_S_TRACE_13a_*` (every row) and
+- [x] **1.3 R-TRACE-13 plan PR rule.** Red: `test_S_TRACE_13a_*` (every row) and
   `test_S_TRACE_13b_*`. Add a `Repo` helper in `tests/conftest.py` that commits the current tree on
   a new branch (e.g. `git_branch_commit(name)`); fixtures stay synthetic. Then in `trace.py`
   (security core: stdlib + `git` only), under `--base`:
@@ -54,7 +54,7 @@ with the reason.
   `S-DEMO-01a` into the base lock.
   No merge base → usage error "--base REF: no merge base with HEAD" (exit 2).
   Done: `just test -k S_TRACE_13` green; `just check` green.
-- [ ] **1.4 R-TRACE-15 summary.** Red: `test_S_TRACE_15a_*` (every row) and `test_S_TRACE_15b_*`.
+- [x] **1.4 R-TRACE-15 summary.** Red: `test_S_TRACE_15a_*` (every row) and `test_S_TRACE_15b_*`.
   Then a new module `src/specward/summary.py` (not part of the security core; may import `trace`,
   `lock`, `spec`), `--summary FILE` in `cli.py`; without `--base` → `UsageError("--summary needs
   --base")`. Output appended to FILE, nothing extra on stdout:
@@ -77,25 +77,25 @@ with the reason.
 
 ## 2. CI, docs, archive, PR
 
-- [ ] **2.1 CI.** `.github/workflows/ci.yml`: checkout with `fetch-depth: 0`; the "Specward check"
+- [x] **2.1 CI.** `.github/workflows/ci.yml`: checkout with `fetch-depth: 0`; the "Specward check"
   step runs `uv run specward check --base origin/main --junit build/junit.xml --summary
   "$GITHUB_STEP_SUMMARY"`, the same command on PRs and on pushes to `main` (on `main`,
   `origin/main` is HEAD: no changed files, rule trivially green). Every matrix leg runs the same
   command; each job has its own summary.
   Done: `just check` green; the PR's CI run is green and its job summary shows the four lines.
-- [ ] **2.2 Docs.** DESIGN §6: summary items as built (drop "new tests with/without ID", Q3);
+- [x] **2.2 Docs.** DESIGN §6: summary items as built (drop "new tests with/without ID", Q3);
   §7 command matches ci.yml. `docs/cli.md`: `--base` (plan PR rule), `--summary`, skip rule;
   remove the "follows in 1c" note. `openspec/ROADMAP.md`: 1c done; correct the skip item to what
   was built (`--junit` alone, delta-only scenarios; D1, Q1). `docs/design/HANDOFF.md`: add a
   step for this change and resolve the open point "should `--base` also run on pushes to main"
   (yes, same command).
   Done: `grep -rn "1c" docs/cli.md` shows no "follows" note; `just check` green.
-- [ ] **2.3 Archive.** In `openspec/specs/spec-trace/spec.md` replace R-TRACE-12 (text, 12a) with
+- [x] **2.3 Archive.** In `openspec/specs/spec-trace/spec.md` replace R-TRACE-12 (text, 12a) with
   the MODIFIED version incl. S-TRACE-12b, and insert R-TRACE-13, 14, 15 after it, all hash-equal
   to the delta; `git mv` the folder to `openspec/changes/archive/<date>-add-pr-rules/`.
   Done: `uv run specward check` ends with `0 in active changes (0 accepted)` and reports every spec
   scenario accepted; `trace.lock` unchanged by this card.
-- [ ] **2.4 Review and PR.** Review `git diff origin/main...HEAD` (code-review skill or careful
+- [x] **2.4 Review and PR.** Review `git diff origin/main...HEAD` (code-review skill or careful
   self-review), fix confirmed findings (red test first), open the implementation PR. The body
   lists the decision entries for the decision review. This PR must pass its own new rules in CI
   (it touches no `trace.lock`).
@@ -103,11 +103,13 @@ with the reason.
 ## Handoff
 
 <!-- specward:handoff -->
-status: planned (2026-12-03), plan PR open, waiting for `specward accept add-pr-rules`
-last card: none
-tests: none yet
-lines: 676 in `src/specward/` (target about 790)
-gates: `uv run specward check` green on the plan branch
+status: implemented in one run (2026-12-03, branch `agent/add-pr-rules`), no stop; archived;
+  implementation PR #20 open; decision review 2026-12-03: D7–D11 confirmed, no fixes
+last card: 2.4 (self-review of `git diff origin/main...HEAD`: no confirmed bugs; one open point)
+tests: 121 → 142 (+14a ×5, 13a ×5, 13b, 15a ×8, 15b ×2; 12b renamed)
+lines: 676 → 842 in `src/specward/` (summary.py 90, trace.py +60, proof.py +9, cli.py +7)
+gates: `just check` green after each card; `specward check --base 75ee03a` on the plan PR's
+  head (b2da631) is green, so #18 would have passed R-TRACE-13
 
 readiness probe (subagent, 2026-12-03), no blockers; all findings fixed in the plan:
 - S-TRACE-13a rows 4/5 also trigger draft / "not accepted" errors → THEN says "output contains";
@@ -137,6 +139,26 @@ decisions (planning session, reversible):
 - D6 [two-way] The plan PR rule counts committed changes only (`BASE...HEAD`) — alternatives:
   include the working tree; why: CI sees commits only, and local runs should match CI.
 
+decisions (implementation run 2026-12-03, all two-way; for the decision review):
+- D7 [two-way] Budget overrun: 842 lines instead of about 805 — chose to keep it; alternatives:
+  squeeze comprehensions; why: ruff formatting splits the comprehensions over several lines, the
+  logic is about the size planned, and 842 is well under the ~1,000 soft target. — confirmed
+- D8 [two-way] `summary.py` reuses `trace` helpers, so `_parse_dir` became `parse_dir` and the git
+  helpers (`run_git`, `merge_base`, `changed_files`, `lock_at`, `lock_changes`) are public —
+  alternatives: duplicate them in `summary.py`; why: one place for git calls, no copy. — confirmed
+- D9 [two-way] `--summary FILE` is relative to the current directory like `--junit`, and its
+  directory must exist (no `mkdir`) — alternatives: create parents; why: CI's
+  `$GITHUB_STEP_SUMMARY` always exists, and no other option creates directories. — confirmed
+- D10 [two-way] An unreadable lock at the base or HEAD prints `- trace.lock: unreadable` in the
+  summary — alternatives: let the summary crash; why: the summary must not change the exit code;
+  `check` already reports the bad lock. — confirmed
+- D11 [two-way] Card 0.1 changes no file — chose to tick it in card 1.1's commit (as D3 of
+  rename-decision-review, confirmed). — confirmed
+
+open after review (not fixed, for the human):
+- `--summary` to a path whose directory does not exist raises a traceback (exit 1). Not reachable
+  in CI; a usage error would change the exit code too, so it was left as is.
+
 for later changes:
 - REMOVED requirements: `accept` does not delete lock entries, and archiving a REMOVED scenario
   would leave an orphan lock entry. Needs its own change before the first REMOVED requirement.
@@ -148,5 +170,4 @@ answered by the human in the planning grill (2026-12-03):
 - Q3 Drop "new tests with/without ID" from the summary and DESIGN §6 — yes.
 
 open questions: none.
-Next human steps: `uv run specward accept add-pr-rules` on the plan branch, commit
-`openspec/trace.lock` ("chore: accept add-pr-rules"), push, approve, merge.
+Next human steps: check the job summary of #20's CI run; approve and merge #20.

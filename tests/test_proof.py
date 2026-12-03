@@ -1,4 +1,4 @@
-"""`specward check --junit`: S-TRACE-10a…12a."""
+"""`specward check --junit`: S-TRACE-10a…12b, 14a."""
 
 import pytest
 from test_check import DELTA_ADDED, SPEC, accepted
@@ -140,9 +140,34 @@ def test_S_TRACE_12a_hollow_id_tests_fail(demo, body, error):
         assert error in out
 
 
-def test_unparsable_test_file_fails(demo):
+def test_S_TRACE_12b_unparsable_test_file_fails(demo):
     demo.write_test_file("tests/test_demo.py", "def test_x(:\n")
     demo.write_junit([(OPENS, "passed")])
     code, out = demo.run("check", "--junit", "build/junit.xml")
     assert code == 1, out
     assert "tests/test_demo.py: cannot parse" in out
+
+
+FROST = "test_S_DEMO_02a_closes"
+
+
+@pytest.mark.parametrize(
+    ("cases", "error"),
+    [
+        ([(FROST, "passed")], False),
+        ([(FROST, "failed")], False),
+        ([], False),
+        ([(FROST, "skipped")], True),
+        ([(f"{FROST}[low]", "passed"), (f"{FROST}[high]", "skipped")], True),
+    ],
+    ids=["passed", "failed", "no-test", "skipped", "one-param-skipped"],
+)
+def test_S_TRACE_14a_delta_tests_may_be_red_or_missing_not_skipped(demo, cases, error):
+    demo.write_delta("add-demo", "demo", DELTA_ADDED)
+    demo.write_junit([(OPENS, "passed"), *cases])
+    code, out = demo.run("check", "--junit", "build/junit.xml")
+    if error:
+        assert code == 1, out
+        assert out.count("S-DEMO-02a: test skipped") == 1
+    else:
+        assert code == 0, out

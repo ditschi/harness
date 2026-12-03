@@ -175,24 +175,29 @@ scenario between files (archive) does not change its entry.
 - every scenario in `openspec/specs/` has a lock entry (accepted);
 - unaccepted scenarios in active changes are a warning.
 
-**With `--base REF`** (CI on PRs; base = `origin/main`):
+**With `--base REF`** (CI on PRs and pushes; base = `origin/main`):
 - every scenario in specs and active changes must be accepted; `> OPEN:` fails;
 - if the PR changes `openspec/trace.lock`, it may touch nothing outside `openspec/changes/**`
-  (plan PR rule), and changed entries must belong to the changes in the PR.
+  (plan PR rule), and every lock entry added, changed or removed must belong to a change folder
+  the PR touches.
 
 **With `--junit FILE`** (CI runs the tests in the same job, so the report is fresh by construction):
 - every scenario in `openspec/specs/` with `VERIFY: test` has at least one test case whose name
   carries its ID (`test_S_AREA_NNx_…`), and all of them passed (skipped, xfail, error, missing = no proof);
 - a test case with an unknown or malformed scenario ID fails;
+- a skipped test case carrying the ID of a scenario that exists only in an active change fails
+  (red and missing tests stay allowed there);
+- an unparsable file under `tests/` fails;
 - every test function carrying a scenario ID contains an `assert` or `pytest.raises` and is not
   `pass`-only (AST check — the cheap guard against hollow tests);
 - `VERIFY: manual` scenarios are counted in the summary line (`N verified, M manual`); listing
   the ones a PR adds or changes is the job of `--summary`.
 
-**Summary** (`--summary FILE`, CI passes `$GITHUB_STEP_SUMMARY`; warnings only): protected paths
-touched (`openspec/specs/**`, `openspec/trace.lock`, `.github/**`, `justfile`, `pyproject.toml`,
-`.pre-commit-config.yaml`, `AGENTS.md`, `.claude/**`), existing test files with deleted lines, new tests with/without an ID,
-manual scenarios added or changed (by ID; the human ticks them in the PR), lock entries added/changed.
+**Summary** (`--summary FILE`, needs `--base`; CI passes `$GITHUB_STEP_SUMMARY`; warnings only):
+protected paths touched (`openspec/specs/**`, `openspec/trace.lock`, `.github/**`, `justfile`,
+`pyproject.toml`, `.pre-commit-config.yaml`, `AGENTS.md`, `.claude/**`), existing test files with
+deleted lines, manual scenarios of the changes the PR touches (by lock `change_id`, also archived
+ones; the human ticks them in the PR), lock entries added/changed/removed.
 
 Output: green = 1 line, red ≤ 40 lines. Exit codes 0 ok, 1 gate failed, 2 usage error.
 

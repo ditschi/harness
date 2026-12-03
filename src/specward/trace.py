@@ -46,7 +46,64 @@ def require_commit(root: Path, ref: str) -> None:
         raise UsageError(f"--base {ref!r}: not a commit")
 
 
-def _parse_dir(root: Path, rel_dir: str, errors: list[str], delta: bool) -> list[spec.ParsedFile]:
+def run_git(root: Path, *args: str) -> subprocess.CompletedProcess[str]:
+    cmd = ["git", "-C", str(root), "-c", "core.quotepath=off", *args]
+    return subprocess.run(cmd, capture_output=True, text=True)
+
+
+def merge_base(root: Path, ref: str) -> str:
+    out = run_git(root, "merge-base", ref, "HEAD")
+    if out.returncode != 0:
+        raise UsageError(f"--base {ref!r}: no merge base with HEAD")
+    return out.stdout.strip()
+
+
+def changed_files(root: Path, rev: str) -> list[str]:
+    """Files changed by the commits since `rev` (renames count as delete plus add)."""
+    out = run_git(root, "diff", "--name-only", "--no-renames", rev, "HEAD")
+    return out.stdout.splitlines()
+
+
+def lock_at(root: Path, rev: str) -> dict[str, lock.Entry]:
+    """`trace.lock` as committed at `rev`; empty when it does not exist there."""
+    out = run_git(root, "show", f"{rev}:{lock.LOCK}")
+    return lock.parse_lock(out.stdout) if out.returncode == 0 else {}
+
+
+def lock_changes(old: dict[str, lock.Entry], new: dict[str, lock.Entry]) -> dict[str, str]:
+    """{ID: owning change} for lock entries added, changed or removed."""
+    return {
+        sid: (new.get(sid) or old[sid]).change_id
+        for sid in sorted(old.keys() | new.keys())
+        if old.get(sid) != new.get(sid)
+    }
+
+
+def plan_pr_errors(root: Path, base: str) -> list[str]:
+    """A PR that changes trace.lock touches only change folders (R-TRACE-13)."""
+    rev = merge_base(root, base)
+    files = changed_files(root, rev)
+    if lock.LOCK not in files:
+        return []
+    prefix = f"{paths.CHANGES}/"
+    errors = [
+        f"{f}: a PR that changes trace.lock may touch only {prefix}"
+        for f in files
+        if f != lock.LOCK and not f.startswith(prefix)
+    ]
+    touched = {f.split("/")[2] for f in files if f.startswith(prefix) and f.count("/") > 2}
+    try:
+        changes = lock_changes(lock_at(root, rev), lock_at(root, "HEAD"))
+    except lock.LockError as exc:
+        return [*errors, f"{lock.LOCK}: {exc}"]
+    return errors + [
+        f"{sid}: lock change of {cid}, which this PR does not touch"
+        for sid, cid in changes.items()
+        if cid not in touched
+    ]
+
+
+def parse_dir(root: Path, rel_dir: str, errors: list[str], delta: bool) -> list[spec.ParsedFile]:
     parsed = []
     for rel in paths.spec_files(root, rel_dir, errors):
         try:
@@ -82,11 +139,11 @@ def check(root: Path, base: str | None = None, junit: Path | None = None) -> Res
         raise UsageError(f"--junit {junit.as_posix()}: no such file")
     errors: list[str] = []
     warnings: list[str] = []
-    specs = _parse_dir(root, paths.SPECS, errors, delta=False)
+    specs = parse_dir(root, paths.SPECS, errors, delta=False)
     deltas = [
         (cid, pf)
         for cid in paths.active_changes(root, errors)
-        for pf in _parse_dir(root, f"{paths.CHANGES}/{cid}/specs", errors, delta=True)
+        for pf in parse_dir(root, f"{paths.CHANGES}/{cid}/specs", errors, delta=True)
     ]
     entries = _read_lock(root, errors)
 
@@ -122,6 +179,7 @@ def check(root: Path, base: str | None = None, junit: Path | None = None) -> Res
     ]
     if base is not None:
         errors += [f"{sid}: draft in active change {cid}" for sid, cid in drafts]
+        errors += plan_pr_errors(root, base)
     for pf in [*specs, *(pf for _, pf in deltas)]:
         for no in pf.open_lines:
             (errors if base is not None else warnings).append(f"{pf.file}:{no}: open question")
@@ -130,7 +188,9 @@ def check(root: Path, base: str | None = None, junit: Path | None = None) -> Res
     if junit is not None:
         required = sorted(sid for sid, s in in_spec.items() if s.verify == "test")
         manual = sum(s.verify == "manual" for s in in_spec.values())
-        found, verified = proof.check_report(junit, required, in_spec.keys() | in_delta.keys())
+        known = in_spec.keys() | in_delta.keys()
+        delta_only = in_delta.keys() - in_spec.keys()
+        found, verified = proof.check_report(junit, required, known, delta_only)
         errors += found + proof.hollow_tests(root)
         accepted += f", {verified} verified, {manual} manual"
     counts = (
@@ -166,7 +226,7 @@ def accept(
         print(f"specward: error: unknown change {change_id!r}")
         return 2
     errors: list[str] = []
-    deltas = _parse_dir(root, f"{paths.CHANGES}/{change_id}/specs", errors, delta=True)
+    deltas = parse_dir(root, f"{paths.CHANGES}/{change_id}/specs", errors, delta=True)
     entries = _read_lock(root, errors)
     errors += [f"{pf.file}:{no}: open question" for pf in deltas for no in pf.open_lines]
     todo = [s for pf in deltas for s in pf.scenarios if s.section in ACCEPTABLE]
