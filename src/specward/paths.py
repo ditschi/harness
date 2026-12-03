@@ -46,7 +46,7 @@ def read_text(root: Path, rel: str) -> str:
         raise PathError(f"{rel}: not valid UTF-8") from exc
 
 
-@dataclass
+@dataclass(frozen=True)
 class _Subdirs:
     names: list[str] = field(default_factory=list)  # real folders
     errors: list[str] = field(default_factory=list)  # symlinked entries, unsafe rel_dir
