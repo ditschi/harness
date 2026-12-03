@@ -83,6 +83,112 @@ Planned 2026-12-03 (grill + KISS); session input: `../paperless-deadlines/HANDOF
   without human help (a failed run is a finding, not a failure), the decision review happened and
   the findings file exists.
 
+## 5 Code health — mini, three steps
+Goal: agents must not add structural debt (CodeScene "Code Health" idea; hypothesis: agents start
+fast, then slow down in unhealthy code). Target: **zero findings** under the shared profile
+"strict v1". specward holds the canonical copy: other repos copy the profile block and the gate.
+Planned 2026-12-03 (three-agent profile review, KISS, readiness probe, grill). The decisions the
+cards need are written here; the cross-repo log lives outside the repo (not needed to execute).
+
+Tool: `aihealth` ([epatel/ai-health](https://github.com/epatel/ai-health) v0.7.2, MIT, git rev
+`1c233dd`, released 2026-11-28, not on PyPI, one maintainer). Scores 1–10 per file from
+function/file smells (cyclomatic and cognitive complexity, size, nesting, bumpy road, arguments,
+conditionals, cohesion, primitive obsession, duplication), JSON output.
+
+Baseline on main `7f1e358` (profile below, scanned from the repo root): `src/` 6.98 with 18
+findings (trace.py `check` CC 38 / cognitive 32, `accept`, `plan_pr_errors`; spec.py `parse`
+cognitive 35; proof.py; summary.py; primitive obsession in spec/proof/paths), `tests/` 10.00.
+`src/specward/lock.py` and `tests/test_lock.py` are skipped as "generated": ai-health treats
+"do not edit" anywhere in a file's first 1 KB as a generated marker (here the `HEADER` literal),
+with no opt-out. Unmasked, lock.py has one more finding (`_entry` CC). The trace.lock header text
+stays (protected format); both files go on the allowlist until upstream fixes it.
+
+One-way for an executor (stop and ask): any profile value, the allowlist grammar, the aihealth
+pin, gate semantics, new types that cross module boundaries in the security core.
+
+### 5a Tool, profile, report — no gate yet
+- Card 1: `uv add --dev "aihealth @ git+https://github.com/epatel/ai-health@1c233dd"` (+35 locked
+  packages, its MCP server). DESIGN §2 record line: date, package, version, MIT, git rev (not
+  on PyPI), fails "established" — accepted because it is dev-only, a subprocess outside the
+  security core, and replaceable behind `just health`; its parser pack downloads ~23 MB of
+  native parsers on first use into `~/.cache/tree-sitter-language-pack`, outside `uv.lock`.
+  Done: `uv sync --locked && uv run aihealth --version` and `just check` green.
+- Card 2: `.aihealth.toml` at the root, the block between `# BEGIN strict v1` and `# END strict v1`,
+  English comment per value: `large_file` 600 (1000 for `*.rs *.ts *.tsx *.js *.jsx *.go` via
+  override), `primitive_obsession` 0.6, `[score] decay 8, symbol_cap 4, density_loc 100000`,
+  `[delta] tolerance 0.0`, `[scan] max_file_kb 100000, use_default_excludes false`,
+  `[rust] score_test_modules true`, overrides for test paths (`tests/*`, `*/tests/*`,
+  `*_tests.rs`, `*.test.*`, `*.spec.*`: primitive_obsession weight 0; `tests/*.py`,
+  `*/tests/*.py`: excess_arguments 8). Everything else stays at the ai-health defaults.
+  `just health`: `uv run aihealth scan . --config .aihealth.toml` (report, always exit 0).
+  Done: `just health` exits 0 and shows `not scored: 2 file(s)`; `--format json` lists 18
+  findings and the two lock files under `skipped`.
+- Card 3: AGENTS.md "Code health" block (~10 lines). Enforced (by 5c): zero findings; never edit
+  `.aihealth.toml`, `.aihealth-allow` or `tools/health_gate.py` — if a smell blocks you,
+  restructure or stop and ask; no `aihealth: disable=` comments; no generated markers in
+  hand-written code. The profile and allowlist are enforced via `--trusted-ref`; editing the gate
+  script is caught only by the human's diff review. Advisory (review): never drop type hints; no `**kwargs`/dict/tuple to
+  dodge argument or primitive counts — use a dataclass; extract functions only with a clear
+  purpose and name; no copied code; no logic in unscanned files (justfile, YAML, heredocs).
+  DESIGN §7 (`.aihealth.toml`, `just health`), §8 (code health bullet), §9: "gate files in
+  `PROTECTED`" (trigger: an agent edited the gate) and "ratchet gate for repos with debt"
+  (trigger: a repo with findings adopts this standard). Done: `just check` green.
+
+### 5b specward to zero findings — attended, one PR per module
+The security core is on the one-way list (DESIGN §5), so these PRs run attended, not unattended.
+- Card 0: record the mutation baseline (`just mutation`: killed/total) in the PR body.
+- One card per module, in order of risk: `summary.py`, `proof.py`, `spec.py` (`parse`),
+  `trace.py` (`check`, `accept`, `plan_pr_errors`), then primitive obsession in
+  `spec`/`proof`/`paths` (small domain types, no aliases; types crossing modules are named in the
+  PR body). Behavior-preserving: existing tests are edited only where an import or signature
+  changes, and the PR lists every such edit. Security core stays stdlib-only.
+- Done per card: `just check` green, `just health` shows 0 findings for that module, mutation
+  ratio (killed/total) not lower than card 0. CLI budget: `src/specward/` is 842 lines; up to
+  ~1,000 is fine, more needs a reason in the PR.
+- Done for 5b: `just health` shows 0 findings (the two lock files still skipped).
+- PRs touching `pyproject.toml`, `justfile`, CI, AGENTS.md (5a, 5c) are protected paths: the human
+  reviews those diffs. 5c starts only after the last 5b PR is merged and the human says so.
+- Card 0 and the per-card mutation check are agent steps; a per-module `mutmut` subset is fine
+  when the full run is too slow.
+
+### 5c Absolute gate — after 5b
+- Card 1 (test first): `tools/health_gate.py` (stdlib, ~100 lines, scored by ai-health itself, so
+  small functions and a dataclass for allowlist entries) with a pure `evaluate(...) -> list[str]`
+  and a thin shell that runs `aihealth scan . --config <file> --format json`. Scan JSON: top-level
+  `skipped` (list of `{path, reason}`), per file `findings` (list), `parse_errors` (int),
+  `unknown_suppressions` (list). Red (terse, ≤ 40 lines) on: any finding; a `skipped` file not on
+  the allowlist (this also catches the gate and its tests being skipped as "generated");
+  `parse_errors > 0`; any `unknown_suppressions`; any suppression comment in a scanned file
+  (regex on comment text only, `(#|//)\s*aihealth:\s*disable=`; suppressions are never allowed
+  in the absolute gate); aihealth exit ≠ 0, bad JSON or a failed parser download (one line, no
+  traceback).
+  `--trusted-ref REF`: config and allowlist are each read with `git show REF:<file>` into temp
+  files, so a PR cannot loosen its own gate; a file that does not exist at REF (the PR that adds
+  it) is taken from the head with the line `bootstrap: <file> from head`; a missing REF is red
+  with a hint to fetch. Without the flag it uses the working tree (local, advisory).
+  `.aihealth-allow`: one entry per line, `<path> skip -- <reason>` (reason ≥ 10 chars), `#`
+  comments, blank lines; a malformed line is red. It starts with the two lock files.
+  `tests/test_health_gate.py` (~200 lines): synthetic JSON per condition (incl. `parse_errors: 1`)
+  and the green path; allowlist grammar incl. malformed lines; suppression regex (a `#` comment
+  trips it, a string literal does not); a tmp git repo for `--trusted-ref`, both files missing,
+  toml present but allowlist missing, missing REF. Marker strings (generated and suppression) are
+  built by concatenation. No test runs aihealth itself (no parser download in `just test`).
+  `pyproject.toml`: `pythonpath = ["tools"]` for pytest.
+  Done: the `test:` commit fails (import error), `just test` green after.
+- Card 2: justfile `health-gate` (working tree, no ref, so a fresh clone without `origin/main`
+  works), `check` gains it; pre-commit local hook at the `pre-push` stage only
+  (`uv run python tools/health_gate.py`, `language: system`, `pass_filenames: false`), so red
+  test-first commits are not blocked; CI: step in the `test` job on 3.12 with
+  `--trusted-ref origin/main` (history is already full), cache `~/.cache/tree-sitter-language-pack`
+  keyed on `uv.lock`. CI is the real gate. Done: `just check` green, CI green on the PR (the
+  bootstrap lines appear for `.aihealth-allow`).
+- Residual risk (DESIGN §4): a PR still controls `tools/health_gate.py` and `ci.yml`; the human
+  reads those diffs.
+- Upstream drafts for the human to file: generated marker matched inside string literals and no
+  opt-out (lock.py as the example); duplication with renamed identifiers not detected.
+- Budget (soft): ~100 lines gate, ~200 lines tests, 2 recipes, 1 CI step, 1 hook, ~10 AGENTS
+  lines. Readiness probe ran twice on 2026-12-03; all findings are fixed in this text.
+
 ## Related, outside this repo
 - `kiss` skill in `ditschi/agent-skills` (separate session, local repo
   `/home/family/documents/DIY/sbx/agent-skills`), and `plan-readiness` from ROADMAP 2.
