@@ -29,17 +29,23 @@ def _protected(f: str) -> bool:
     return any(f == p or (p.endswith("/") and f.startswith(p)) for p in PROTECTED)
 
 
+def _has_deletions(count: str) -> bool:
+    """`--numstat` prints `-` for binary files."""
+    return count.isdigit() and count != "0"
+
+
 def _deleted_test_lines(root: Path, rev: str) -> list[str]:
     at_base = set(
         trace.run_git(root, "ls-tree", "-r", "--name-only", rev, "--", "tests/").stdout.split("\n")
     )
     out = trace.run_git(root, "diff", "--numstat", "--no-renames", rev, "HEAD", "--", "tests/")
     rows = (line.split("\t", 2) for line in out.stdout.splitlines())
-    return [f"{f} (-{d})" for _, d, f in rows if d.isdigit() and d != "0" and f in at_base]
+    return [f"{f} (-{d})" for _, d, f in rows if _has_deletions(d) and f in at_base]
 
 
 def _manual(root: Path, cids: set[str], entries: dict[str, lock.Entry]) -> list[str]:
     errors: list[str] = []
+    in_changes = {sid for sid, e in entries.items() if e.change_id in cids}
     dirs = [
         paths.SPECS,
         *(f"{paths.CHANGES}/{c}/specs" for c in paths.active_changes(root, errors)),
@@ -50,22 +56,24 @@ def _manual(root: Path, cids: set[str], entries: dict[str, lock.Entry]) -> list[
             for d in dirs
             for pf in trace.parse_dir(root, d, errors, delta=d != paths.SPECS)
             for s in pf.scenarios
-            if s.verify == "manual" and s.id in entries and entries[s.id].change_id in cids
+            if s.verify == "manual" and s.id in in_changes
         }
     )
 
 
+def _change_kind(sid: str, old: dict[str, lock.Entry], new: dict[str, lock.Entry]) -> str:
+    if sid not in old:
+        return "added"
+    if sid not in new:
+        return "removed"
+    return "changed"
+
+
 def _lock_line(old: dict[str, lock.Entry], new: dict[str, lock.Entry]) -> str:
-    changes = trace.lock_changes(old, new)
-    parts = [
-        f"{label} {', '.join(ids)}"
-        for label, ids in (
-            ("added", [s for s in changes if s not in old]),
-            ("changed", [s for s in changes if s in old and s in new]),
-            ("removed", [s for s in changes if s not in new]),
-        )
-        if ids
-    ]
+    kinds: dict[str, list[str]] = {"added": [], "changed": [], "removed": []}
+    for sid in trace.lock_changes(old, new):
+        kinds[_change_kind(sid, old, new)].append(sid)
+    parts = [f"{kind} {', '.join(ids)}" for kind, ids in kinds.items() if ids]
     return "; ".join(parts) or "unchanged"
 
 
