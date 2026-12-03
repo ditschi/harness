@@ -69,7 +69,7 @@ with the reason.
     files without IDs are never read as text); decode as UTF-8, a decode error → "<file>: cannot
     parse". `.py` → the existing `ast` check. Other extensions → card 1.4 (until then: no error).
   Done: `just test -k S_TRACE_1` green; `just check` green.
-- [ ] **1.4 S-TRACE-12c brace languages.** Red: `test_S_TRACE_12c_*` (every row), S-TRACE-12b
+- [x] **1.4 S-TRACE-12c brace languages.** Red: `test_S_TRACE_12c_*` (every row), S-TRACE-12b
   row 2, S-TRACE-12d rows 1–2. Name each row's JUnit case so that its test name equals the file's
   (e.g. `Test_S_DEMO_01a_opens` for Go), or assert only on `FAIL` lines. Then in `proof.py`, per
   well-formed ID token in a non-Python file:
@@ -124,7 +124,7 @@ with the reason.
 
 <!-- specward:handoff -->
 status: in progress (2026-12-03), unattended executor run
-last card: 1.3
+last card: 1.4
 tests: `just test -k S_TRACE_1` green
 lines: 1006 in `src/specward/` at start (see D7)
 gates: `just check` green

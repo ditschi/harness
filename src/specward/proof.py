@@ -15,7 +15,28 @@ from specward import paths
 START_RE = re.compile(r"(?<![A-Za-z0-9_])(?:test|Test)_(?=S_)")
 ID_RE = re.compile(r"S_[A-Z][A-Z0-9]*_\d{2}[a-z](?![A-Za-z0-9])")
 NAME_RE = re.compile(r"[A-Za-z0-9_]+")
-SOURCE_SUFFIXES = {".py"}
+# R-TRACE-12: assertion tokens of the brace languages (Python is parsed instead).
+C_TOKENS = ("EXPECT_", "ASSERT_", "REQUIRE", "CHECK", "TEST_ASSERT", "assert(")
+GO_TOKENS = (
+    ".Error(",
+    ".Errorf(",
+    ".Fatal(",
+    ".Fatalf(",
+    ".Fail(",
+    ".FailNow(",
+    "assert.",
+    "require.",
+)
+ASSERT_TOKENS: dict[str, tuple[str, ...]] = {
+    ".rs": ("assert",),
+    **dict.fromkeys((".c", ".h", ".cc", ".cpp", ".cxx", ".hpp"), C_TOKENS),
+    ".go": GO_TOKENS,
+    **dict.fromkeys((".js", ".mjs", ".ts", ".tsx"), ("expect(", "assert")),
+    **dict.fromkeys((".kt", ".java"), ("assert", "should", "verify")),
+}
+SOURCE_SUFFIXES = {".py", *ASSERT_TOKENS}
+# Inside a body: double-quoted strings and comments (skipped), and the braces that count.
+BODY_RE = re.compile(r'"(?:\\.|[^"\\])*"|//[^\n]*|/\*.*?\*/|[{}]', re.S)
 OUTCOMES = (("failure", "failed"), ("error", "error"), ("skipped", "skipped"))
 
 
@@ -36,10 +57,15 @@ def scenario_id(name: str) -> str | None:
     return m[0].replace("_", "-") if m else None
 
 
+def _name_at(text: str, pos: int) -> str:
+    m = NAME_RE.match(text, pos)
+    return m[0] if m else ""
+
+
 def test_name(text: str) -> str | None:
     """The run of letters, digits and `_` from the first ID token start (R-TRACE-16)."""
     start = START_RE.search(text)
-    return NAME_RE.findall(text, start.start())[0] if start else None
+    return _name_at(text, start.start()) if start else None
 
 
 def _outcome(case: ET.Element) -> str:
@@ -129,20 +155,63 @@ def _is_hollow(node: ast.AST) -> bool:
     return scenario_id(node.name) is not None and not _asserts(node)
 
 
-def _hollow_python(text: str, rel: str) -> list[str]:
+@dataclass(frozen=True)
+class _Source:
+    rel: str
+    text: str
+
+
+def _hollow_python(src: _Source) -> list[str]:
     try:
-        tree = ast.parse(text, rel)
+        tree = ast.parse(src.text, src.rel)
     except SyntaxError:
-        return [f"{rel}: cannot parse"]
+        return [f"{src.rel}: cannot parse"]
     return [
-        f"{rel}:{node.lineno}: {node.name} asserts nothing"
+        f"{src.rel}:{node.lineno}: {node.name} asserts nothing"
         for node in ast.walk(tree)
         if _is_hollow(node)
     ]
 
 
-def _has_id_token(text: str) -> bool:
-    return any(ID_RE.match(text, start.end()) for start in START_RE.finditer(text))
+def _id_tokens(text: str) -> list[int]:
+    """Start offsets of the ID tokens with a well-formed scenario ID."""
+    return [start.start() for start in START_RE.finditer(text) if ID_RE.match(text, start.end())]
+
+
+@dataclass(frozen=True)
+class _Body:
+    end: int  # offset after the closing brace
+    code: str  # the body without strings and comments
+
+
+def _body(text: str, open_at: int) -> _Body | None:
+    """The body from the `{` at `open_at` to its matching `}`; None if there is none."""
+    depth, pos, code = 0, open_at, []
+    for m in BODY_RE.finditer(text, open_at):
+        code.append(text[pos : m.start()])
+        pos = m.end()
+        if m[0] in ("{", "}"):
+            code.append(m[0])
+            depth += 1 if m[0] == "{" else -1
+            if depth == 0:
+                return _Body(m.end(), "".join(code))
+    return None
+
+
+def _hollow_braces(src: _Source, tokens: tuple[str, ...]) -> list[str]:
+    text, errors, scanned_to = src.text, [], 0
+    for at in _id_tokens(text):
+        if at < scanned_to:
+            continue  # an ID inside a body already scanned (assert message, nested string)
+        open_at = text.find("{", at)
+        body = _body(text, open_at) if open_at >= 0 else None
+        if body is None:
+            return [f"{src.rel}: cannot parse"]
+        scanned_to = body.end
+        if not any(token in body.code for token in tokens):
+            line = text.count("\n", 0, at) + 1
+            errors.append(f"{src.rel}:{line}: {_name_at(text, at)} asserts nothing")
+    return errors
 
 
 def _hollow_in_file(root: Path, rel: str) -> list[str]:
@@ -150,13 +219,16 @@ def _hollow_in_file(root: Path, rel: str) -> list[str]:
         raw = paths.read_bytes(root, rel)
     except (paths.PathError, OSError):
         return []  # symlinks, gitlinks and listed-but-deleted files are not sources
-    if not _has_id_token(raw.decode("latin-1")):  # one char per byte: no decode error
+    if not _id_tokens(raw.decode("latin-1")):  # one char per byte: no decode error
         return []
     try:
-        text = raw.decode("utf-8")
+        src = _Source(rel, raw.decode("utf-8"))
     except UnicodeDecodeError:
         return [f"{rel}: cannot parse"]
-    return _hollow_python(text, rel) if rel.endswith(".py") else []
+    suffix = Path(rel).suffix
+    if suffix == ".py":
+        return _hollow_python(src)
+    return _hollow_braces(src, ASSERT_TOKENS[suffix])
 
 
 def hollow_tests(root: Path, files: list[str]) -> list[str]:
