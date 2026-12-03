@@ -77,7 +77,7 @@ the mutation-testing CI schedule.
 
 <!-- specward:handoff -->
 status: implemented in one run (2026-12-02, branch `agent/rename-decision-review`), no stop;
-  archived; implementation PR open, waiting for the decision review
+  archived; implementation PR #17 open; decision review 2026-12-03: D3–D6 confirmed, no fixes
 last card: 3.3 (review: no findings; implementation PR)
 tests: none in this change (`VERIFY: manual`)
 lines: 0 in `src/specward/`; docs +27/−21 outside this folder, skill 1 line
@@ -104,15 +104,15 @@ decisions (planning session, reversible):
 
 decisions (implementation run 2026-12-02, all two-way; for the decision review):
 - D3 [two-way] Card 0.1 changes no file — chose to tick it in card 1.1's commit; alternatives: an
-  empty commit; why: as D7 of add-plan-readiness (confirmed).
+  empty commit; why: as D7 of add-plan-readiness (confirmed). — confirmed
 - D4 [two-way] DESIGN §1 wording — chose "agents implement unattended while the human is away"
   and "(d) the result is reviewable when the human comes back to it"; alternatives: drop the
-  clause; why: keeps the point that nobody watches the run, without a time of day.
+  clause; why: keeps the point that nobody watches the run, without a time of day. — confirmed
 - D5 [two-way] DESIGN §5 step 3 heading — chose "**Review.**"; alternatives: "**Approve.**";
-  why: the step is reading CI summary and diff before approving.
+  why: the step is reading CI summary and diff before approving. — confirmed
 - D6 [two-way] HANDOFF step 6 still said "next: approve and merge #15" although #15 is merged —
   chose to mark it done while adding step 7; alternatives: add step 7 only; why: the file is the
-  cross-session pointer, a stale step misleads the next session.
+  cross-session pointer, a stale step misleads the next session. — confirmed
 
 answered by the human in the planning grill (2026-12-02):
 - Q1 S-FLOW-03a allows a follow-up in `openspec/ROADMAP.md` when the fix needs new accepted spec
@@ -120,5 +120,5 @@ answered by the human in the planning grill (2026-12-02):
 - Q2 The skill is aligned in this change (card 2.1), not in a later mini PR — yes.
 
 open questions: none.
-Next human steps: decision review of D3–D6; tick S-FLOW-03a in the implementation PR; merge
+Next human steps: tick S-FLOW-03a in the implementation PR; merge
 ditschi/agent-skills#5, then approve and merge the implementation PR.
