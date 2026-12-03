@@ -173,7 +173,9 @@ answered by the human in the planning grill (2026-12-03):
   ID tests warn "assertion not checked", they do not fail); packs later as minis — yes.
 - Q11 `--junit` takes a file or a directory — yes.
 - Q13 GuardedSleep: one ROADMAP line under "later" — yes.
-- Q1, Q14–Q22, Q25–Q27 concern the Rust pilot project (ROADMAP #7; piiscan dropped for cloakrs).
+- Q23 Two existing tests get the named, non-weakening edits in the header — yes. Q24 Budget about
+  100 lines — yes.
+- Q1, Q14–Q22, Q25–Q33 concern the Rust pilot (ROADMAP #7 `ci-parser`, `../ci-parser/HANDOFF.md`).
 
 open questions: none.
 Next human steps: review and merge this plan PR; run `specward accept` for the 12 scenarios.
