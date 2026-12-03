@@ -1,5 +1,6 @@
-"""`specward check --junit`: S-TRACE-10a…12b, 14a."""
+"""`specward check --junit`: S-TRACE-10a…12d, 14a, 16a."""
 
+import os
 import shutil
 import subprocess
 
@@ -337,6 +338,15 @@ def test_S_TRACE_12d_files_that_are_not_scanned(demo, rel, text):
     code, out = demo.run("check", "--junit", "build/junit.xml")
     assert code == 0, out
     assert "FAIL" not in out
+
+
+def test_S_TRACE_12d_non_utf8_file_names_are_scanned(demo):
+    (demo.root / "src").mkdir()
+    (demo.root / "src" / os.fsdecode(b"l\xe9b.rs")).write_text(HOLLOW_RS)
+    demo.write_junit([(OPENS, "passed")])
+    code, out = demo.run("check", "--junit", "build/junit.xml")
+    assert code == 1, out
+    assert f"{OPENS} asserts nothing" in out
 
 
 def test_S_TRACE_12d_junit_outside_a_git_repository_is_a_usage_error(demo):
