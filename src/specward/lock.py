@@ -27,8 +27,12 @@ class LockError(Exception):
     """trace.lock does not follow the format."""
 
 
+def _matches(value: object, pattern: re.Pattern[str]) -> bool:
+    return isinstance(value, str) and pattern.fullmatch(value) is not None
+
+
 def _entry(sid: object, value: object) -> Entry:
-    if not isinstance(sid, str) or not SCENARIO_ID_RE.fullmatch(sid):
+    if not _matches(sid, SCENARIO_ID_RE):
         raise LockError(f"invalid scenario ID {sid!r}")
     if not isinstance(value, dict):
         raise LockError(f"{sid}: entry must be a table")
@@ -37,9 +41,9 @@ def _entry(sid: object, value: object) -> Entry:
     if missing := KEYS - value.keys():
         raise LockError(f"{sid}: missing key {sorted(missing)[0]!r}")
     text_hash, change_id = value["text_hash"], value["change_id"]
-    if not isinstance(text_hash, str) or not HASH_RE.fullmatch(text_hash):
+    if not _matches(text_hash, HASH_RE):
         raise LockError(f"{sid}: invalid text_hash")
-    if not isinstance(change_id, str) or not CHANGE_ID_RE.fullmatch(change_id):
+    if not _matches(change_id, CHANGE_ID_RE):
         raise LockError(f"{sid}: invalid change_id")
     return Entry(text_hash, change_id)
 
