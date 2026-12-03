@@ -114,6 +114,34 @@ def test_S_TRACE_11a_test_case_names_are_checked_against_known_ids(demo, name, e
         assert error in out
 
 
+NO_TEST = "S-DEMO-01a: not proven (no test)"
+
+
+@pytest.mark.parametrize(
+    ("name", "error"),
+    [
+        (f"tests::{OPENS}", None),
+        ("Test_S_DEMO_01a_opens/low", None),
+        (f"{OPENS}()", None),
+        ("test_S_DEMO_01a opens", None),
+        (f"Valve.{OPENS}", None),
+        ("contest_S_DEMO_01a_opens", NO_TEST),
+        ("test_s_demo_01a_opens", NO_TEST),
+        ("tests::test_S_DEMO_1a_opens", "tests::test_S_DEMO_1a_opens: malformed scenario ID"),
+    ],
+    ids=["rust", "go-subtest", "junit4", "free-text", "classname", "contest", "lower", "malformed"],
+)
+def test_S_TRACE_11b_the_id_may_stand_anywhere_in_the_test_case_name(demo, name, error):
+    demo.write_junit([(name, "passed")])
+    code, out = demo.run("check", "--junit", "build/junit.xml")
+    if error is None:
+        assert code == 0, out
+        assert "FAIL" not in out
+    else:
+        assert code == 1, out
+        assert error in out
+
+
 HOLLOW = "tests/test_demo.py:4: test_S_DEMO_01a_opens asserts nothing"
 
 
