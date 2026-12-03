@@ -61,8 +61,8 @@ Everything in this repo is English: code, comments, commits, docs, specs.
 - Target: zero findings. Gate from ROADMAP 5c on; until then `just health` is a report.
 - Never edit `.aihealth.toml`, `.aihealth-allow` or `tools/health_gate.py`. If a smell blocks
   you, restructure, or stop and ask. No `aihealth: disable=` comments, and no generated markers
-  ("do not edit", "@generated", …) in hand-written code. CI reads profile and allowlist from
-  `main`; the human reviews any diff to the gate script.
+  ("do not edit", "@generated", …) in hand-written code. From 5c, CI reads profile and allowlist
+  from `main`; the human reviews any diff to the gate script.
 - Review rules: never drop type hints; no `**kwargs`, dicts or tuples to dodge argument or
   primitive counts (use a dataclass); extract functions only with a clear purpose and name; no
   copied code; no logic in unscanned files (justfile, YAML, heredocs).
