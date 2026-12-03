@@ -6,6 +6,7 @@ import ast
 import re
 import xml.etree.ElementTree as ET
 from pathlib import Path
+from typing import NamedTuple
 
 from specward import paths
 
@@ -18,6 +19,11 @@ class ReportError(Exception):
     """The `--junit` file is not a JUnit report."""
 
 
+class Case(NamedTuple):
+    name: str
+    outcome: str  # passed, failed, error or skipped
+
+
 def scenario_id(name: str) -> str | None:
     m = CARRY_RE.match(name)
     return m[1].replace("_", "-") if m else None
@@ -27,18 +33,18 @@ def _outcome(case: ET.Element) -> str:
     return next((label for tag, label in OUTCOMES if case.find(tag) is not None), "passed")
 
 
-def read_junit(path: Path) -> list[tuple[str, str]]:
-    """(test case name, outcome) for every test case in the report."""
+def read_junit(path: Path) -> list[Case]:
+    """Name and outcome of every test case in the report."""
     try:
         root = ET.parse(path).getroot()
     except (ET.ParseError, OSError) as exc:
         raise ReportError(f"{path.as_posix()}: not a JUnit report") from exc
     if root.tag not in ("testsuites", "testsuite"):
         raise ReportError(f"{path.as_posix()}: not a JUnit report")
-    return [(case.get("name", ""), _outcome(case)) for case in root.iter("testcase")]
+    return [Case(case.get("name", ""), _outcome(case)) for case in root.iter("testcase")]
 
 
-def _outcomes_by_id(cases: list[tuple[str, str]]) -> dict[str, set[str]]:
+def _outcomes_by_id(cases: list[Case]) -> dict[str, set[str]]:
     outcomes: dict[str, set[str]] = {}
     for name, outcome in cases:
         if sid := scenario_id(name):
@@ -46,7 +52,7 @@ def _outcomes_by_id(cases: list[tuple[str, str]]) -> dict[str, set[str]]:
     return outcomes
 
 
-def unproven(required: list[str], cases: list[tuple[str, str]]) -> list[str]:
+def unproven(required: list[str], cases: list[Case]) -> list[str]:
     """Errors for required scenario IDs without a test case, or with one that did not pass."""
     outcomes = _outcomes_by_id(cases)
     errors = []
@@ -59,7 +65,7 @@ def unproven(required: list[str], cases: list[tuple[str, str]]) -> list[str]:
     return errors
 
 
-def bad_names(known: set[str], cases: list[tuple[str, str]]) -> list[str]:
+def bad_names(known: set[str], cases: list[Case]) -> list[str]:
     """Errors for test cases with a malformed scenario ID or one that no scenario has."""
     errors = []
     for name in sorted({name for name, _ in cases}):
@@ -71,7 +77,7 @@ def bad_names(known: set[str], cases: list[tuple[str, str]]) -> list[str]:
     return errors
 
 
-def skipped(delta_only: set[str], cases: list[tuple[str, str]]) -> list[str]:
+def skipped(delta_only: set[str], cases: list[Case]) -> list[str]:
     """Errors for delta-only scenarios with a skipped test case (R-TRACE-14)."""
     seen = {scenario_id(name) for name, outcome in cases if outcome == "skipped"}
     return [f"{sid}: test skipped" for sid in sorted(delta_only & seen)]
