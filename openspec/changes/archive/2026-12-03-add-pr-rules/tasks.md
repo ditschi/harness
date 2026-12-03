@@ -95,7 +95,7 @@ with the reason.
   to the delta; `git mv` the folder to `openspec/changes/archive/<date>-add-pr-rules/`.
   Done: `uv run specward check` ends with `0 in active changes (0 accepted)` and reports every spec
   scenario accepted; `trace.lock` unchanged by this card.
-- [ ] **2.4 Review and PR.** Review `git diff origin/main...HEAD` (code-review skill or careful
+- [x] **2.4 Review and PR.** Review `git diff origin/main...HEAD` (code-review skill or careful
   self-review), fix confirmed findings (red test first), open the implementation PR. The body
   lists the decision entries for the decision review. This PR must pass its own new rules in CI
   (it touches no `trace.lock`).
@@ -103,11 +103,13 @@ with the reason.
 ## Handoff
 
 <!-- specward:handoff -->
-status: planned (2026-12-03), plan PR open, waiting for `specward accept add-pr-rules`
-last card: none
-tests: none yet
-lines: 676 in `src/specward/` (target about 790)
-gates: `uv run specward check` green on the plan branch
+status: implemented in one run (2026-12-03, branch `agent/add-pr-rules`), no stop; archived;
+  implementation PR open; waiting for the decision review of D7–D11
+last card: 2.4 (self-review of `git diff origin/main...HEAD`: no confirmed bugs; one open point)
+tests: 121 → 142 (+14a ×5, 13a ×5, 13b, 15a ×8, 15b ×2; 12b renamed)
+lines: 676 → 842 in `src/specward/` (summary.py 90, trace.py +60, proof.py +9, cli.py +7)
+gates: `just check` green after each card; `specward check --base 75ee03a` on the plan PR's
+  head (b2da631) is green, so #18 would have passed R-TRACE-13
 
 readiness probe (subagent, 2026-12-03), no blockers; all findings fixed in the plan:
 - S-TRACE-13a rows 4/5 also trigger draft / "not accepted" errors → THEN says "output contains";
@@ -137,6 +139,26 @@ decisions (planning session, reversible):
 - D6 [two-way] The plan PR rule counts committed changes only (`BASE...HEAD`) — alternatives:
   include the working tree; why: CI sees commits only, and local runs should match CI.
 
+decisions (implementation run 2026-12-03, all two-way; for the decision review):
+- D7 [two-way] Budget overrun: 842 lines instead of about 805 — chose to keep it; alternatives:
+  squeeze comprehensions; why: ruff formatting splits the comprehensions over several lines, the
+  logic is about the size planned, and 842 is well under the ~1,000 soft target.
+- D8 [two-way] `summary.py` reuses `trace` helpers, so `_parse_dir` became `parse_dir` and the git
+  helpers (`run_git`, `merge_base`, `changed_files`, `lock_at`, `lock_changes`) are public —
+  alternatives: duplicate them in `summary.py`; why: one place for git calls, no copy.
+- D9 [two-way] `--summary FILE` is relative to the current directory like `--junit`, and its
+  directory must exist (no `mkdir`) — alternatives: create parents; why: CI's
+  `$GITHUB_STEP_SUMMARY` always exists, and no other option creates directories.
+- D10 [two-way] An unreadable lock at the base or HEAD prints `- trace.lock: unreadable` in the
+  summary — alternatives: let the summary crash; why: the summary must not change the exit code;
+  `check` already reports the bad lock.
+- D11 [two-way] Card 0.1 changes no file — chose to tick it in card 1.1's commit (as D3 of
+  rename-decision-review, confirmed).
+
+open after review (not fixed, for the human):
+- `--summary` to a path whose directory does not exist raises a traceback (exit 1). Not reachable
+  in CI; a usage error would change the exit code too, so it was left as is.
+
 for later changes:
 - REMOVED requirements: `accept` does not delete lock entries, and archiving a REMOVED scenario
   would leave an orphan lock entry. Needs its own change before the first REMOVED requirement.
@@ -148,5 +170,5 @@ answered by the human in the planning grill (2026-12-03):
 - Q3 Drop "new tests with/without ID" from the summary and DESIGN §6 — yes.
 
 open questions: none.
-Next human steps: `uv run specward accept add-pr-rules` on the plan branch, commit
-`openspec/trace.lock` ("chore: accept add-pr-rules"), push, approve, merge.
+Next human steps: decision review of D7–D11; check the job summary of the PR's CI run; approve
+and merge.
