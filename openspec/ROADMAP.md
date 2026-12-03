@@ -189,6 +189,38 @@ The security core is on the one-way list (DESIGN §5), so these PRs run attended
 - Budget (soft): ~100 lines gate, ~200 lines tests, 2 recipes, 1 CI step, 1 hook, ~10 AGENTS
   lines. Readiness probe ran twice on 2026-12-03; all findings are fixed in this text.
 
+## 6 `generalize-test-proof` — planned 2026-12-03 → `v0.3.0`
+Make the test proof language-generic so non-Python projects can use the gate. Plan PR ditschi/specward#26 with the
+change folder `openspec/changes/generalize-test-proof/` (decisions and grill answers in its
+`tasks.md` handoff).
+- ID token `test_S_AREA_NNx` / `Test_S_AREA_NNx` anywhere in the JUnit test name, with word
+  boundaries (nextest `tests::…`, Go subtests, JUnit4 `…()`, Catch2/Jest free text).
+- Hollow-test check over all git-tracked and untracked-not-ignored files with an ID token: Python
+  by `ast`; Rust, C/C++, Go, JS/TS, Kotlin/Java by one brace rule with assertion tokens per
+  language. Unchecked ID tests warn ("assertion not checked").
+- `--junit PATH` takes a file or a directory of reports (Gradle writes one file per class).
+- Runs before 5b: both touch `proof.py` and `trace.py`, and 5b should refactor the generalized
+  code, not the old one. Pilot #4 continues in parallel on `v0.2.0`.
+
+## 7 Rust pilot — after `v0.3.0`
+Session input: `../piiscan/HANDOFF.md`. Phase 0: the human evaluates the existing tool `cloakrs`
+(static review: IBAN and Steuer-ID checksums yes, pre-commit hook yes, no inline suppression, no
+German phone/plate/RVNR detectors). If it fits, it is used and another Rust pilot is chosen;
+otherwise `piiscan` (German PII pre-commit scanner, public, MIT) is built like pilot #4, with
+change 1 `add-checksum-detectors`. Findings to `docs/pilot/piiscan.md`.
+
+## Language packs — minis, after each pilot scaffold
+`packs/<lang>/` and `packs/common/` here: AGENTS snippet (test naming, brace-rule conventions),
+justfile recipes, CI job, runner config (e.g. nextest JUnit path). Plain files copied by hand,
+extracted from the pilots (Python from #4, Rust from #7). No Copier until a third project or manual
+pack updates went wrong twice (DESIGN §9).
+
+## Later
+- GuardedSleep (Rust workspace, Android Kotlin, web TS) adopts specward; needs its own migration
+  plan (it already has `openspec/`).
+- `lockvet` + `actions/dependency-review-action` (allow-licenses) in specward CI and the pilots
+  once an agent PR adds a dependency; pin by SHA.
+
 ## Related, outside this repo
 - `kiss` skill in `ditschi/agent-skills` (separate session, local repo
   `/home/family/documents/DIY/sbx/agent-skills`), and `plan-readiness` from ROADMAP 2.
