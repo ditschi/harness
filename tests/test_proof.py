@@ -67,6 +67,10 @@ def test_S_TRACE_10c_summary_counts_verified_and_manual_scenarios(repo, flags):
     repo.write_spec("demo", THREE)
     repo.write_lock(accepted(THREE))
     repo.write_junit([(OPENS, "passed"), ("test_S_DEMO_01c_closes", "passed")])
+    repo.write_test_file(
+        "tests/test_demo.py",
+        f"def {OPENS}():\n    assert True\n\n\ndef test_S_DEMO_01c_closes():\n    assert True\n",
+    )
     repo.git_commit()
     code, out = repo.run("check", "--junit", "build/junit.xml", *flags)
     assert code == 0, out
@@ -368,3 +372,30 @@ def test_S_TRACE_14a_delta_tests_may_be_red_or_missing_not_skipped(demo, cases, 
         assert out.count("S-DEMO-02a: test skipped") == 1
     else:
         assert code == 0, out
+
+
+UNCHECKED = f"WARN {OPENS}: assertion not checked"
+
+
+@pytest.mark.parametrize(
+    ("name", "rel", "text", "warning"),
+    [
+        (f"{OPENS}[low]", "tests/test_demo.py", f"def {OPENS}():\n    assert True\n", False),
+        (f"tests::{OPENS}", "src/lib.rs", f"fn {OPENS}() {{ assert!(open()); }}\n", False),
+        (CATCH2, "test/valve_test.cpp", f'TEST_CASE("{CATCH2}") {{ REQUIRE(open()); }}\n', False),
+        (OPENS, "Tests/Valve.swift", f"func {OPENS}() {{ XCTAssert(open()) }}\n", True),
+        (OPENS, None, None, True),
+    ],
+    ids=["python", "rust", "catch2", "unknown-extension", "no-source"],
+)
+def test_S_TRACE_16a_id_tests_without_a_checked_source_warn(demo, name, rel, text, warning):
+    if rel is not None:
+        demo.write_test_file(rel, text)
+    demo.write_junit([(name, "passed")])
+    code, out = demo.run("check", "--junit", "build/junit.xml")
+    assert code == 0, out
+    if warning:
+        assert out.splitlines()[0] == UNCHECKED, out
+        assert len(out.splitlines()) == 2, out
+    else:
+        assert len(out.splitlines()) == 1, out
