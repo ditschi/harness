@@ -18,6 +18,7 @@ build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
+    "aihealth",
     "hypothesis>=6",
     "mutmut>=3.9.0",
     "pre-commit>=4.7.0",
@@ -45,3 +46,6 @@ also_copy = ["openspec/", "docs/", "pyproject.toml"]
 # Mutated modules import mutmut's trampoline, which the stdlib-only check rightly rejects.
 pytest_add_cli_args = ["--deselect", "tests/test_dependency_rule.py"]
 pytest_add_cli_args_test_selection = ["tests/"]
+
+[tool.uv.sources]
+aihealth = { git = "https://github.com/epatel/ai-health", rev = "1c233dd" }

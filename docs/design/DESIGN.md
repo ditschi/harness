@@ -45,6 +45,11 @@ fails rule 1, and the lock writer is a few stdlib lines (rule 2). `specward` has
 dependencies; adding one needs a line here with date, package and reason.
 Record: 2026-12-02, `mutmut` 3.9.0 (released 2026-11-28, BSD-3-Clause) added to the `dev` group
 for the nightly mutation-testing job (§8).
+Record: 2026-12-03, `aihealth` 0.7.2 (epatel/ai-health, released 2026-11-28, MIT) added to the
+`dev` group, pinned to git rev `1c233dd` because it is not on PyPI. It fails "established" (one
+maintainer); accepted because it is dev-only, runs as a subprocess outside the security core and
+is replaceable behind `just health`. Its parser pack downloads ~23 MB of native parsers on first
+use into `~/.cache/tree-sitter-language-pack`, outside `uv.lock`.
 
 ## 3. Threat model
 
