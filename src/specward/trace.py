@@ -46,13 +46,13 @@ def require_commit(root: Path, ref: str) -> None:
         raise UsageError(f"--base {ref!r}: not a commit")
 
 
-def _git(root: Path, *args: str) -> subprocess.CompletedProcess[str]:
+def run_git(root: Path, *args: str) -> subprocess.CompletedProcess[str]:
     cmd = ["git", "-C", str(root), "-c", "core.quotepath=off", *args]
     return subprocess.run(cmd, capture_output=True, text=True)
 
 
 def merge_base(root: Path, ref: str) -> str:
-    out = _git(root, "merge-base", ref, "HEAD")
+    out = run_git(root, "merge-base", ref, "HEAD")
     if out.returncode != 0:
         raise UsageError(f"--base {ref!r}: no merge base with HEAD")
     return out.stdout.strip()
@@ -60,13 +60,13 @@ def merge_base(root: Path, ref: str) -> str:
 
 def changed_files(root: Path, rev: str) -> list[str]:
     """Files changed by the commits since `rev` (renames count as delete plus add)."""
-    out = _git(root, "diff", "--name-only", "--no-renames", rev, "HEAD")
+    out = run_git(root, "diff", "--name-only", "--no-renames", rev, "HEAD")
     return out.stdout.splitlines()
 
 
 def lock_at(root: Path, rev: str) -> dict[str, lock.Entry]:
     """`trace.lock` as committed at `rev`; empty when it does not exist there."""
-    out = _git(root, "show", f"{rev}:{lock.LOCK}")
+    out = run_git(root, "show", f"{rev}:{lock.LOCK}")
     return lock.parse_lock(out.stdout) if out.returncode == 0 else {}
 
 
@@ -103,7 +103,7 @@ def plan_pr_errors(root: Path, base: str) -> list[str]:
     ]
 
 
-def _parse_dir(root: Path, rel_dir: str, errors: list[str], delta: bool) -> list[spec.ParsedFile]:
+def parse_dir(root: Path, rel_dir: str, errors: list[str], delta: bool) -> list[spec.ParsedFile]:
     parsed = []
     for rel in paths.spec_files(root, rel_dir, errors):
         try:
@@ -139,11 +139,11 @@ def check(root: Path, base: str | None = None, junit: Path | None = None) -> Res
         raise UsageError(f"--junit {junit.as_posix()}: no such file")
     errors: list[str] = []
     warnings: list[str] = []
-    specs = _parse_dir(root, paths.SPECS, errors, delta=False)
+    specs = parse_dir(root, paths.SPECS, errors, delta=False)
     deltas = [
         (cid, pf)
         for cid in paths.active_changes(root, errors)
-        for pf in _parse_dir(root, f"{paths.CHANGES}/{cid}/specs", errors, delta=True)
+        for pf in parse_dir(root, f"{paths.CHANGES}/{cid}/specs", errors, delta=True)
     ]
     entries = _read_lock(root, errors)
 
@@ -226,7 +226,7 @@ def accept(
         print(f"specward: error: unknown change {change_id!r}")
         return 2
     errors: list[str] = []
-    deltas = _parse_dir(root, f"{paths.CHANGES}/{change_id}/specs", errors, delta=True)
+    deltas = parse_dir(root, f"{paths.CHANGES}/{change_id}/specs", errors, delta=True)
     entries = _read_lock(root, errors)
     errors += [f"{pf.file}:{no}: open question" for pf in deltas for no in pf.open_lines]
     todo = [s for pf in deltas for s in pf.scenarios if s.section in ACCEPTABLE]

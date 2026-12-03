@@ -8,7 +8,7 @@ import sys
 from collections.abc import Sequence
 from pathlib import Path
 
-from specward import __version__, trace
+from specward import __version__, summary, trace
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -26,6 +26,9 @@ def build_parser() -> argparse.ArgumentParser:
         type=Path,
         metavar="FILE",
         help="JUnit report: accepted scenarios need passing tests",
+    )
+    check_p.add_argument(
+        "--summary", type=Path, metavar="FILE", help="append a PR summary (needs --base)"
     )
 
     accept_p = commands.add_parser("accept", help="accept a change's scenarios (human only)")
@@ -47,7 +50,11 @@ def main(argv: Sequence[str] | None = None) -> int:
             root, args.change_id, stdin_isatty=sys.stdin.isatty(), env=os.environ, input_fn=input
         )
     try:
+        if args.summary is not None and args.base is None:
+            raise trace.UsageError("--summary needs --base")
         result = trace.check(root, args.base, args.junit)
+        if args.summary is not None:
+            summary.write(root, args.base, args.summary)
     except trace.UsageError as exc:
         print(f"specward: error: {exc}", file=sys.stderr)
         return 2

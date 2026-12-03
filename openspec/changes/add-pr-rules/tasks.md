@@ -54,7 +54,7 @@ with the reason.
   `S-DEMO-01a` into the base lock.
   No merge base → usage error "--base REF: no merge base with HEAD" (exit 2).
   Done: `just test -k S_TRACE_13` green; `just check` green.
-- [ ] **1.4 R-TRACE-15 summary.** Red: `test_S_TRACE_15a_*` (every row) and `test_S_TRACE_15b_*`.
+- [x] **1.4 R-TRACE-15 summary.** Red: `test_S_TRACE_15a_*` (every row) and `test_S_TRACE_15b_*`.
   Then a new module `src/specward/summary.py` (not part of the security core; may import `trace`,
   `lock`, `spec`), `--summary FILE` in `cli.py`; without `--base` → `UsageError("--summary needs
   --base")`. Output appended to FILE, nothing extra on stdout:
