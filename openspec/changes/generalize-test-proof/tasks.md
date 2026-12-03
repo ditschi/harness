@@ -43,7 +43,7 @@ with the reason.
   existing `[param]` tests stay green. "ok" rows assert exit 0 and no `FAIL` line (R-TRACE-16
   warnings may appear until sources exist).
   Done: `just test -k S_TRACE_1` green; `just check` green.
-- [ ] **1.2 S-TRACE-10e report directory.** Red: `test_S_TRACE_10e_*` (every row). Then `--junit`
+- [x] **1.2 S-TRACE-10e report directory.** Red: `test_S_TRACE_10e_*` (every row). Then `--junit`
   accepts a directory. In `trace.check` (it owns `UsageError`; `proof` cannot import it): the
   existing check becomes `junit.exists()` (missing → "--junit <path>: no such file", unchanged);
   a directory → `sorted(path.rglob("*.xml"))`, empty → `UsageError("--junit <path>: no JUnit
@@ -124,7 +124,7 @@ with the reason.
 
 <!-- specward:handoff -->
 status: in progress (2026-12-03), unattended executor run
-last card: 1.1
+last card: 1.2
 tests: `just test -k S_TRACE_1` green
 lines: 1006 in `src/specward/` at start (see D7)
 gates: `just check` green

@@ -24,8 +24,8 @@ def build_parser() -> argparse.ArgumentParser:
     check_p.add_argument(
         "--junit",
         type=Path,
-        metavar="FILE",
-        help="JUnit report: accepted scenarios need passing tests",
+        metavar="PATH",
+        help="JUnit report or directory of reports: accepted scenarios need passing tests",
     )
     check_p.add_argument(
         "--summary", type=Path, metavar="FILE", help="append a PR summary (needs --base)"

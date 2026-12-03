@@ -96,11 +96,11 @@ def skipped(delta_only: set[str], cases: list[Case]) -> list[str]:
 
 
 def check_report(
-    junit: Path, required: list[str], known: set[str], delta_only: set[str]
+    reports: list[Path], required: list[str], known: set[str], delta_only: set[str]
 ) -> tuple[list[str], int]:
     """Errors and the number of verified scenarios (R-TRACE-10, 11, 14)."""
     try:
-        cases = read_junit(junit)
+        cases = [case for path in reports for case in read_junit(path)]
     except ReportError as exc:
         return [str(exc)], 0
     missing = unproven(required, cases)
