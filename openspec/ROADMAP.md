@@ -134,10 +134,11 @@ pin, gate semantics, new types that cross module boundaries in the security core
   `PROTECTED`" (trigger: an agent edited the gate) and "ratchet gate for repos with debt"
   (trigger: a repo with findings adopts this standard). Done: `just check` green.
 
-### 5b specward to zero findings — attended, one PR per module
-The security core is on the one-way list (DESIGN §5), so these PRs run attended, not unattended.
+### 5b specward to zero findings — attended, one PR
+The security core is on the one-way list (DESIGN §5), so this PR runs attended, not unattended.
 - Card 0: record the mutation baseline (`just mutation`: killed/total) in the PR body.
-- One card per module, in order of risk: `summary.py`, `proof.py`, `spec.py` (`parse`),
+- One card (commit) per module in a single PR (human decision, replaces one PR per module), in
+  order of risk: `summary.py`, `proof.py`, `spec.py` (`parse`),
   `trace.py` (`check`, `accept`, `plan_pr_errors`), then primitive obsession in
   `spec`/`proof`/`paths` (small domain types, no aliases; types crossing modules are named in the
   PR body). Behavior-preserving: existing tests are edited only where an import or signature
@@ -147,7 +148,7 @@ The security core is on the one-way list (DESIGN §5), so these PRs run attended
   ~1,000 is fine, more needs a reason in the PR.
 - Done for 5b: `just health` shows 0 findings (the two lock files still skipped).
 - PRs touching `pyproject.toml`, `justfile`, CI, AGENTS.md (5a, 5c) are protected paths: the human
-  reviews those diffs. 5c starts only after the last 5b PR is merged and the human says so.
+  reviews those diffs. 5c starts only after the 5b PR is merged and the human says so.
 - Card 0 and the per-card mutation check are agent steps; a per-module `mutmut` subset is fine
   when the full run is too slow.
 
