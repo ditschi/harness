@@ -49,8 +49,9 @@ Conversation in German, repo in English. Read first: `AGENTS.md`, `docs/design/D
    merged (#20); CI runs once per PR push since #21.
 9. Pilot planned (#19); after 1c: tag `v0.2.0` and `--summary` from the start (ROADMAP 4).
 10. Code health (ROADMAP 5): plan merged (#23, #24); 5a (aihealth dev dep, `.aihealth.toml`,
-    `just health`, AGENTS block) on `agent/code-health-5a`. Next: 5b, attended, one PR per module.
-    Upstream fixes for epatel/ai-health#11/#12 are being prepared in the ai-health repo.
+    `just health`, AGENTS block) merged (#25). 5b (all modules to zero findings) in one PR on
+    `agent/code-health-5b`; it replaces #28/#29. Upstream fixes for epatel/ai-health#11/#12:
+    epatel/ai-health#13; bump the aihealth pin after its release. Next: 5c after 5b is merged.
 
 ## Open points (not blocking)
 

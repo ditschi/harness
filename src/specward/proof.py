@@ -5,6 +5,7 @@ from __future__ import annotations
 import ast
 import re
 import xml.etree.ElementTree as ET
+from dataclasses import dataclass
 from pathlib import Path
 
 from specward import paths
@@ -18,6 +19,12 @@ class ReportError(Exception):
     """The `--junit` file is not a JUnit report."""
 
 
+@dataclass(frozen=True)
+class Case:
+    name: str
+    outcome: str  # passed, failed, error or skipped
+
+
 def scenario_id(name: str) -> str | None:
     m = CARRY_RE.match(name)
     return m[1].replace("_", "-") if m else None
@@ -27,23 +34,28 @@ def _outcome(case: ET.Element) -> str:
     return next((label for tag, label in OUTCOMES if case.find(tag) is not None), "passed")
 
 
-def read_junit(path: Path) -> list[tuple[str, str]]:
-    """(test case name, outcome) for every test case in the report."""
+def read_junit(path: Path) -> list[Case]:
+    """Name and outcome of every test case in the report."""
     try:
         root = ET.parse(path).getroot()
     except (ET.ParseError, OSError) as exc:
         raise ReportError(f"{path.as_posix()}: not a JUnit report") from exc
     if root.tag not in ("testsuites", "testsuite"):
         raise ReportError(f"{path.as_posix()}: not a JUnit report")
-    return [(case.get("name", ""), _outcome(case)) for case in root.iter("testcase")]
+    return [Case(case.get("name", ""), _outcome(case)) for case in root.iter("testcase")]
 
 
-def unproven(required: list[str], cases: list[tuple[str, str]]) -> list[str]:
-    """Errors for required scenario IDs without a test case, or with one that did not pass."""
+def _outcomes_by_id(cases: list[Case]) -> dict[str, set[str]]:
     outcomes: dict[str, set[str]] = {}
-    for name, outcome in cases:
-        if sid := scenario_id(name):
-            outcomes.setdefault(sid, set()).add(outcome)
+    for case in cases:
+        if sid := scenario_id(case.name):
+            outcomes.setdefault(sid, set()).add(case.outcome)
+    return outcomes
+
+
+def unproven(required: list[str], cases: list[Case]) -> list[str]:
+    """Errors for required scenario IDs without a test case, or with one that did not pass."""
+    outcomes = _outcomes_by_id(cases)
     errors = []
     for sid in required:
         seen = outcomes.get(sid)
@@ -54,10 +66,10 @@ def unproven(required: list[str], cases: list[tuple[str, str]]) -> list[str]:
     return errors
 
 
-def bad_names(known: set[str], cases: list[tuple[str, str]]) -> list[str]:
+def bad_names(known: set[str], cases: list[Case]) -> list[str]:
     """Errors for test cases with a malformed scenario ID or one that no scenario has."""
     errors = []
-    for name in sorted({name for name, _ in cases}):
+    for name in sorted({case.name for case in cases}):
         sid = scenario_id(name)
         if sid is None and name.startswith("test_S_"):
             errors.append(f"{name}: malformed scenario ID")
@@ -66,9 +78,9 @@ def bad_names(known: set[str], cases: list[tuple[str, str]]) -> list[str]:
     return errors
 
 
-def skipped(delta_only: set[str], cases: list[tuple[str, str]]) -> list[str]:
+def skipped(delta_only: set[str], cases: list[Case]) -> list[str]:
     """Errors for delta-only scenarios with a skipped test case (R-TRACE-14)."""
-    seen = {scenario_id(name) for name, outcome in cases if outcome == "skipped"}
+    seen = {scenario_id(case.name) for case in cases if case.outcome == "skipped"}
     return [f"{sid}: test skipped" for sid in sorted(delta_only & seen)]
 
 
@@ -99,28 +111,36 @@ def _asserts(func: ast.AST) -> bool:
     )
 
 
+def _is_hollow(node: ast.AST) -> bool:
+    if not isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef):
+        return False
+    return scenario_id(node.name) is not None and not _asserts(node)
+
+
+def _hollow_in_file(root: Path, rel: str) -> list[str]:
+    try:
+        tree = ast.parse(paths.read_text(root, rel), rel)
+    except paths.PathError as exc:
+        return [str(exc)]
+    except SyntaxError:
+        return [f"{rel}: cannot parse"]
+    return [
+        f"{rel}:{node.lineno}: {node.name} asserts nothing"
+        for node in ast.walk(tree)
+        if _is_hollow(node)
+    ]
+
+
 def hollow_tests(root: Path) -> list[str]:
     """Errors for test functions that carry a scenario ID but assert nothing (R-TRACE-12)."""
-    errors: list[str] = []
     try:
         base = paths.safe_path(root, "tests")
     except paths.PathError as exc:
         return [str(exc)]
-    for path in sorted(base.rglob("*.py")) if base.is_dir() else []:
-        rel = path.relative_to(root).as_posix()
-        try:
-            tree = ast.parse(paths.read_text(root, rel), rel)
-        except paths.PathError as exc:
-            errors.append(str(exc))
-            continue
-        except SyntaxError:
-            errors.append(f"{rel}: cannot parse")
-            continue
-        errors += [
-            f"{rel}:{node.lineno}: {node.name} asserts nothing"
-            for node in ast.walk(tree)
-            if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef)
-            and scenario_id(node.name)
-            and not _asserts(node)
-        ]
-    return errors
+    if not base.is_dir():
+        return []
+    return [
+        error
+        for path in sorted(base.rglob("*.py"))
+        for error in _hollow_in_file(root, path.relative_to(root).as_posix())
+    ]

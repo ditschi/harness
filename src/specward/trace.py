@@ -11,6 +11,7 @@ from specward import lock, paths, proof, spec
 
 MAX_LINES = 40
 ACCEPTABLE = ("ADDED", "MODIFIED")
+CHANGES_PREFIX = f"{paths.CHANGES}/"
 
 
 class UsageError(Exception):
@@ -79,19 +80,27 @@ def lock_changes(old: dict[str, lock.Entry], new: dict[str, lock.Entry]) -> dict
     }
 
 
+def _outside_changes(files: list[str]) -> list[str]:
+    return [
+        f"{f}: a PR that changes trace.lock may touch only {CHANGES_PREFIX}"
+        for f in files
+        if f != lock.LOCK and not f.startswith(CHANGES_PREFIX)
+    ]
+
+
+def _touched_changes(files: list[str]) -> set[str]:
+    """IDs of the change folders with a changed file inside."""
+    return {f.split("/")[2] for f in files if f.startswith(CHANGES_PREFIX) and f.count("/") > 2}
+
+
 def plan_pr_errors(root: Path, base: str) -> list[str]:
     """A PR that changes trace.lock touches only change folders (R-TRACE-13)."""
     rev = merge_base(root, base)
     files = changed_files(root, rev)
     if lock.LOCK not in files:
         return []
-    prefix = f"{paths.CHANGES}/"
-    errors = [
-        f"{f}: a PR that changes trace.lock may touch only {prefix}"
-        for f in files
-        if f != lock.LOCK and not f.startswith(prefix)
-    ]
-    touched = {f.split("/")[2] for f in files if f.startswith(prefix) and f.count("/") > 2}
+    errors = _outside_changes(files)
+    touched = _touched_changes(files)
     try:
         changes = lock_changes(lock_at(root, rev), lock_at(root, "HEAD"))
     except lock.LockError as exc:
@@ -130,77 +139,160 @@ def _read_lock(root: Path, errors: list[str]) -> dict[str, lock.Entry]:
     return {}
 
 
-def check(root: Path, base: str | None = None, junit: Path | None = None) -> Result:
-    """Default check, stricter against a base commit, test proof with a JUnit report."""
+@dataclass
+class _Index:
+    """Scenarios by ID and the lock entries that `check` compares them with."""
+
+    in_spec: dict[str, spec.Scenario]
+    in_delta: dict[str, tuple[str, spec.Scenario]]  # ID -> (change ID, scenario)
+    entries: dict[str, lock.Entry]
+
+    def _lock_target(self, sid: str, entry: lock.Entry) -> spec.Scenario | None:
+        # Decision 1: an entry of an active change is compared to that change's delta.
+        cid, delta_s = self.in_delta.get(sid, (None, None))
+        return delta_s if cid == entry.change_id else self.in_spec.get(sid, delta_s)
+
+    def lock_errors(self) -> list[str]:
+        errors = []
+        for sid, entry in sorted(self.entries.items()):
+            target = self._lock_target(sid, entry)
+            if target is None:
+                errors.append(f"{sid}: in trace.lock but scenario not found")
+            elif target.text_hash != entry.text_hash:
+                errors.append(f"{sid}: text changed since acceptance")
+        not_accepted = sorted(self.in_spec.keys() - self.entries.keys())
+        return errors + [f"{sid}: not accepted" for sid in not_accepted]
+
+    def drafts(self) -> list[tuple[str, str]]:
+        """(ID, change ID) of delta scenarios not accepted for their change."""
+        return [
+            (sid, cid)
+            for sid, (cid, _) in sorted(self.in_delta.items())
+            if sid not in self.entries or self.entries[sid].change_id != cid
+        ]
+
+    def proof_errors(self, root: Path, junit: Path) -> tuple[list[str], str]:
+        """Test proof errors and the `N verified, M manual` part of the summary."""
+        required = sorted(sid for sid, s in self.in_spec.items() if s.verify == "test")
+        manual = sum(s.verify == "manual" for s in self.in_spec.values())
+        known = self.in_spec.keys() | self.in_delta.keys()
+        delta_only = self.in_delta.keys() - self.in_spec.keys()
+        found, verified = proof.check_report(junit, required, known, delta_only)
+        return found + proof.hollow_tests(root), f", {verified} verified, {manual} manual"
+
+    def counts(self, verified: str, drafts: int) -> str:
+        accepted = len(self.in_spec.keys() & self.entries.keys())
+        return (
+            f"{len(self.in_spec)} spec scenarios ({accepted} accepted{verified}), "
+            f"{len(self.in_delta)} in active changes ({len(self.in_delta) - drafts} accepted)"
+        )
+
+
+def _parse_deltas(root: Path, errors: list[str]) -> list[tuple[str, spec.ParsedFile]]:
+    return [
+        (cid, pf)
+        for cid in paths.active_changes(root, errors)
+        for pf in parse_dir(root, f"{paths.CHANGES}/{cid}/specs", errors, delta=True)
+    ]
+
+
+def _open_questions(files: list[spec.ParsedFile]) -> list[str]:
+    return [f"{pf.file}:{no}: open question" for pf in files for no in pf.open_lines]
+
+
+def _require_inputs(root: Path, base: str | None, junit: Path | None) -> None:
     require_openspec(root)
     if base is not None:
         require_commit(root, base)
     if junit is not None and not junit.is_file():
         raise UsageError(f"--junit {junit.as_posix()}: no such file")
-    errors: list[str] = []
-    warnings: list[str] = []
-    specs = parse_dir(root, paths.SPECS, errors, delta=False)
-    deltas = [
-        (cid, pf)
-        for cid in paths.active_changes(root, errors)
-        for pf in parse_dir(root, f"{paths.CHANGES}/{cid}/specs", errors, delta=True)
-    ]
-    entries = _read_lock(root, errors)
 
+
+def _index_specs(specs: list[spec.ParsedFile], errors: list[str]) -> dict[str, spec.Scenario]:
     in_spec: dict[str, spec.Scenario] = {}
     for s in (s for pf in specs for s in pf.scenarios):
         if s.id in in_spec:
             errors.append(f"{s.id}: duplicate ID ({in_spec[s.id].where}, {s.where})")
         in_spec.setdefault(s.id, s)
-    in_delta: dict[str, tuple[str, spec.Scenario]] = {}
-    for cid, s in ((cid, s) for cid, pf in deltas for s in pf.scenarios):
-        if s.section not in ACCEPTABLE:
-            continue
-        if s.id in in_delta:
-            errors.append(f"{s.id}: duplicate ID ({in_delta[s.id][1].where}, {s.where})")
-        elif s.section == "ADDED" and s.id in in_spec:
-            errors.append(f"{s.id}: ID already exists ({in_spec[s.id].where}, {s.where})")
-        else:
-            in_delta[s.id] = (cid, s)
+    return in_spec
 
-    # Decision 1: an entry of an active change is compared to that change's delta.
-    for sid, entry in sorted(entries.items()):
-        cid, delta_s = in_delta.get(sid, (None, None))
-        target = delta_s if cid == entry.change_id else in_spec.get(sid, delta_s)
-        if target is None:
-            errors.append(f"{sid}: in trace.lock but scenario not found")
-        elif target.text_hash != entry.text_hash:
-            errors.append(f"{sid}: text changed since acceptance")
-    errors += [f"{sid}: not accepted" for sid in sorted(in_spec.keys() - entries.keys())]
-    drafts = [
-        (sid, cid)
-        for sid, (cid, _) in sorted(in_delta.items())
-        if sid not in entries or entries[sid].change_id != cid
-    ]
+
+def _delta_conflict(s: spec.Scenario, ix: _Index) -> str | None:
+    if s.id in ix.in_delta:
+        return f"{s.id}: duplicate ID ({ix.in_delta[s.id][1].where}, {s.where})"
+    if s.section == "ADDED" and s.id in ix.in_spec:
+        return f"{s.id}: ID already exists ({ix.in_spec[s.id].where}, {s.where})"
+    return None
+
+
+def _index_deltas(deltas: list[tuple[str, spec.ParsedFile]], ix: _Index, errors: list[str]) -> None:
+    for cid, pf in deltas:
+        for s in pf.scenarios:
+            if s.section not in ACCEPTABLE:
+                continue
+            if conflict := _delta_conflict(s, ix):
+                errors.append(conflict)
+            else:
+                ix.in_delta[s.id] = (cid, s)
+
+
+def check(root: Path, base: str | None = None, junit: Path | None = None) -> Result:
+    """Default check, stricter against a base commit, test proof with a JUnit report."""
+    _require_inputs(root, base, junit)
+    errors: list[str] = []
+    warnings: list[str] = []
+    specs = parse_dir(root, paths.SPECS, errors, delta=False)
+    deltas = _parse_deltas(root, errors)
+    entries = _read_lock(root, errors)
+    ix = _Index(_index_specs(specs, errors), {}, entries)
+    _index_deltas(deltas, ix, errors)
+    errors += ix.lock_errors()
+    drafts = ix.drafts()
+    open_questions = _open_questions([*specs, *(pf for _, pf in deltas)])
     if base is not None:
         errors += [f"{sid}: draft in active change {cid}" for sid, cid in drafts]
-        errors += plan_pr_errors(root, base)
-    for pf in [*specs, *(pf for _, pf in deltas)]:
-        for no in pf.open_lines:
-            (errors if base is not None else warnings).append(f"{pf.file}:{no}: open question")
+        errors += plan_pr_errors(root, base) + open_questions
+    else:
+        warnings += open_questions
 
-    accepted = f"{len(in_spec.keys() & entries.keys())} accepted"
+    verified = ""
     if junit is not None:
-        required = sorted(sid for sid, s in in_spec.items() if s.verify == "test")
-        manual = sum(s.verify == "manual" for s in in_spec.values())
-        known = in_spec.keys() | in_delta.keys()
-        delta_only = in_delta.keys() - in_spec.keys()
-        found, verified = proof.check_report(junit, required, known, delta_only)
-        errors += found + proof.hollow_tests(root)
-        accepted += f", {verified} verified, {manual} manual"
-    counts = (
-        f"{len(in_spec)} spec scenarios ({accepted}), "
-        f"{len(in_delta)} in active changes ({len(in_delta) - len(drafts)} accepted)"
-    )
+        found, verified = ix.proof_errors(root, junit)
+        errors += found
+    counts = ix.counts(verified, len(drafts))
     if base is not None and junit is None:
         counts += "; verification not checked (no --junit)"
     status = f"FAIL, {len(errors)} errors" if errors else "ok"
     return Result(errors, warnings, f"check: {status} — {counts}")
+
+
+def _change_dir_error(root: Path, change_id: str) -> str | None:
+    try:
+        require_openspec(root)
+        paths.validate_change_id(change_id)
+        change_dir = paths.safe_path(root, f"{paths.CHANGES}/{change_id}")
+    except (UsageError, paths.PathError) as exc:
+        return str(exc)
+    if not change_dir.is_dir():
+        return f"unknown change {change_id!r}"
+    return None
+
+
+def _to_accept(
+    deltas: list[spec.ParsedFile], change_id: str, errors: list[str]
+) -> list[spec.Scenario]:
+    errors.extend(f"{pf.file}:{no}: open question" for pf in deltas for no in pf.open_lines)
+    todo = [s for pf in deltas for s in pf.scenarios if s.section in ACCEPTABLE]
+    if not errors and not todo:
+        errors.append(f"nothing to accept in change {change_id}")
+    return todo
+
+
+def _confirmed(todo: list[spec.Scenario], change_id: str, input_fn: Callable[[str], str]) -> bool:
+    for s in todo:
+        print(f"  {s.section:<8} {s.id}  {s.title}  {s.text_hash[7:19]}")
+    answer = input_fn(f'Accept {len(todo)} scenarios of change {change_id}? Type "yes": ')
+    return answer.strip() == "yes"
 
 
 def accept(
@@ -215,30 +307,17 @@ def accept(
     if not stdin_isatty or "CI" in env:
         print("accept is a human action: run it yourself in an interactive terminal, not in CI")
         return 2
-    try:
-        require_openspec(root)
-        paths.validate_change_id(change_id)
-        change_dir = paths.safe_path(root, f"{paths.CHANGES}/{change_id}")
-    except (UsageError, paths.PathError) as exc:
-        print(f"specward: error: {exc}")
-        return 2
-    if not change_dir.is_dir():
-        print(f"specward: error: unknown change {change_id!r}")
+    if problem := _change_dir_error(root, change_id):
+        print(f"specward: error: {problem}")
         return 2
     errors: list[str] = []
     deltas = parse_dir(root, f"{paths.CHANGES}/{change_id}/specs", errors, delta=True)
     entries = _read_lock(root, errors)
-    errors += [f"{pf.file}:{no}: open question" for pf in deltas for no in pf.open_lines]
-    todo = [s for pf in deltas for s in pf.scenarios if s.section in ACCEPTABLE]
-    if not errors and not todo:
-        errors.append(f"nothing to accept in change {change_id}")
+    todo = _to_accept(deltas, change_id, errors)
     if errors:
         print("\n".join(Result(errors, [], "accept: refused").lines()))
         return 1
-    for s in todo:
-        print(f"  {s.section:<8} {s.id}  {s.title}  {s.text_hash[7:19]}")
-    answer = input_fn(f'Accept {len(todo)} scenarios of change {change_id}? Type "yes": ')
-    if answer.strip() != "yes":
+    if not _confirmed(todo, change_id, input_fn):
         print(f"not accepted; {lock.LOCK} unchanged")
         return 1
     entries.update({s.id: lock.Entry(s.text_hash, change_id) for s in todo})
