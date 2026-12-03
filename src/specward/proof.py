@@ -5,8 +5,8 @@ from __future__ import annotations
 import ast
 import re
 import xml.etree.ElementTree as ET
+from dataclasses import dataclass
 from pathlib import Path
-from typing import NamedTuple
 
 from specward import paths
 
@@ -19,7 +19,8 @@ class ReportError(Exception):
     """The `--junit` file is not a JUnit report."""
 
 
-class Case(NamedTuple):
+@dataclass(frozen=True)
+class Case:
     name: str
     outcome: str  # passed, failed, error or skipped
 
@@ -46,9 +47,9 @@ def read_junit(path: Path) -> list[Case]:
 
 def _outcomes_by_id(cases: list[Case]) -> dict[str, set[str]]:
     outcomes: dict[str, set[str]] = {}
-    for name, outcome in cases:
-        if sid := scenario_id(name):
-            outcomes.setdefault(sid, set()).add(outcome)
+    for case in cases:
+        if sid := scenario_id(case.name):
+            outcomes.setdefault(sid, set()).add(case.outcome)
     return outcomes
 
 
@@ -68,7 +69,7 @@ def unproven(required: list[str], cases: list[Case]) -> list[str]:
 def bad_names(known: set[str], cases: list[Case]) -> list[str]:
     """Errors for test cases with a malformed scenario ID or one that no scenario has."""
     errors = []
-    for name in sorted({name for name, _ in cases}):
+    for name in sorted({case.name for case in cases}):
         sid = scenario_id(name)
         if sid is None and name.startswith("test_S_"):
             errors.append(f"{name}: malformed scenario ID")
@@ -79,7 +80,7 @@ def bad_names(known: set[str], cases: list[Case]) -> list[str]:
 
 def skipped(delta_only: set[str], cases: list[Case]) -> list[str]:
     """Errors for delta-only scenarios with a skipped test case (R-TRACE-14)."""
-    seen = {scenario_id(name) for name, outcome in cases if outcome == "skipped"}
+    seen = {scenario_id(case.name) for case in cases if case.outcome == "skipped"}
     return [f"{sid}: test skipped" for sid in sorted(delta_only & seen)]
 
 

@@ -5,7 +5,6 @@ from __future__ import annotations
 import hashlib
 import re
 from dataclasses import dataclass, field
-from typing import NamedTuple
 
 REQ_RE = re.compile(r"### Requirement: (R-[A-Z][A-Z0-9]*-\d{2}) (\S.*)")
 SCEN_RE = re.compile(r"#### Scenario: \[(S-[A-Z][A-Z0-9]*-\d{2}[a-z])\] (\S.*)")
@@ -98,7 +97,8 @@ def _finish(scen: Scenario | None, out: ParsedFile) -> None:
         out.scenarios.append(scen)
 
 
-class _Line(NamedTuple):
+@dataclass(frozen=True)
+class _Line:
     no: int
     raw: str
     text: str  # `raw` without trailing whitespace
