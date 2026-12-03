@@ -48,7 +48,7 @@ package renamed `harness` → `specward`. Spec: `openspec/specs/spec-trace/spec.
 ## 2 `add-plan-readiness` — done (implemented and archived 2026-12-02)
 Process change, no CLI code. Readiness probe before the plan PR, unattended decisions by
 reversibility (two-way: continue and log; one-way or a done-check failing three times: stop early),
-morning review of the logged decisions with the `grilling` skill. Rules in DESIGN §5, spec
+decision review of the logged decisions with the `grilling` skill. Rules in DESIGN §5, spec
 `openspec/specs/workflow/spec.md` (7 `VERIFY: manual` scenarios), skill `plan-readiness` in
 `ditschi/agent-skills`. No `specward plan check` (decisions in the archived `proposal.md`).
 
@@ -58,7 +58,7 @@ threshold gate once stable.
 
 ## 4 Pilot
 `paperless-deadlines` (separate repo): set it up by hand from DESIGN §7 and run one change end to
-end (plan PR → overnight implementation → morning review). Record what actually went wrong;
+end (plan PR → unattended implementation → decision review). Record what actually went wrong;
 those records decide what of DESIGN §9 gets built.
 
 ## Related, outside this repo

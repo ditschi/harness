@@ -14,7 +14,7 @@ Everything in this repo is English: code, comments, commits, docs, specs.
   finishing a diff (simplicity rule: `docs/design/DESIGN.md` §2). If it is not installed:
   `git clone git@github.com:ditschi/agent-skills.git` and symlink `skills/kiss` to
   `~/.claude/skills/kiss`.
-- Use the `plan-readiness` skill before opening a plan PR, in unattended runs and for the morning
+- Use the `plan-readiness` skill before opening a plan PR, in unattended runs and for the decision
   review (DESIGN §5). If it is not installed: same repo, symlink `skills/plan-readiness` to
   `~/.claude/skills/plan-readiness`.
 - Behavior changes go through an OpenSpec change in `openspec/changes/<id>/`
