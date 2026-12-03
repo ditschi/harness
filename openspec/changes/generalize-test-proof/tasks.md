@@ -52,7 +52,7 @@ with the reason.
   enough). Fixture: `write_junit(cases, path="build/junit.xml")`. `--junit` help text: "JUnit
   report or directory of reports".
   Done: `just test -k S_TRACE_1` green; `just check` green.
-- [ ] **1.3 R-TRACE-12 scope (Python rows).** Red: S-TRACE-12b rows 1 and 3 (the existing 12b
+- [x] **1.3 R-TRACE-12 scope (Python rows).** Red: S-TRACE-12b rows 1 and 3 (the existing 12b
   test with the new content, see the header, plus row 3) and S-TRACE-12d rows 3–5
   (`test_S_TRACE_12d_*`). Rows that need the brace scanner (12b row 2, 12d rows 1–2) are written in
   card 1.4. Fixture: `Repo` runs `git init -b main` on creation (untracked-not-ignored files are
@@ -124,7 +124,7 @@ with the reason.
 
 <!-- specward:handoff -->
 status: in progress (2026-12-03), unattended executor run
-last card: 1.2
+last card: 1.3
 tests: `just test -k S_TRACE_1` green
 lines: 1006 in `src/specward/` at start (see D7)
 gates: `just check` green

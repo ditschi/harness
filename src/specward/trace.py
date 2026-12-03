@@ -65,6 +65,14 @@ def changed_files(root: Path, rev: str) -> list[str]:
     return out.stdout.splitlines()
 
 
+def source_files(root: Path) -> list[str]:
+    """Files git tracks or that are untracked and not ignored (R-TRACE-12)."""
+    out = run_git(root, "ls-files", "-z", "--cached", "--others", "--exclude-standard")
+    if out.returncode != 0:
+        raise UsageError("--junit needs a git repository")
+    return sorted(set(out.stdout.split("\0")) - {""})
+
+
 def lock_at(root: Path, rev: str) -> dict[str, lock.Entry]:
     """`trace.lock` as committed at `rev`; empty when it does not exist there."""
     out = run_git(root, "show", f"{rev}:{lock.LOCK}")
@@ -178,7 +186,8 @@ class _Index:
         known = self.in_spec.keys() | self.in_delta.keys()
         delta_only = self.in_delta.keys() - self.in_spec.keys()
         found, verified = proof.check_report(reports, required, known, delta_only)
-        return found + proof.hollow_tests(root), f", {verified} verified, {manual} manual"
+        hollow = proof.hollow_tests(root, source_files(root))
+        return found + hollow, f", {verified} verified, {manual} manual"
 
     def counts(self, verified: str, drafts: int) -> str:
         accepted = len(self.in_spec.keys() & self.entries.keys())

@@ -15,6 +15,7 @@ from specward import paths
 START_RE = re.compile(r"(?<![A-Za-z0-9_])(?:test|Test)_(?=S_)")
 ID_RE = re.compile(r"S_[A-Z][A-Z0-9]*_\d{2}[a-z](?![A-Za-z0-9])")
 NAME_RE = re.compile(r"[A-Za-z0-9_]+")
+SOURCE_SUFFIXES = {".py"}
 OUTCOMES = (("failure", "failed"), ("error", "error"), ("skipped", "skipped"))
 
 
@@ -128,11 +129,9 @@ def _is_hollow(node: ast.AST) -> bool:
     return scenario_id(node.name) is not None and not _asserts(node)
 
 
-def _hollow_in_file(root: Path, rel: str) -> list[str]:
+def _hollow_python(text: str, rel: str) -> list[str]:
     try:
-        tree = ast.parse(paths.read_text(root, rel), rel)
-    except paths.PathError as exc:
-        return [str(exc)]
+        tree = ast.parse(text, rel)
     except SyntaxError:
         return [f"{rel}: cannot parse"]
     return [
@@ -142,16 +141,29 @@ def _hollow_in_file(root: Path, rel: str) -> list[str]:
     ]
 
 
-def hollow_tests(root: Path) -> list[str]:
-    """Errors for test functions that carry a scenario ID but assert nothing (R-TRACE-12)."""
+def _has_id_token(text: str) -> bool:
+    return any(ID_RE.match(text, start.end()) for start in START_RE.finditer(text))
+
+
+def _hollow_in_file(root: Path, rel: str) -> list[str]:
     try:
-        base = paths.safe_path(root, "tests")
-    except paths.PathError as exc:
-        return [str(exc)]
-    if not base.is_dir():
+        raw = paths.read_bytes(root, rel)
+    except (paths.PathError, OSError):
+        return []  # symlinks, gitlinks and listed-but-deleted files are not sources
+    if not _has_id_token(raw.decode("latin-1")):  # one char per byte: no decode error
         return []
+    try:
+        text = raw.decode("utf-8")
+    except UnicodeDecodeError:
+        return [f"{rel}: cannot parse"]
+    return _hollow_python(text, rel) if rel.endswith(".py") else []
+
+
+def hollow_tests(root: Path, files: list[str]) -> list[str]:
+    """Errors for ID tests that assert nothing, in the listed source files (R-TRACE-12)."""
     return [
         error
-        for path in sorted(base.rglob("*.py"))
-        for error in _hollow_in_file(root, path.relative_to(root).as_posix())
+        for rel in files
+        if Path(rel).suffix in SOURCE_SUFFIXES
+        for error in _hollow_in_file(root, rel)
     ]
