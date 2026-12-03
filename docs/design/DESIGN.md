@@ -212,12 +212,14 @@ Output: green = 1 line, red ≤ 40 lines. Exit codes 0 ok, 1 gate failed, 2 usag
 AGENTS.md                      ~40 lines: commands, workflow, git rules, "never merge/push main"
 .claude/settings.json          hand-written: permissions.deny for the protected paths
 .pre-commit-config.yaml        gitleaks (plus formatters if wanted)
-.github/workflows/ci.yml       gitleaks, lint, tests (JUnit), specward check --base … --junit … --summary …
+.github/workflows/ci.yml       gitleaks, lint, tests (JUnit), health gate, specward check --base … --junit … --summary …
 openspec/specs/<cap>/spec.md   accepted behavior
 openspec/changes/<id>/         proposal.md (optional), specs/<cap>/spec.md, tasks.md
 openspec/trace.lock            acceptance hashes
-justfile                       fmt, lint, test, check, health
+justfile                       fmt, lint, test, check, health, health-gate
 .aihealth.toml                 code health profile "strict v1" (`just health`, §8)
+.aihealth-allow                files the health gate accepts as skipped, with a reason
+tools/health_gate.py           absolute code health gate (`just health-gate`, §8)
 ```
 
 CI installs `specward` from a pinned tag (`uv tool install git+…@<tag>`); `ci.yml` is a protected
@@ -230,9 +232,9 @@ path. No template generator yet: a new project copies these files by hand (§9).
 - Mutation testing: `mutmut` on `src/specward/` as a nightly / manual CI job, report-only at first,
   a threshold becomes a gate once the score is stable. For projects: opt-in, changed files only,
   report-only — switch on when a hollow test was seen or the code is critical (e.g. firmware).
-- Code health: zero findings under the shared profile "strict v1" (`.aihealth.toml`, `just health`,
-  aihealth §2). Report only until the absolute gate lands (ROADMAP 5); repos with existing debt
-  adopt the profile with a ratchet gate instead (§9).
+- Code health: zero findings under the shared profile "strict v1" (`.aihealth.toml`, aihealth §2),
+  enforced by `tools/health_gate.py` (`just check`, pre-push, CI with profile and allowlist read
+  from `origin/main`); repos with existing debt adopt the profile with a ratchet gate instead (§9).
 - Soft CLI budget: ~1,000 lines in `src/specward/`; exceeding it needs a reason in the plan.
 
 ## 9. Deferred (add when a real need shows up)

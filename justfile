@@ -20,13 +20,17 @@ test *args:
     mkdir -p build
     uv run pytest --junitxml=build/junit.xml {{args}}
 
-# Full gate: lint + tests + `specward check --junit` on this repo's own specs
-check: lint test
+# Full gate: lint + tests + code health gate + `specward check --junit` on this repo's own specs
+check: lint test health-gate
     uv run specward check --junit build/junit.xml
 
 # Code health report under the strict v1 profile in .aihealth.toml (report only, never fails)
 health:
     uv run aihealth scan . --config .aihealth.toml
+
+# Absolute code health gate on the working tree (CI adds --trusted-ref origin/main)
+health-gate:
+    uv run python tools/health_gate.py
 
 # Mutation testing of src/specward/ (report only: survivors never fail the run)
 mutation:
