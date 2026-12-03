@@ -35,7 +35,7 @@ with the reason.
   that are in an active delta but not in `openspec/specs/` (`trace.check` already has both sets),
   error "<ID>: test skipped" once per scenario. Spec scenarios stay with R-TRACE-10.
   Done: `just test -k S_TRACE_14` green; `just check` green.
-- [ ] **1.3 R-TRACE-13 plan PR rule.** Red: `test_S_TRACE_13a_*` (every row) and
+- [x] **1.3 R-TRACE-13 plan PR rule.** Red: `test_S_TRACE_13a_*` (every row) and
   `test_S_TRACE_13b_*`. Add a `Repo` helper in `tests/conftest.py` that commits the current tree on
   a new branch (e.g. `git_branch_commit(name)`); fixtures stay synthetic. Then in `trace.py`
   (security core: stdlib + `git` only), under `--base`:

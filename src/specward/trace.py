@@ -46,6 +46,63 @@ def require_commit(root: Path, ref: str) -> None:
         raise UsageError(f"--base {ref!r}: not a commit")
 
 
+def _git(root: Path, *args: str) -> subprocess.CompletedProcess[str]:
+    cmd = ["git", "-C", str(root), "-c", "core.quotepath=off", *args]
+    return subprocess.run(cmd, capture_output=True, text=True)
+
+
+def merge_base(root: Path, ref: str) -> str:
+    out = _git(root, "merge-base", ref, "HEAD")
+    if out.returncode != 0:
+        raise UsageError(f"--base {ref!r}: no merge base with HEAD")
+    return out.stdout.strip()
+
+
+def changed_files(root: Path, rev: str) -> list[str]:
+    """Files changed by the commits since `rev` (renames count as delete plus add)."""
+    out = _git(root, "diff", "--name-only", "--no-renames", rev, "HEAD")
+    return out.stdout.splitlines()
+
+
+def lock_at(root: Path, rev: str) -> dict[str, lock.Entry]:
+    """`trace.lock` as committed at `rev`; empty when it does not exist there."""
+    out = _git(root, "show", f"{rev}:{lock.LOCK}")
+    return lock.parse_lock(out.stdout) if out.returncode == 0 else {}
+
+
+def lock_changes(old: dict[str, lock.Entry], new: dict[str, lock.Entry]) -> dict[str, str]:
+    """{ID: owning change} for lock entries added, changed or removed."""
+    return {
+        sid: (new.get(sid) or old[sid]).change_id
+        for sid in sorted(old.keys() | new.keys())
+        if old.get(sid) != new.get(sid)
+    }
+
+
+def plan_pr_errors(root: Path, base: str) -> list[str]:
+    """A PR that changes trace.lock touches only change folders (R-TRACE-13)."""
+    rev = merge_base(root, base)
+    files = changed_files(root, rev)
+    if lock.LOCK not in files:
+        return []
+    prefix = f"{paths.CHANGES}/"
+    errors = [
+        f"{f}: a PR that changes trace.lock may touch only {prefix}"
+        for f in files
+        if f != lock.LOCK and not f.startswith(prefix)
+    ]
+    touched = {f.split("/")[2] for f in files if f.startswith(prefix) and f.count("/") > 2}
+    try:
+        changes = lock_changes(lock_at(root, rev), lock_at(root, "HEAD"))
+    except lock.LockError as exc:
+        return [*errors, f"{lock.LOCK}: {exc}"]
+    return errors + [
+        f"{sid}: lock change of {cid}, which this PR does not touch"
+        for sid, cid in changes.items()
+        if cid not in touched
+    ]
+
+
 def _parse_dir(root: Path, rel_dir: str, errors: list[str], delta: bool) -> list[spec.ParsedFile]:
     parsed = []
     for rel in paths.spec_files(root, rel_dir, errors):
@@ -122,6 +179,7 @@ def check(root: Path, base: str | None = None, junit: Path | None = None) -> Res
     ]
     if base is not None:
         errors += [f"{sid}: draft in active change {cid}" for sid, cid in drafts]
+        errors += plan_pr_errors(root, base)
     for pf in [*specs, *(pf for _, pf in deltas)]:
         for no in pf.open_lines:
             (errors if base is not None else warnings).append(f"{pf.file}:{no}: open question")
