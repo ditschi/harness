@@ -190,6 +190,53 @@ The security core is on the one-way list (DESIGN §5), so this PR runs attended,
 - Budget (soft): ~100 lines gate, ~200 lines tests, 2 recipes, 1 CI step, 1 hook, ~10 AGENTS
   lines. Readiness probe ran twice on 2026-12-03; all findings are fixed in this text.
 
+## 6 `generalize-test-proof` — planned 2026-12-03 → `v0.3.0`
+Make the test proof language-generic so non-Python projects can use the gate. Plan PR ditschi/specward#26 with the
+change folder `openspec/changes/generalize-test-proof/` (decisions and grill answers in its
+`tasks.md` handoff).
+- ID token `test_S_AREA_NNx` / `Test_S_AREA_NNx` anywhere in the JUnit test name, with word
+  boundaries (nextest `tests::…`, Go subtests, JUnit4 `…()`, Catch2/Jest free text).
+- Hollow-test check over all git-tracked and untracked-not-ignored files with an ID token: Python
+  by `ast`; Rust, C/C++, Go, JS/TS, Kotlin/Java by one brace rule with assertion tokens per
+  language. Unchecked ID tests warn ("assertion not checked").
+- `--junit PATH` takes a file or a directory of reports (Gradle writes one file per class).
+- Runs before 5b: both touch `proof.py` and `trace.py`, and 5b should refactor the generalized
+  code, not the old one. Pilot #4 continues in parallel on `v0.2.0`.
+
+## 7 Rust pilot `ci-parser` — after `v0.3.0`
+Session input: `../ci-parser/HANDOFF.md`. A Rust CLI that digests failed CI logs (GitHub Actions,
+Azure Pipelines, plain; later GitLab) into at most 40 lines: failed job/step, `file:line: message`
+for known tools, CI error markers and generic failures (timeouts, HTTP errors, exit codes) for
+the rest; `--context N`, later `--json`. Change 1 `add-failure-digest` (pytest, cargo/nextest).
+Then a skill `ci-failure` in `ditschi/agent-skills` (mini) that runs it before reading raw logs.
+Built like pilot #4; findings to `docs/pilot/ci-parser.md`. Dropped on the way: piiscan (cloakrs
+covers it, see "Later"), lockdiff and a gitcache port (existing tools).
+
+## Language packs — minis, after each pilot scaffold
+`packs/<lang>/` and `packs/common/` here: AGENTS snippet (test naming, brace-rule conventions),
+justfile recipes, CI job, runner config (e.g. nextest JUnit path). Plain files copied by hand,
+extracted from the pilots (Python from #4, Rust from #7). No Copier until a third project or manual
+pack updates went wrong twice (DESIGN §9).
+
+## Later
+- GuardedSleep (Rust workspace, Android Kotlin, web TS) adopts specward; needs its own migration
+  plan (it already has `openspec/`).
+- `cloakrs` (Rust, MIT, `cloakrs-cli` 0.4.0) as a PII pre-commit hook in the agent repos, after
+  the human's check. Static review 2026-12-03: IBAN (country length + mod-97) and Steuer-ID
+  (MOD 11,10 + digit rule, only with `--locale de`) drop invalid values; hook `cloakrs-scan`
+  (`language: system`, exit 0/1/2) prints counts per file, `scan` prints raw values; no inline
+  suppression (only `allow_list` in `.cloakrs.toml`); no German phone, plate or RVNR detectors;
+  one main author. Check: `cargo install cloakrs-cli --version 0.4.0 --locked`, then
+  `cloakrs scan t.txt --locale de` on synthetic values — expected hits: `DE89 3704 0044 0532 0130
+  00` and `DE89370400440532013000` (ISO example), `65929970489` (published example); expected
+  misses: `DE88 3704 0044 0532 0130 00`, `65929970480` (bad check digit), `12345678903` (valid
+  check digit, fails the digit rule). Pin the version in `.pre-commit-config.yaml`.
+- `--summary` lists tests removed or newly skipped compared with the base branch's JUnit report
+  (language-generic, more precise than deleted lines under `tests/`). Trigger: an agent silently
+  removed or skipped a test.
+- `lockvet` + `actions/dependency-review-action` (allow-licenses) in specward CI and the pilots
+  once an agent PR adds a dependency; pin by SHA.
+
 ## Related, outside this repo
 - `kiss` skill in `ditschi/agent-skills` (separate session, local repo
   `/home/family/documents/DIY/sbx/agent-skills`), and `plan-readiness` from ROADMAP 2.
