@@ -45,6 +45,11 @@ fails rule 1, and the lock writer is a few stdlib lines (rule 2). `specward` has
 dependencies; adding one needs a line here with date, package and reason.
 Record: 2026-12-02, `mutmut` 3.9.0 (released 2026-11-28, BSD-3-Clause) added to the `dev` group
 for the nightly mutation-testing job (§8).
+Record: 2026-12-03, `aihealth` 0.7.2 (epatel/ai-health, released 2026-11-28, MIT) added to the
+`dev` group, pinned to git rev `1c233dd` because it is not on PyPI. It fails "established" (one
+maintainer); accepted because it is dev-only, runs as a subprocess outside the security core and
+is replaceable behind `just health`. Its parser pack downloads ~23 MB of native parsers on first
+use into `~/.cache/tree-sitter-language-pack`, outside `uv.lock`.
 
 ## 3. Threat model
 
@@ -211,7 +216,8 @@ AGENTS.md                      ~40 lines: commands, workflow, git rules, "never 
 openspec/specs/<cap>/spec.md   accepted behavior
 openspec/changes/<id>/         proposal.md (optional), specs/<cap>/spec.md, tasks.md
 openspec/trace.lock            acceptance hashes
-justfile                       fmt, lint, test, check
+justfile                       fmt, lint, test, check, health
+.aihealth.toml                 code health profile "strict v1" (`just health`, §8)
 ```
 
 CI installs `specward` from a pinned tag (`uv tool install git+…@<tag>`); `ci.yml` is a protected
@@ -224,6 +230,9 @@ path. No template generator yet: a new project copies these files by hand (§9).
 - Mutation testing: `mutmut` on `src/specward/` as a nightly / manual CI job, report-only at first,
   a threshold becomes a gate once the score is stable. For projects: opt-in, changed files only,
   report-only — switch on when a hollow test was seen or the code is critical (e.g. firmware).
+- Code health: zero findings under the shared profile "strict v1" (`.aihealth.toml`, `just health`,
+  aihealth §2). Report only until the absolute gate lands (ROADMAP 5); repos with existing debt
+  adopt the profile with a ratchet gate instead (§9).
 - Soft CLI budget: ~1,000 lines in `src/specward/`; exceeding it needs a reason in the plan.
 
 ## 9. Deferred (add when a real need shows up)
@@ -237,3 +246,5 @@ path. No template generator yet: a new project copies these files by hand (§9).
 | Copier template, packs, Lite/Voll tiers (FINAL §7) | second real project built with the specward |
 | Voll skills, reviewer subagents, model routing, context hooks (FINAL §5, EFFICIENCY) | measured need; efficiency settings are personal Claude config, not specward code |
 | Example-row count check, `art:` / `kind:` front matter | a concrete failure it would have caught |
+| Code health gate files (`.aihealth.toml`, `.aihealth-allow`, `tools/health_gate.py`) in `PROTECTED` | an agent edited the gate |
+| Ratchet code health gate (no new or worsened finding, count not above the merge base) | a repo with findings adopts the strict v1 standard |

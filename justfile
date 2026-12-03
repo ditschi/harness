@@ -24,6 +24,10 @@ test *args:
 check: lint test
     uv run specward check --junit build/junit.xml
 
+# Code health report under the strict v1 profile in .aihealth.toml (report only, never fails)
+health:
+    uv run aihealth scan . --config .aihealth.toml
+
 # Mutation testing of src/specward/ (report only: survivors never fail the run)
 mutation:
     uv run mutmut run | tr '\r' '\n' | tail -n 1
