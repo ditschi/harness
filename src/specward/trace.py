@@ -49,7 +49,7 @@ def require_commit(root: Path, ref: str) -> None:
 
 def run_git(root: Path, *args: str) -> subprocess.CompletedProcess[str]:
     cmd = ["git", "-C", str(root), "-c", "core.quotepath=off", *args]
-    return subprocess.run(cmd, capture_output=True, text=True)
+    return subprocess.run(cmd, capture_output=True, text=True, errors="surrogateescape")
 
 
 def merge_base(root: Path, ref: str) -> str:

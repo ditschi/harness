@@ -38,6 +38,11 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def _printable(text: str) -> str:
+    """Show undecodable file-name bytes (kept by `surrogateescape`) instead of crashing."""
+    return text.encode("utf-8", "backslashreplace").decode("utf-8")
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = build_parser()
     args = parser.parse_args(argv)
@@ -56,7 +61,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         if args.summary is not None:
             summary.write(root, args.base, args.summary)
     except trace.UsageError as exc:
-        print(f"specward: error: {exc}", file=sys.stderr)
+        print(_printable(f"specward: error: {exc}"), file=sys.stderr)
         return 2
-    print("\n".join(result.lines()))
+    print(_printable("\n".join(result.lines())))
     return result.code
