@@ -104,7 +104,7 @@ with the reason.
 
 <!-- specward:handoff -->
 status: implemented in one run (2026-12-03, branch `agent/add-pr-rules`), no stop; archived;
-  implementation PR open; waiting for the decision review of D7–D11
+  implementation PR #20 open; decision review 2026-12-03: D7–D11 confirmed, no fixes
 last card: 2.4 (self-review of `git diff origin/main...HEAD`: no confirmed bugs; one open point)
 tests: 121 → 142 (+14a ×5, 13a ×5, 13b, 15a ×8, 15b ×2; 12b renamed)
 lines: 676 → 842 in `src/specward/` (summary.py 90, trace.py +60, proof.py +9, cli.py +7)
@@ -142,18 +142,18 @@ decisions (planning session, reversible):
 decisions (implementation run 2026-12-03, all two-way; for the decision review):
 - D7 [two-way] Budget overrun: 842 lines instead of about 805 — chose to keep it; alternatives:
   squeeze comprehensions; why: ruff formatting splits the comprehensions over several lines, the
-  logic is about the size planned, and 842 is well under the ~1,000 soft target.
+  logic is about the size planned, and 842 is well under the ~1,000 soft target. — confirmed
 - D8 [two-way] `summary.py` reuses `trace` helpers, so `_parse_dir` became `parse_dir` and the git
   helpers (`run_git`, `merge_base`, `changed_files`, `lock_at`, `lock_changes`) are public —
-  alternatives: duplicate them in `summary.py`; why: one place for git calls, no copy.
+  alternatives: duplicate them in `summary.py`; why: one place for git calls, no copy. — confirmed
 - D9 [two-way] `--summary FILE` is relative to the current directory like `--junit`, and its
   directory must exist (no `mkdir`) — alternatives: create parents; why: CI's
-  `$GITHUB_STEP_SUMMARY` always exists, and no other option creates directories.
+  `$GITHUB_STEP_SUMMARY` always exists, and no other option creates directories. — confirmed
 - D10 [two-way] An unreadable lock at the base or HEAD prints `- trace.lock: unreadable` in the
   summary — alternatives: let the summary crash; why: the summary must not change the exit code;
-  `check` already reports the bad lock.
+  `check` already reports the bad lock. — confirmed
 - D11 [two-way] Card 0.1 changes no file — chose to tick it in card 1.1's commit (as D3 of
-  rename-decision-review, confirmed).
+  rename-decision-review, confirmed). — confirmed
 
 open after review (not fixed, for the human):
 - `--summary` to a path whose directory does not exist raises a traceback (exit 1). Not reachable
@@ -170,5 +170,4 @@ answered by the human in the planning grill (2026-12-03):
 - Q3 Drop "new tests with/without ID" from the summary and DESIGN §6 — yes.
 
 open questions: none.
-Next human steps: decision review of D7–D11; check the job summary of the PR's CI run; approve
-and merge.
+Next human steps: check the job summary of #20's CI run; approve and merge #20.

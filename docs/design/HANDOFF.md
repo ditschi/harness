@@ -45,7 +45,8 @@ Conversation in German, repo in English. Read first: `AGENTS.md`, `docs/design/D
 8. **1c `add-pr-rules`**: plan accepted and merged (#18); plan PR rule (R-TRACE-13), skipped
    delta tests fail (R-TRACE-14), `--summary` (R-TRACE-15, new module `summary.py`), S-TRACE-12b;
    CI runs `--base origin/main --junit … --summary …` with full history on every event;
-   implemented and archived on `agent/add-pr-rules`; next: decision review, then merge.
+   implemented and archived on `agent/add-pr-rules` (#20); decision review: D7–D11 confirmed;
+   next: merge #20.
 9. Then the pilot (`openspec/ROADMAP.md`).
 
 ## Open points (not blocking)
