@@ -91,6 +91,46 @@ def test_S_TRACE_10d_unreadable_report(demo, report, code, lines):
         assert "build/junit.xml: not a JUnit report" in out
 
 
+RUST = f"tests::{OPENS}"
+GRADLE = f"{OPENS}()"
+
+
+@pytest.mark.parametrize(
+    ("files", "error"),
+    [
+        ({"rust.xml": [(RUST, "passed")], "gradle/TEST-Valve.xml": [(GRADLE, "passed")]}, None),
+        (
+            {"rust.xml": [(RUST, "passed")], "gradle/TEST-Valve.xml": [(GRADLE, "failed")]},
+            "S-DEMO-01a: not proven (failed)",
+        ),
+        ({"rust.xml": [(RUST, "passed")], "notes.txt": "no report"}, None),
+        (
+            {"rust.xml": [(RUST, "passed")], "broken.xml": "<testsuites><testsuite>"},
+            "build/junit/broken.xml: not a JUnit report",
+        ),
+    ],
+    ids=["merged", "one-failed", "only-xml", "broken"],
+)
+def test_S_TRACE_10e_a_directory_of_reports_is_merged(demo, files, error):
+    for rel, cases in files.items():
+        demo.write_junit(cases, path=f"build/junit/{rel}")
+    code, out = demo.run("check", "--junit", "build/junit")
+    if error is None:
+        assert code == 0, out
+        assert "FAIL" not in out
+    else:
+        assert code == 1, out
+        assert error in out
+
+
+def test_S_TRACE_10e_directory_without_reports_is_a_usage_error(demo):
+    demo.write_junit("no report", path="build/junit/notes.txt")
+    code, out = demo.run("check", "--junit", "build/junit")
+    assert code == 2, out
+    assert len(out.splitlines()) == 1, out
+    assert "--junit build/junit: no JUnit report" in out
+
+
 @pytest.mark.parametrize(
     ("name", "error"),
     [

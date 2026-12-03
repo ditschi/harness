@@ -68,8 +68,10 @@ class Repo:
         commit = ["commit", "-q", "--no-verify", "--no-gpg-sign", "--allow-empty", "-m", branch]
         subprocess.run([*git, *commit], cwd=self.root, check=True)
 
-    def write_junit(self, cases: list[tuple[str, str]] | str) -> Path:
-        """Write `build/junit.xml` from (name, outcome) pairs in pytest's layout, or raw text."""
+    def write_junit(
+        self, cases: list[tuple[str, str]] | str, path: str = "build/junit.xml"
+    ) -> Path:
+        """Write a report (default `build/junit.xml`) from (name, outcome) pairs, or raw text."""
         if isinstance(cases, str):
             text = cases
         else:
@@ -82,7 +84,7 @@ class Repo:
                 '<?xml version="1.0" encoding="utf-8"?><testsuites>'
                 f'<testsuite name="pytest" tests="{len(cases)}">{body}</testsuite></testsuites>'
             )
-        return self._write(self.root / "build" / "junit.xml", text)
+        return self._write(self.root / path, text)
 
     def write_test_file(self, rel: str, text: str) -> Path:
         return self._write(self.root / rel, text)
