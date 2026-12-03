@@ -1,0 +1,4 @@
+# Files the absolute gate (tools/health_gate.py) accepts as skipped by aihealth.
+# One entry per line: <path> skip -- <reason> (reason >= 10 characters).
+src/specward/lock.py skip -- trace.lock header string matches the generated marker (epatel/ai-health#11)
+tests/test_lock.py skip -- asserts the trace.lock header string (epatel/ai-health#11)
