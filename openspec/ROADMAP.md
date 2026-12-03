@@ -202,11 +202,14 @@ change folder `openspec/changes/generalize-test-proof/` (decisions and grill ans
 - Runs before 5b: both touch `proof.py` and `trace.py`, and 5b should refactor the generalized
   code, not the old one. Pilot #4 continues in parallel on `v0.2.0`.
 
-## 7 Rust pilot — after `v0.3.0`, project still open
-A second pilot in Rust to test specward outside Python (nextest, inline tests in `src/`, cargo
-lints); built like pilot #4 from its own `HANDOFF.md`. `piiscan` (German PII pre-commit scanner)
-was dropped 2026-12-03 because `cloakrs` covers the core (see "Later"); lockdiff and a gitcache
-port were dropped earlier (existing tools). The project is chosen in a planning grill.
+## 7 Rust pilot `ci-parser` — after `v0.3.0`
+Session input: `../ci-parser/HANDOFF.md`. A Rust CLI that digests failed CI logs (GitHub Actions,
+Azure Pipelines, plain; later GitLab) into at most 40 lines: failed job/step, `file:line: message`
+for known tools, CI error markers and generic failures (timeouts, HTTP errors, exit codes) for
+the rest; `--context N`, later `--json`. Change 1 `add-failure-digest` (pytest, cargo/nextest).
+Then a skill `ci-failure` in `ditschi/agent-skills` (mini) that runs it before reading raw logs.
+Built like pilot #4; findings to `docs/pilot/ci-parser.md`. Dropped on the way: piiscan (cloakrs
+covers it, see "Later"), lockdiff and a gitcache port (existing tools).
 
 ## Language packs — minis, after each pilot scaffold
 `packs/<lang>/` and `packs/common/` here: AGENTS snippet (test naming, brace-rule conventions),
