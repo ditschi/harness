@@ -66,14 +66,23 @@ def bad_names(known: set[str], cases: list[tuple[str, str]]) -> list[str]:
     return errors
 
 
-def check_report(junit: Path, required: list[str], known: set[str]) -> tuple[list[str], int]:
-    """Errors and the number of verified scenarios (R-TRACE-10, 11)."""
+def skipped(delta_only: set[str], cases: list[tuple[str, str]]) -> list[str]:
+    """Errors for delta-only scenarios with a skipped test case (R-TRACE-14)."""
+    seen = {scenario_id(name) for name, outcome in cases if outcome == "skipped"}
+    return [f"{sid}: test skipped" for sid in sorted(delta_only & seen)]
+
+
+def check_report(
+    junit: Path, required: list[str], known: set[str], delta_only: set[str]
+) -> tuple[list[str], int]:
+    """Errors and the number of verified scenarios (R-TRACE-10, 11, 14)."""
     try:
         cases = read_junit(junit)
     except ReportError as exc:
         return [str(exc)], 0
     missing = unproven(required, cases)
-    return missing + bad_names(known, cases), len(required) - len(missing)
+    errors = missing + bad_names(known, cases) + skipped(delta_only, cases)
+    return errors, len(required) - len(missing)
 
 
 def _asserts(func: ast.AST) -> bool:

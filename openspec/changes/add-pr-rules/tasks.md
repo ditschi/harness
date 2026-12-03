@@ -30,7 +30,7 @@ with the reason.
   "tests/test_demo.py: cannot parse" (strengthening is allowed, weakening is not). No code change
   expected; this card has no red commit (the behaviour exists, D19 of 1b).
   Done: `just test -k S_TRACE_12b` green; `just check` green.
-- [ ] **1.2 R-TRACE-14 skipped delta tests.** Red: `test_S_TRACE_14a_*` covering every row of
+- [x] **1.2 R-TRACE-14 skipped delta tests.** Red: `test_S_TRACE_14a_*` covering every row of
   S-TRACE-14a (parametrize is fine). Then in `proof.py` add a check over the report for scenarios
   that are in an active delta but not in `openspec/specs/` (`trace.check` already has both sets),
   error "<ID>: test skipped" once per scenario. Spec scenarios stay with R-TRACE-10.
