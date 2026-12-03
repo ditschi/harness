@@ -5,7 +5,7 @@ from __future__ import annotations
 import ast
 import re
 import xml.etree.ElementTree as ET
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from specward import paths
@@ -122,17 +122,30 @@ def skipped(delta_only: set[str], cases: list[Case]) -> list[str]:
     return [f"{sid}: test skipped" for sid in sorted(delta_only & seen)]
 
 
+@dataclass(frozen=True)
+class ReportCheck:
+    errors: list[str]
+    verified: int  # required scenarios with passing test cases
+    cases: list[Case]
+
+
 def check_report(
     reports: list[Path], required: list[str], known: set[str], delta_only: set[str]
-) -> tuple[list[str], int]:
-    """Errors and the number of verified scenarios (R-TRACE-10, 11, 14)."""
+) -> ReportCheck:
+    """Errors, verified scenarios and the test cases of the reports (R-TRACE-10, 11, 14)."""
     try:
         cases = [case for path in reports for case in read_junit(path)]
     except ReportError as exc:
-        return [str(exc)], 0
+        return ReportCheck([str(exc)], 0, [])
     missing = unproven(required, cases)
     errors = missing + bad_names(known, cases) + skipped(delta_only, cases)
-    return errors, len(required) - len(missing)
+    return ReportCheck(errors, len(required) - len(missing), cases)
+
+
+def unchecked(cases: list[Case], checked: set[str]) -> list[str]:
+    """Warnings for ID test cases whose test name the scan did not find (R-TRACE-16)."""
+    names = {name for c in cases if scenario_id(c.name) and (name := test_name(c.name))}
+    return [f"{name}: assertion not checked" for name in sorted(names - checked)]
 
 
 def _asserts(func: ast.AST) -> bool:
@@ -149,10 +162,16 @@ def _asserts(func: ast.AST) -> bool:
     )
 
 
-def _is_hollow(node: ast.AST) -> bool:
-    if not isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef):
-        return False
-    return scenario_id(node.name) is not None and not _asserts(node)
+@dataclass
+class Scan:
+    """Hollow-test errors and the test names the scan checked (R-TRACE-12, 16)."""
+
+    errors: list[str] = field(default_factory=list)
+    names: set[str] = field(default_factory=set)
+
+    def add(self, other: Scan) -> None:
+        self.errors += other.errors
+        self.names |= other.names
 
 
 @dataclass(frozen=True)
@@ -161,16 +180,17 @@ class _Source:
     text: str
 
 
-def _hollow_python(src: _Source) -> list[str]:
+def _hollow_python(src: _Source, scan: Scan) -> None:
     try:
         tree = ast.parse(src.text, src.rel)
     except SyntaxError:
-        return [f"{src.rel}: cannot parse"]
-    return [
-        f"{src.rel}:{node.lineno}: {node.name} asserts nothing"
-        for node in ast.walk(tree)
-        if _is_hollow(node)
-    ]
+        scan.errors.append(f"{src.rel}: cannot parse")
+        return
+    for node in ast.walk(tree):
+        if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef) and scenario_id(node.name):
+            scan.names.add(node.name)
+            if not _asserts(node):
+                scan.errors.append(f"{src.rel}:{node.lineno}: {node.name} asserts nothing")
 
 
 def _id_tokens(text: str) -> list[int]:
@@ -198,44 +218,48 @@ def _body(text: str, open_at: int) -> _Body | None:
     return None
 
 
-def _hollow_braces(src: _Source, tokens: tuple[str, ...]) -> list[str]:
-    text, errors, scanned_to = src.text, [], 0
+def _hollow_braces(src: _Source, tokens: tuple[str, ...], scan: Scan) -> None:
+    text, found, scanned_to = src.text, Scan(), 0
     for at in _id_tokens(text):
         if at < scanned_to:
             continue  # an ID inside a body already scanned (assert message, nested string)
         open_at = text.find("{", at)
         body = _body(text, open_at) if open_at >= 0 else None
         if body is None:
-            return [f"{src.rel}: cannot parse"]
+            scan.errors.append(f"{src.rel}: cannot parse")
+            return
         scanned_to = body.end
+        name = _name_at(text, at)
+        found.names.add(name)
         if not any(token in body.code for token in tokens):
             line = text.count("\n", 0, at) + 1
-            errors.append(f"{src.rel}:{line}: {_name_at(text, at)} asserts nothing")
-    return errors
+            found.errors.append(f"{src.rel}:{line}: {name} asserts nothing")
+    scan.add(found)
 
 
-def _hollow_in_file(root: Path, rel: str) -> list[str]:
+def _hollow_in_file(root: Path, rel: str, scan: Scan) -> None:
     try:
         raw = paths.read_bytes(root, rel)
     except (paths.PathError, OSError):
-        return []  # symlinks, gitlinks and listed-but-deleted files are not sources
+        return  # symlinks, gitlinks and listed-but-deleted files are not sources
     if not _id_tokens(raw.decode("latin-1")):  # one char per byte: no decode error
-        return []
+        return
     try:
         src = _Source(rel, raw.decode("utf-8"))
     except UnicodeDecodeError:
-        return [f"{rel}: cannot parse"]
+        scan.errors.append(f"{rel}: cannot parse")
+        return
     suffix = Path(rel).suffix
     if suffix == ".py":
-        return _hollow_python(src)
-    return _hollow_braces(src, ASSERT_TOKENS[suffix])
+        _hollow_python(src, scan)
+    else:
+        _hollow_braces(src, ASSERT_TOKENS[suffix], scan)
 
 
-def hollow_tests(root: Path, files: list[str]) -> list[str]:
-    """Errors for ID tests that assert nothing, in the listed source files (R-TRACE-12)."""
-    return [
-        error
-        for rel in files
-        if Path(rel).suffix in SOURCE_SUFFIXES
-        for error in _hollow_in_file(root, rel)
-    ]
+def hollow_tests(root: Path, files: list[str]) -> Scan:
+    """Scan the listed source files for ID tests that assert nothing (R-TRACE-12)."""
+    scan = Scan()
+    for rel in files:
+        if Path(rel).suffix in SOURCE_SUFFIXES:
+            _hollow_in_file(root, rel, scan)
+    return scan

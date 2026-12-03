@@ -179,15 +179,18 @@ class _Index:
             if sid not in self.entries or self.entries[sid].change_id != cid
         ]
 
-    def proof_errors(self, root: Path, reports: list[Path]) -> tuple[list[str], str]:
-        """Test proof errors and the `N verified, M manual` part of the summary."""
+    def proof_errors(
+        self, root: Path, reports: list[Path], warnings: list[str]
+    ) -> tuple[list[str], str]:
+        """Test proof errors (warnings appended) and the `N verified, M manual` summary part."""
         required = sorted(sid for sid, s in self.in_spec.items() if s.verify == "test")
         manual = sum(s.verify == "manual" for s in self.in_spec.values())
         known = self.in_spec.keys() | self.in_delta.keys()
         delta_only = self.in_delta.keys() - self.in_spec.keys()
-        found, verified = proof.check_report(reports, required, known, delta_only)
-        hollow = proof.hollow_tests(root, source_files(root))
-        return found + hollow, f", {verified} verified, {manual} manual"
+        report = proof.check_report(reports, required, known, delta_only)
+        scan = proof.hollow_tests(root, source_files(root))
+        warnings += proof.unchecked(report.cases, scan.names)
+        return report.errors + scan.errors, f", {report.verified} verified, {manual} manual"
 
     def counts(self, verified: str, drafts: int) -> str:
         accepted = len(self.in_spec.keys() & self.entries.keys())
@@ -277,7 +280,7 @@ def check(root: Path, base: str | None = None, junit: Path | None = None) -> Res
 
     verified = ""
     if junit is not None:
-        found, verified = ix.proof_errors(root, reports)
+        found, verified = ix.proof_errors(root, reports, warnings)
         errors += found
     counts = ix.counts(verified, len(drafts))
     if base is not None and junit is None:

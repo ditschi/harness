@@ -85,7 +85,7 @@ with the reason.
     "<file>:<line>: <test name> asserts nothing".
   Keep the token table as one dict `extension → tuple of tokens`; Python is not in it.
   Done: `just test -k S_TRACE_12` green; `just check` green.
-- [ ] **1.5 R-TRACE-16 unchecked warning.** Red: `test_S_TRACE_16a_*` (every row); in the same
+- [x] **1.5 R-TRACE-16 unchecked warning.** Red: `test_S_TRACE_16a_*` (every row); in the same
   `test:` commit, `test_S_TRACE_10c_*` writes its source file (header exception). The scan
   returns the set of test names it saw (Python: function names carrying an ID; others: test names
   of ID tokens, except in files that failed with "cannot parse"); `trace.check` warns "<test name>: assertion not checked" for every distinct test
@@ -124,9 +124,9 @@ with the reason.
 
 <!-- specward:handoff -->
 status: in progress (2026-12-03), unattended executor run
-last card: 1.4
+last card: 1.5
 tests: `just test -k S_TRACE_1` green
-lines: 1006 in `src/specward/` at start (see D7)
+lines: 1006 in `src/specward/` at start, 1158 after card 1.5 (+152, see D7, D14)
 gates: `just check` green
 
 decisions (planning session, reversible):
