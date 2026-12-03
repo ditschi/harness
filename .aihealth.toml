@@ -1,0 +1,36 @@
+# Code health profile for aihealth (https://github.com/epatel/ai-health), used by `just health`.
+# Canonical copy of the shared profile: other repos copy the block between the markers unchanged.
+# Target: zero findings. Values not listed here stay at the aihealth defaults.
+
+# BEGIN strict v1
+[thresholds]
+large_file = 600            # lines per file; Python/Kotlin/Shell (other languages: override below)
+primitive_obsession = 0.6   # share of primitive-typed params; 0.3 flagged clean code with no fix
+
+[score]
+decay = 8                   # each finding costs more, so a few smells already drop the score
+symbol_cap = 4              # many findings in one symbol cannot hide behind one capped penalty
+density_loc = 100000        # no dilution: adding lines elsewhere does not lift a file's score
+
+[delta]
+tolerance = 0.0             # any score drop counts as worse
+
+[scan]
+max_file_kb = 100000        # the default silently skips files over 1 MB
+use_default_excludes = false  # scan everything git tracks; .gitignore still applies
+
+[rust]
+score_test_modules = true   # inline #[cfg(test)] modules are code too
+
+[[overrides]]               # these languages need more lines per file for the same structure
+paths = ["*.rs", "*.ts", "*.tsx", "*.js", "*.jsx", "*.go"]
+thresholds = { large_file = 1000 }
+
+[[overrides]]               # tests pass plain values on purpose
+paths = ["tests/*", "*/tests/*", "*_tests.rs", "*.test.*", "*.spec.*"]
+weights = { primitive_obsession = 0 }
+
+[[overrides]]               # pytest fixtures arrive as arguments
+paths = ["tests/*.py", "*/tests/*.py"]
+thresholds = { excess_arguments = 8 }
+# END strict v1
