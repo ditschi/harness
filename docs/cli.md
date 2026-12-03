@@ -21,7 +21,7 @@ Checks specs, `openspec/trace.lock` and test results.
 
 Exit codes: `0` ok, `1` gate failed, `2` usage error. Output: green 1 line, red ≤ 40 lines.
 
-CI (on pushes to `main` and `agent/**`, and on PRs; checkout with full history):
+CI (on PRs and on pushes to `main`; checkout with full history):
 
 ```
 specward check --base origin/main --junit build/junit.xml --summary "$GITHUB_STEP_SUMMARY"
