@@ -175,7 +175,7 @@ scenario between files (archive) does not change its entry.
 - every scenario in `openspec/specs/` has a lock entry (accepted);
 - unaccepted scenarios in active changes are a warning.
 
-**With `--base REF`** (CI on PRs and pushes; base = `origin/main`):
+**With `--base REF`** (CI on PRs and pushes to `main`; base = `origin/main`):
 - every scenario in specs and active changes must be accepted; `> OPEN:` fails;
 - if the PR changes `openspec/trace.lock`, it may touch nothing outside `openspec/changes/**`
   (plan PR rule), and every lock entry added, changed or removed must belong to a change folder

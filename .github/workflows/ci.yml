@@ -2,7 +2,7 @@ name: ci
 
 on:
   push:
-    branches: [main, "agent/**"]
+    branches: [main]  # PR branches run via pull_request only (no double runs)
   pull_request:
 
 permissions:
