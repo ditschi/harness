@@ -227,6 +227,9 @@ pack updates went wrong twice (DESIGN §9).
   00` and `DE89370400440532013000` (ISO example), `65929970489` (published example); expected
   misses: `DE88 3704 0044 0532 0130 00`, `65929970480` (bad check digit), `12345678903` (valid
   check digit, fails the digit rule). Pin the version in `.pre-commit-config.yaml`.
+- `--summary` lists tests removed or newly skipped compared with the base branch's JUnit report
+  (language-generic, more precise than deleted lines under `tests/`). Trigger: an agent silently
+  removed or skipped a test.
 - `lockvet` + `actions/dependency-review-action` (allow-licenses) in specward CI and the pilots
   once an agent PR adds a dependency; pin by SHA.
 
