@@ -61,6 +61,27 @@ threshold gate once stable.
 end (plan PR → unattended implementation → decision review). Record what actually went wrong;
 those records decide what of DESIGN §9 gets built.
 
+Planned 2026-12-03 (grill + KISS); session input: `../paperless-deadlines/HANDOFF.md`.
+- Files by hand from DESIGN §7 plus pyproject/uv.lock, CLI stub with `--version`, README, LICENSE,
+  `.gitignore`, `.env.example`, `mise.toml`; deny `.env` and `data/**`. No ROADMAP, no
+  `project.md`, no mutation job. The old pilot handoff (FINAL era) is superseded; only goal,
+  privacy rules and open points carry over.
+- CI pins `specward` to tag `v0.1.0` (human sets it) and runs
+  `specward check --base origin/main --junit build/junit.xml`; after 1c: bump the tag, add `--summary`.
+  Until then the human checks the plan-PR rule in review.
+- Human steps: tag, `gh repo create --public`, bootstrap push, `just ruleset`, accept the
+  invitation as `ditschi-agent`, `specward accept`, merges.
+- Change 1: `add-deadline-calculation` (date logic only, lead times are the only open input).
+  Custom field names and `paperless-companion` reuse wait for the API change; notification
+  channel and deployment are later changes.
+- Sessions: one started in the pilot repo (scaffold, then plan with the readiness probe, plan PR),
+  one unattended executor, then the decision review.
+- Findings go to `docs/pilot/paperless-deadlines.md` here, per phase: what went wrong → which §9
+  item or DESIGN change it argues for.
+- Done when both PRs are merged, pilot CI is green, the unattended run reached a PR or a clean stop
+  without human help (a failed run is a finding, not a failure), the decision review happened and
+  the findings file exists.
+
 ## Related, outside this repo
 - `kiss` skill in `ditschi/agent-skills` (separate session, local repo
   `/home/family/documents/DIY/sbx/agent-skills`), and `plan-readiness` from ROADMAP 2.
