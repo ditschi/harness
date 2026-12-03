@@ -142,5 +142,29 @@ text_hash = "sha256:990452058de163d9028f71aa5a35d9c8ca8ed2fe24e533b584191db4fe64
 change_id = "add-junit-matching"
 
 [scenarios."S-TRACE-12a"]
-text_hash = "sha256:a73c83589c64d4e6fae27c99dd58fc467ac67cf0860d650099259139940d6859"
-change_id = "add-junit-matching"
+text_hash = "sha256:d6dc850499827c34caeee38e189ff29fa50d3c671cc509fed22e7ad4c056af32"
+change_id = "add-pr-rules"
+
+[scenarios."S-TRACE-12b"]
+text_hash = "sha256:13feb357b6a9c0ffc3443e697d5fa62894bbf6e8a0957f6e1cff9e92d822b4b4"
+change_id = "add-pr-rules"
+
+[scenarios."S-TRACE-13a"]
+text_hash = "sha256:fc9353391a81abce5a520fc7409fbe155a89d08ebca87639fd57b187a93c870e"
+change_id = "add-pr-rules"
+
+[scenarios."S-TRACE-13b"]
+text_hash = "sha256:bd8dd1529e25a6c51b912cb869825480464e6b2d16b9546903e2c9f05f61a972"
+change_id = "add-pr-rules"
+
+[scenarios."S-TRACE-14a"]
+text_hash = "sha256:82a425ac598483e9f49f24ca17150e01f3ab1126ba7bc3173260050444877278"
+change_id = "add-pr-rules"
+
+[scenarios."S-TRACE-15a"]
+text_hash = "sha256:d0f5cbf5400e0a78e7b254fbbd61b27c9923c2f2e4e5e92236d1259e098acf7f"
+change_id = "add-pr-rules"
+
+[scenarios."S-TRACE-15b"]
+text_hash = "sha256:f1afb6de278cea43bec06e85085586a3cd9c9e598e8c6dd89dbc64e44606a613"
+change_id = "add-pr-rules"
