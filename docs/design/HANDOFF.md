@@ -48,8 +48,9 @@ Conversation in German, repo in English. Read first: `AGENTS.md`, `docs/design/D
    implemented and archived on `agent/add-pr-rules` (#20); decision review: D7–D11 confirmed;
    merged (#20); CI runs once per PR push since #21.
 9. Pilot planned (#19); after 1c: tag `v0.2.0` and `--summary` from the start (ROADMAP 4).
-10. Code health planned (ROADMAP 5, 2026-12-03): 5a tool + profile + report, 5b specward to zero
-    findings (attended, one PR per module), 5c absolute gate. Plan PR on `agent/plan-code-health`.
+10. Code health (ROADMAP 5): plan merged (#23, #24); 5a (aihealth dev dep, `.aihealth.toml`,
+    `just health`, AGENTS block) on `agent/code-health-5a`. Next: 5b, attended, one PR per module.
+    Upstream fixes for epatel/ai-health#11/#12 are being prepared in the ai-health repo.
 
 ## Open points (not blocking)
 
