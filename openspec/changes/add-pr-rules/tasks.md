@@ -77,7 +77,7 @@ with the reason.
 
 ## 2. CI, docs, archive, PR
 
-- [ ] **2.1 CI.** `.github/workflows/ci.yml`: checkout with `fetch-depth: 0`; the "Specward check"
+- [x] **2.1 CI.** `.github/workflows/ci.yml`: checkout with `fetch-depth: 0`; the "Specward check"
   step runs `uv run specward check --base origin/main --junit build/junit.xml --summary
   "$GITHUB_STEP_SUMMARY"`, the same command on PRs and on pushes to `main` (on `main`,
   `origin/main` is HEAD: no changed files, rule trivially green). Every matrix leg runs the same
