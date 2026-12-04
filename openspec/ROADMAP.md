@@ -214,9 +214,10 @@ covers it, see "Later"), lockdiff and a gitcache port (existing tools).
 
 ## Language packs — minis, after each pilot scaffold
 `packs/<lang>/` and `packs/common/` here: AGENTS snippet (test naming, brace-rule conventions),
-justfile recipes, CI job, runner config (e.g. nextest JUnit path). Plain files copied by hand,
-extracted from the pilots (Python from #4, Rust from #7). No Copier until a third project or manual
-pack updates went wrong twice (DESIGN §9).
+justfile recipes, CI job, runner config (e.g. nextest JUnit path), extracted from the pilots
+(Python from #4, Rust from #7). Built as a Copier template from the first pack, because the pinned
+specward tag in `ci.yml` and the AGENTS snippet change with every release (DESIGN §7); projects
+use `uvx copier copy`/`copier update`, Copier is no specward dependency.
 
 ## Later
 - GuardedSleep (Rust workspace, Android Kotlin, web TS) adopts specward; needs its own migration

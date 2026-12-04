@@ -25,13 +25,13 @@ with the reason.
 
 ## 0. Setup
 
-- [ ] **0.1 Branch.** `agent/generalize-test-proof` from `origin/main` (after this plan PR is
+- [x] **0.1 Branch.** `agent/generalize-test-proof` from `origin/main` (after this plan PR is
   merged and the lock commit is on `main`). Done: `just check` green and it reports the 12
   scenarios of this change as accepted.
 
 ## 1. Code (red test first, each)
 
-- [ ] **1.1 S-TRACE-11b name matching.** Red: `test_S_TRACE_11b_*` covering every row
+- [x] **1.1 S-TRACE-11b name matching.** Red: `test_S_TRACE_11b_*` covering every row
   (parametrize is fine). Then replace `CARRY_RE`/`scenario_id` in `proof.py`: find the first
   `test_S_` or `Test_S_` whose preceding character is absent or not `[A-Za-z0-9_]`
   (`(?<![A-Za-z0-9_])(?:test|Test)_S_`); a well-formed ID there must be followed by the end of the
@@ -43,7 +43,7 @@ with the reason.
   existing `[param]` tests stay green. "ok" rows assert exit 0 and no `FAIL` line (R-TRACE-16
   warnings may appear until sources exist).
   Done: `just test -k S_TRACE_1` green; `just check` green.
-- [ ] **1.2 S-TRACE-10e report directory.** Red: `test_S_TRACE_10e_*` (every row). Then `--junit`
+- [x] **1.2 S-TRACE-10e report directory.** Red: `test_S_TRACE_10e_*` (every row). Then `--junit`
   accepts a directory. In `trace.check` (it owns `UsageError`; `proof` cannot import it): the
   existing check becomes `junit.exists()` (missing → "--junit <path>: no such file", unchanged);
   a directory → `sorted(path.rglob("*.xml"))`, empty → `UsageError("--junit <path>: no JUnit
@@ -52,7 +52,7 @@ with the reason.
   enough). Fixture: `write_junit(cases, path="build/junit.xml")`. `--junit` help text: "JUnit
   report or directory of reports".
   Done: `just test -k S_TRACE_1` green; `just check` green.
-- [ ] **1.3 R-TRACE-12 scope (Python rows).** Red: S-TRACE-12b rows 1 and 3 (the existing 12b
+- [x] **1.3 R-TRACE-12 scope (Python rows).** Red: S-TRACE-12b rows 1 and 3 (the existing 12b
   test with the new content, see the header, plus row 3) and S-TRACE-12d rows 3–5
   (`test_S_TRACE_12d_*`). Rows that need the brace scanner (12b row 2, 12d rows 1–2) are written in
   card 1.4. Fixture: `Repo` runs `git init -b main` on creation (untracked-not-ignored files are
@@ -69,7 +69,7 @@ with the reason.
     files without IDs are never read as text); decode as UTF-8, a decode error → "<file>: cannot
     parse". `.py` → the existing `ast` check. Other extensions → card 1.4 (until then: no error).
   Done: `just test -k S_TRACE_1` green; `just check` green.
-- [ ] **1.4 S-TRACE-12c brace languages.** Red: `test_S_TRACE_12c_*` (every row), S-TRACE-12b
+- [x] **1.4 S-TRACE-12c brace languages.** Red: `test_S_TRACE_12c_*` (every row), S-TRACE-12b
   row 2, S-TRACE-12d rows 1–2. Name each row's JUnit case so that its test name equals the file's
   (e.g. `Test_S_DEMO_01a_opens` for Go), or assert only on `FAIL` lines. Then in `proof.py`, per
   well-formed ID token in a non-Python file:
@@ -85,7 +85,7 @@ with the reason.
     "<file>:<line>: <test name> asserts nothing".
   Keep the token table as one dict `extension → tuple of tokens`; Python is not in it.
   Done: `just test -k S_TRACE_12` green; `just check` green.
-- [ ] **1.5 R-TRACE-16 unchecked warning.** Red: `test_S_TRACE_16a_*` (every row); in the same
+- [x] **1.5 R-TRACE-16 unchecked warning.** Red: `test_S_TRACE_16a_*` (every row); in the same
   `test:` commit, `test_S_TRACE_10c_*` writes its source file (header exception). The scan
   returns the set of test names it saw (Python: function names carrying an ID; others: test names
   of ID tokens, except in files that failed with "cannot parse"); `trace.check` warns "<test name>: assertion not checked" for every distinct test
@@ -96,7 +96,7 @@ with the reason.
 
 ## 2. Docs, archive, PR
 
-- [ ] **2.1 Docs.**
+- [x] **2.1 Docs.**
   - DESIGN §6/§7: test proof is language-generic (naming rule incl. `Test_S_` for Go, brace rule
     and its limits from `proposal.md` plus "an ID token with no later `{` fails the file",
     `--junit` directory; `*.xml` is case-sensitive and every XML file under the directory must be
@@ -110,24 +110,24 @@ with the reason.
     text, not hashed).
   Done: `grep -c "Test_S_" AGENTS.md docs/cli.md docs/design/DESIGN.md` is ≥ 1 for each file;
   `just check` green.
-- [ ] **2.2 Archive.** In `openspec/specs/spec-trace/spec.md` replace R-TRACE-10, -11, -12 (text
+- [x] **2.2 Archive.** In `openspec/specs/spec-trace/spec.md` replace R-TRACE-10, -11, -12 (text
   and scenarios) with the MODIFIED versions incl. 10e, 11b, 12b–12d, append R-TRACE-16, all
   hash-equal to the delta; update the "carries" term in the header to the delta's definition;
   `git mv` the folder to `openspec/changes/archive/<date>-generalize-test-proof/`.
   Done: `uv run specward check` ends with `0 in active changes (0 accepted)` and reports every spec
   scenario accepted; `trace.lock` unchanged by this card.
-- [ ] **2.3 Review and PR.** Review `git diff origin/main...HEAD` (code-review skill or careful
+- [x] **2.3 Review and PR.** Review `git diff origin/main...HEAD` (code-review skill or careful
   self-review), fix confirmed findings (red test first), open the implementation PR. The body
   lists the decision entries for the decision review. After merge the human tags `v0.3.0`.
 
 ## Handoff
 
 <!-- specward:handoff -->
-status: planned (2026-12-03), not started
-last card: —
-tests: —
-lines: 842 in `src/specward/` (budget about 945)
-gates: —
+status: done (2026-12-04), unattended executor run; implementation PR open
+last card: 2.3
+tests: `just test -k S_TRACE_1` green
+lines: 1006 in `src/specward/` at start, 1158 after card 1.5 (+152, see D7, D14), 1163 after the review fix
+gates: `just check` green; `uv run specward check`: 47 spec scenarios (47 accepted), 0 in active changes
 
 decisions (planning session, reversible):
 - D1 [two-way] One change, MODIFIED R-TRACE-10/11/12 plus ADDED R-TRACE-16 — alternatives: one
@@ -146,6 +146,65 @@ decisions (planning session, reversible):
 - D6 [two-way] Assertion tokens are plain substrings of the body outside strings and comments
   (`assertTrue` counts for `assert`) — alternatives: word-bounded tokens; why: matches
   `assert_eq!`, `assertThat`, `EXPECT_EQ` without per-language lists of names.
+
+decisions (executor run, reversible):
+- D7 [two-way] Line budget baseline: the plan counted 842 lines, but code-health 5b (#30) and 5c
+  (#31) landed on `main` after the plan's base, so `src/specward/` starts at 1006 (already over the
+  ~1,000 soft target) — chose to read the budget as "about +100 lines" (→ about 1,106);
+  alternatives: cut existing code to reach 945, stop; why: the 5b refactors were a deliberate
+  trade (dataclasses, small functions) and no card references moved code (proof.py, trace.py and
+  conftest.py are unchanged by 5c). — confirmed
+- D8 [two-way] `--junit` help and metavar — chose metavar `PATH` and help "JUnit report or
+  directory of reports: accepted scenarios need passing tests" (the plan's text plus the existing
+  suffix); alternatives: keep `FILE`, drop the suffix; why: the argument is no longer only a file,
+  and the suffix still says what the flag does. — confirmed
+- D9 [two-way] Order and duplicates of the git file listing — chose a sorted set of the `ls-files`
+  paths (errors come out in path order; a conflicted file listed once per stage is scanned once);
+  the git check runs inside the proof step, after the report is read; alternatives: git's order,
+  check in `_require_inputs`; why: deterministic output, and the usage error still aborts with
+  one line before anything is printed. — confirmed
+- D10 [two-way] `paths.read_bytes` and `read_text` share a private `_regular_file` helper instead
+  of `read_text` decoding `read_bytes` — why: `read_text` keeps its newline handling (spec hashes
+  stay identical), and the regular-file check is not copied. — confirmed
+- D11 [two-way] A brace file that cannot be parsed reports only "<file>: cannot parse", without
+  the "asserts nothing" errors of earlier tokens in the same file — alternatives: report both;
+  why: same as a Python file that does not parse (the file fails as a whole), and one line per
+  broken file keeps the output short. — confirmed
+- D12 [two-way] An unterminated `"…` or `/*…` inside a body is not skipped (the scanner's regex
+  only matches complete strings and comments), so braces after it count — alternatives: treat
+  the rest of the file as string/comment (then the body has no matching `}` → cannot parse);
+  why: one regex, and a file that does not compile fails its own test run anyway. — confirmed
+- D13 [two-way] The brace scan works on a small `_Source(rel, text)` dataclass — why: the strict
+  health profile flagged `proof.py` for primitive parameters (61 % > 60 %) after the new helpers. — confirmed
+- D14 [two-way] Code grew by 152 lines instead of about 100 — chose to keep it; alternatives:
+  compress helpers to hit 100; why: the extra lines are the four small dataclasses the strict
+  health profile asks for instead of tuples and primitive parameters (`_Source`, `_Body`, `Scan`,
+  `ReportCheck`), formatter line breaks, and the 6-language token table; nothing is speculative. — confirmed;
+  follow-up: a mini change after v0.3.0 revisits the ~1,000-line target in DESIGN §8.
+- D15 [two-way] R-TRACE-16 details the plan left open — chose: `check_report` returns a
+  `ReportCheck` dataclass (errors, verified, cases) so `trace` can compare the cases with the scan;
+  test cases with an unknown scenario ID also warn when unchecked (they carry an ID); the warnings
+  follow the open-question warnings; a bad report yields no cases and so no warnings;
+  alternatives: a second report read in `trace`, warn only for known IDs; why: one read, and the
+  spec says "a test case that carries a scenario ID" without limiting it to known ones. — confirmed
+- D16 [two-way] Docs placement — chose: the language-generic proof (naming rule, scan scope,
+  brace rule and limits, warning) replaces the `--junit` block in DESIGN §6; the packs sentence
+  goes to §7 next to "copies these files by hand"; in §9 the old row is split into "Copier
+  template" (new trigger) and "Lite/Voll tiers" (old trigger kept); alternatives: drop the tiers
+  from §9; why: the plan only replaces the Copier trigger, tiers were not discussed. — changed:
+  packs are a Copier template from the first pack (updates are expected every release: pinned tag
+  in `ci.yml`, AGENTS snippet), the §9 Copier row is gone; the §7 sentence now says language
+  support is built in and packs are project files (`.copier-answers.yml` records the languages).
+- D17 [two-way] Archive details — chose folder date 2026-12-04 (the day of the archive card);
+  the spec header gets the delta's terms *carries* (pointing to R-TRACE-11), *ID token* and
+  *test name*; R-TRACE-16 is appended after R-TRACE-15; alternatives: plan date 2026-12-03, only
+  the *carries* term; why: the other archives use the archive day, and R-TRACE-12/16 use the two
+  extra terms. — confirmed
+- D18 [two-way] Review fix: non-UTF-8 file names crashed `check --junit` (strict decoding of
+  `git ls-files`) — chose `errors="surrogateescape"` in `run_git` (names round-trip to the file
+  system), and backslash escapes when such a name is printed or written to the PR summary;
+  alternatives: skip undecodable names in `source_files` only; why: fixes the root cause for every
+  git listing, and a skipped file would hide hollow tests. — confirmed
 
 readiness probe (subagent, 2026-12-03): 4 blockers, all fixed in the plan:
 - Card 1.3 done could not go green before the brace scanner → brace rows moved to card 1.4.
@@ -177,5 +236,14 @@ answered by the human in the planning grill (2026-12-03):
   100 lines — yes.
 - Q1, Q14–Q22, Q25–Q33 concern the Rust pilot (ROADMAP #7 `ci-parser`, `../ci-parser/HANDOFF.md`).
 
+code review (2.3, high effort): fixed — non-UTF-8 file names crashed the scan (D18), stale test
+module docstring. Open, not fixed (minor or documented limits): `rglob("*.xml")` also matches a
+directory named `*.xml` (reported as "not a JUnit report"); brace-rule limits (char literal `'"'`,
+an ID only in a `.h` comment with no later `{`); `proof_errors` appends to a `warnings` argument.
+
 open questions: none.
-Next human steps: review and merge this plan PR; run `specward accept` for the 12 scenarios.
+decision review (2026-12-04): D7–D15, D17, D18 confirmed; D16 changed (packs become a Copier
+template, fixed in the docs commit). Follow-up: a mini change revisits the DESIGN §8 line target (D14).
+
+Next human steps: merge the implementation PR, tag `v0.3.0` (the 12 scenarios were accepted on
+`main` in d3745b7).

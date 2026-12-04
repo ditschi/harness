@@ -186,15 +186,34 @@ scenario between files (archive) does not change its entry.
   (plan PR rule), and every lock entry added, changed or removed must belong to a change folder
   the PR touches.
 
-**With `--junit FILE`** (CI runs the tests in the same job, so the report is fresh by construction):
-- every scenario in `openspec/specs/` with `VERIFY: test` has at least one test case whose name
-  carries its ID (`test_S_AREA_NNx_…`), and all of them passed (skipped, xfail, error, missing = no proof);
+**With `--junit PATH`** (CI runs the tests in the same job, so the report is fresh by construction).
+PATH is a JUnit report or a directory: every `*.xml` file under it (recursively, case-sensitive)
+is read as a JUnit report and the test cases are merged, so every XML file there must be a report
+(Gradle writes one per test class). The test proof is language-generic:
+- a test case *carries* `S-AREA-NNx` when its JUnit `name` contains the ID token
+  `test_S_AREA_NNx` (or `Test_S_AREA_NNx` for Go) anywhere, with word boundaries: before it the
+  start or a character other than a letter, digit or `_`; after it the end or a character other
+  than a letter or digit (`tests::test_S_…` from nextest, `Test_S_…/case`, `test_S_…()`,
+  `test_S_DEMO_01a opens` from Catch2/Jest). Uppercase only; the first `test_S_`/`Test_S_` at
+  such a start decides;
+- every scenario in `openspec/specs/` with `VERIFY: test` has at least one test case that
+  carries its ID, and all of them passed (skipped, xfail, error, missing = no proof);
 - a test case with an unknown or malformed scenario ID fails;
 - a skipped test case carrying the ID of a scenario that exists only in an active change fails
   (red and missing tests stay allowed there);
-- an unparsable file under `tests/` fails;
-- every test function carrying a scenario ID contains an `assert` or `pytest.raises` and is not
-  `pass`-only (AST check — the cheap guard against hollow tests);
+- hollow tests fail. The scan reads every file git tracks or that is untracked and not ignored
+  (so `--junit` needs a git repository), with a supported extension and an ID token in it.
+  Python is parsed (`ast`): the file must parse and every function carrying an ID contains an
+  `assert` or `pytest.raises`. Rust, C/C++, Go, JS/TS and Kotlin/Java use one brace rule: from
+  each ID token, the body runs from the next `{` to its matching `}` (braces in `"…"` strings,
+  `//` and `/* */` comments do not count) and must contain one of the language's assertion
+  tokens outside strings and comments (table in R-TRACE-12); a token without a later `{` or a
+  matching `}` fails the file. The brace rule is a heuristic with known limits: char literals
+  with braces, Rust raw strings, backtick strings, asserts in helper functions,
+  `#[should_panic]`, Kotlin expression bodies, an ID in a comment. Packs set conventions that
+  keep tests inside the rule (`assert!(r.is_err())`, block bodies in Kotlin);
+- an ID test case whose test name the scan did not find (unsupported language, generated name)
+  warns "assertion not checked"; the exit code stays the same;
 - `VERIFY: manual` scenarios are counted in the summary line (`N verified, M manual`); listing
   the ones a PR adds or changes is the job of `--summary`.
 
@@ -223,7 +242,13 @@ tools/health_gate.py           absolute code health gate (`just health-gate`, §
 ```
 
 CI installs `specward` from a pinned tag (`uv tool install git+…@<tag>`); `ci.yml` is a protected
-path. No template generator yet: a new project copies these files by hand (§9).
+path. Language support (the hollow-test scan) is built into specward; there is no per-language
+setting. Language packs are the project files that produce the JUnit report and teach the agent
+the naming rule (AGENTS snippet, justfile recipes, CI job, runner config). They form a Copier
+template in `packs/` (`packs/common/` plus `packs/<lang>/`), extracted from the pilots; a project
+runs `uvx copier copy` and later `copier update` from the tag CI pins, and
+`.copier-answers.yml` records its languages. Until the first pack exists, a new project copies
+these files by hand.
 
 ## 8. Quality of the specward itself
 
@@ -245,7 +270,7 @@ path. No template generator yet: a new project copies these files by hand (§9).
 | Locked-test hashes in `trace.lock` | an agent weakened an existing test and review missed it |
 | `setup`, `sync`, `doctor`, `migrate`, `usage`, `specward hook` (FINAL #3, #4) | the same manual setup step went wrong twice; `just ruleset` comes first |
 | VERIFY values beyond `test`/`manual`, evidence files, `run-check`, `examples` (FINAL §3.3) | first firmware or homelab project |
-| Copier template, packs, Lite/Voll tiers (FINAL §7) | second real project built with the specward |
+| Lite/Voll tiers (FINAL §7) | second real project built with the specward |
 | Voll skills, reviewer subagents, model routing, context hooks (FINAL §5, EFFICIENCY) | measured need; efficiency settings are personal Claude config, not specward code |
 | Example-row count check, `art:` / `kind:` front matter | a concrete failure it would have caught |
 | Code health gate files (`.aihealth.toml`, `.aihealth-allow`, `tools/health_gate.py`) in `PROTECTED` | an agent edited the gate |
