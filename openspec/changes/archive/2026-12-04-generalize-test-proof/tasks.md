@@ -245,4 +245,5 @@ open questions: none.
 decision review (2026-12-04): D7–D15, D17, D18 confirmed; D16 changed (packs become a Copier
 template, fixed in the docs commit). Follow-up: a mini change revisits the DESIGN §8 line target (D14).
 
-Next human steps: `specward accept` for the 12 scenarios, merge the implementation PR, tag `v0.3.0`.
+Next human steps: merge the implementation PR, tag `v0.3.0` (the 12 scenarios were accepted on
+`main` in d3745b7).
