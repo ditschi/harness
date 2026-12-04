@@ -199,12 +199,12 @@ decisions (executor run, reversible):
   the spec header gets the delta's terms *carries* (pointing to R-TRACE-11), *ID token* and
   *test name*; R-TRACE-16 is appended after R-TRACE-15; alternatives: plan date 2026-12-03, only
   the *carries* term; why: the other archives use the archive day, and R-TRACE-12/16 use the two
-  extra terms.
+  extra terms. — confirmed
 - D18 [two-way] Review fix: non-UTF-8 file names crashed `check --junit` (strict decoding of
   `git ls-files`) — chose `errors="surrogateescape"` in `run_git` (names round-trip to the file
   system), and backslash escapes when such a name is printed or written to the PR summary;
   alternatives: skip undecodable names in `source_files` only; why: fixes the root cause for every
-  git listing, and a skipped file would hide hollow tests.
+  git listing, and a skipped file would hide hollow tests. — confirmed
 
 readiness probe (subagent, 2026-12-03): 4 blockers, all fixed in the plan:
 - Card 1.3 done could not go green before the brace scanner → brace rows moved to card 1.4.
@@ -242,4 +242,7 @@ directory named `*.xml` (reported as "not a JUnit report"); brace-rule limits (c
 an ID only in a `.h` comment with no later `{`); `proof_errors` appends to a `warnings` argument.
 
 open questions: none.
-Next human steps: decision review of D7–D18, merge the implementation PR, tag `v0.3.0`.
+decision review (2026-12-04): D7–D15, D17, D18 confirmed; D16 changed (packs become a Copier
+template, fixed in the docs commit). Follow-up: a mini change revisits the DESIGN §8 line target (D14).
+
+Next human steps: `specward accept` for the 12 scenarios, merge the implementation PR, tag `v0.3.0`.
