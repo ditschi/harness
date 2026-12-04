@@ -242,9 +242,13 @@ tools/health_gate.py           absolute code health gate (`just health-gate`, §
 ```
 
 CI installs `specward` from a pinned tag (`uv tool install git+…@<tag>`); `ci.yml` is a protected
-path. No template generator yet: a new project copies these files by hand (§9). Language packs
-(AGENTS snippet, justfile recipes, CI job, runner config) are plain files in `packs/<lang>/` and
-`packs/common/` of the specward repo, extracted from the pilots and copied by hand.
+path. Language support (the hollow-test scan) is built into specward; there is no per-language
+setting. Language packs are the project files that produce the JUnit report and teach the agent
+the naming rule (AGENTS snippet, justfile recipes, CI job, runner config). They form a Copier
+template in `packs/` (`packs/common/` plus `packs/<lang>/`), extracted from the pilots; a project
+runs `uvx copier copy` and later `copier update` from the tag CI pins, and
+`.copier-answers.yml` records its languages. Until the first pack exists, a new project copies
+these files by hand.
 
 ## 8. Quality of the specward itself
 
@@ -266,7 +270,6 @@ path. No template generator yet: a new project copies these files by hand (§9).
 | Locked-test hashes in `trace.lock` | an agent weakened an existing test and review missed it |
 | `setup`, `sync`, `doctor`, `migrate`, `usage`, `specward hook` (FINAL #3, #4) | the same manual setup step went wrong twice; `just ruleset` comes first |
 | VERIFY values beyond `test`/`manual`, evidence files, `run-check`, `examples` (FINAL §3.3) | first firmware or homelab project |
-| Copier template (FINAL §7) | a third project, or manual pack updates went wrong twice |
 | Lite/Voll tiers (FINAL §7) | second real project built with the specward |
 | Voll skills, reviewer subagents, model routing, context hooks (FINAL §5, EFFICIENCY) | measured need; efficiency settings are personal Claude config, not specward code |
 | Example-row count check, `art:` / `kind:` front matter | a concrete failure it would have caught |

@@ -153,44 +153,48 @@ decisions (executor run, reversible):
   ~1,000 soft target) — chose to read the budget as "about +100 lines" (→ about 1,106);
   alternatives: cut existing code to reach 945, stop; why: the 5b refactors were a deliberate
   trade (dataclasses, small functions) and no card references moved code (proof.py, trace.py and
-  conftest.py are unchanged by 5c).
+  conftest.py are unchanged by 5c). — confirmed
 - D8 [two-way] `--junit` help and metavar — chose metavar `PATH` and help "JUnit report or
   directory of reports: accepted scenarios need passing tests" (the plan's text plus the existing
   suffix); alternatives: keep `FILE`, drop the suffix; why: the argument is no longer only a file,
-  and the suffix still says what the flag does.
+  and the suffix still says what the flag does. — confirmed
 - D9 [two-way] Order and duplicates of the git file listing — chose a sorted set of the `ls-files`
   paths (errors come out in path order; a conflicted file listed once per stage is scanned once);
   the git check runs inside the proof step, after the report is read; alternatives: git's order,
   check in `_require_inputs`; why: deterministic output, and the usage error still aborts with
-  one line before anything is printed.
+  one line before anything is printed. — confirmed
 - D10 [two-way] `paths.read_bytes` and `read_text` share a private `_regular_file` helper instead
   of `read_text` decoding `read_bytes` — why: `read_text` keeps its newline handling (spec hashes
-  stay identical), and the regular-file check is not copied.
+  stay identical), and the regular-file check is not copied. — confirmed
 - D11 [two-way] A brace file that cannot be parsed reports only "<file>: cannot parse", without
   the "asserts nothing" errors of earlier tokens in the same file — alternatives: report both;
   why: same as a Python file that does not parse (the file fails as a whole), and one line per
-  broken file keeps the output short.
+  broken file keeps the output short. — confirmed
 - D12 [two-way] An unterminated `"…` or `/*…` inside a body is not skipped (the scanner's regex
   only matches complete strings and comments), so braces after it count — alternatives: treat
   the rest of the file as string/comment (then the body has no matching `}` → cannot parse);
-  why: one regex, and a file that does not compile fails its own test run anyway.
+  why: one regex, and a file that does not compile fails its own test run anyway. — confirmed
 - D13 [two-way] The brace scan works on a small `_Source(rel, text)` dataclass — why: the strict
-  health profile flagged `proof.py` for primitive parameters (61 % > 60 %) after the new helpers.
+  health profile flagged `proof.py` for primitive parameters (61 % > 60 %) after the new helpers. — confirmed
 - D14 [two-way] Code grew by 152 lines instead of about 100 — chose to keep it; alternatives:
   compress helpers to hit 100; why: the extra lines are the four small dataclasses the strict
   health profile asks for instead of tuples and primitive parameters (`_Source`, `_Body`, `Scan`,
-  `ReportCheck`), formatter line breaks, and the 6-language token table; nothing is speculative.
+  `ReportCheck`), formatter line breaks, and the 6-language token table; nothing is speculative. — confirmed;
+  follow-up: a mini change after v0.3.0 revisits the ~1,000-line target in DESIGN §8.
 - D15 [two-way] R-TRACE-16 details the plan left open — chose: `check_report` returns a
   `ReportCheck` dataclass (errors, verified, cases) so `trace` can compare the cases with the scan;
   test cases with an unknown scenario ID also warn when unchecked (they carry an ID); the warnings
   follow the open-question warnings; a bad report yields no cases and so no warnings;
   alternatives: a second report read in `trace`, warn only for known IDs; why: one read, and the
-  spec says "a test case that carries a scenario ID" without limiting it to known ones.
+  spec says "a test case that carries a scenario ID" without limiting it to known ones. — confirmed
 - D16 [two-way] Docs placement — chose: the language-generic proof (naming rule, scan scope,
   brace rule and limits, warning) replaces the `--junit` block in DESIGN §6; the packs sentence
   goes to §7 next to "copies these files by hand"; in §9 the old row is split into "Copier
   template" (new trigger) and "Lite/Voll tiers" (old trigger kept); alternatives: drop the tiers
-  from §9; why: the plan only replaces the Copier trigger, tiers were not discussed.
+  from §9; why: the plan only replaces the Copier trigger, tiers were not discussed. — changed:
+  packs are a Copier template from the first pack (updates are expected every release: pinned tag
+  in `ci.yml`, AGENTS snippet), the §9 Copier row is gone; the §7 sentence now says language
+  support is built in and packs are project files (`.copier-answers.yml` records the languages).
 - D17 [two-way] Archive details — chose folder date 2026-12-04 (the day of the archive card);
   the spec header gets the delta's terms *carries* (pointing to R-TRACE-11), *ID token* and
   *test name*; R-TRACE-16 is appended after R-TRACE-15; alternatives: plan date 2026-12-03, only
